@@ -234,16 +234,27 @@
 
   .tip { margin: 12px 0 0; color: var(--muted); font-size: 0.78rem; line-height: 1.45; }
 
+  .seg-label {
+    margin: 16px 0 6px;
+    color: var(--muted);
+    font-size: 0.62rem;
+    font-weight: 900;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
   .seg {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
-    margin: 16px 0 0;
+    margin: 0;
     padding: 5px;
     border: 1px solid var(--line);
     border-radius: 14px;
     background: rgba(7, 14, 31, 0.8);
   }
+
+  .seg.two { grid-template-columns: repeat(2, 1fr); }
 
   .seg-btn {
     padding: 9px 6px;
@@ -349,9 +360,10 @@
   }
 
   .command .key { position: absolute; top: 7px; left: 9px; color: var(--muted); font-size: 0.62rem; font-weight: 900; }
-  .command .cmd { color: #fff; font-size: 1rem; font-weight: 900; letter-spacing: 0.06em; }
+  .command .cmd { color: #fff; font-size: 1rem; font-weight: 900; letter-spacing: 0.06em; text-align: center; }
   .command .hint { color: var(--muted); font-size: 0.64rem; }
   .command.active .cmd { color: var(--cmd); }
+  .command.wide .cmd { font-size: 0.76rem; letter-spacing: 0.03em; }
 
   @media (max-width: 740px) {
     .game-shell { width: 100%; margin: 0; padding: 10px; }
@@ -367,6 +379,7 @@
     .icon-btn { width: 31px; height: 28px; font-size: 0.66rem; }
     .hearts { font-size: 0.92rem; }
     .hud-center strong { font-size: 1.05rem; }
+    .command.wide .cmd { font-size: 0.68rem; }
   }
 </style>
 </head>
@@ -401,9 +414,9 @@
           <p class="lead">
             A force-field bubble floats in the arena. There are four places you
             can be: <strong>on</strong> the bubble, <strong>in</strong> it,
-            <strong>under</strong> it, or <strong>by</strong> it. Each place is
-            a lane drawn on the floor. When a lane flashes red, something is
-            about to travel through it.
+            <strong>under</strong> it, or <strong class="w-by-lc">by</strong> it.
+            Each place is a lane drawn on the floor. When a lane flashes red,
+            something is about to travel through it.
           </p>
 
           <div class="guide">
@@ -413,11 +426,11 @@
             </div>
             <div class="guide-row">
               <span class="chip c2">DART</span>
-              <span>A spear that skewers the shell through the middle and punches out the far side. Hits <strong>IN + BY</strong>.</span>
+              <span>A spear that skewers the shell through the middle and punches out the far side. Hits <strong>IN + <span class="w-by">BY</span></strong>.</span>
             </div>
             <div class="guide-row">
               <span class="chip c3">FLOOD</span>
-              <span>A tide that climbs over the floor of the bubble and past the right column. Hits <strong>UNDER + BY</strong>.</span>
+              <span>A tide that climbs over the floor of the bubble and past the right column. Hits <strong>UNDER + <span class="w-by">BY</span></strong>.</span>
             </div>
             <div class="guide-row">
               <span class="chip c4">SPLIT COMETS</span>
@@ -425,7 +438,7 @@
             </div>
             <div class="guide-row">
               <span class="chip c5">WRECKING BALL</span>
-              <span>Swings over the crown and down the right column. Hits <strong>ON + BY</strong>.</span>
+              <span>Swings over the crown and down the right column. Hits <strong>ON + <span class="w-by">BY</span></strong>.</span>
             </div>
             <div class="guide-row">
               <span class="chip c6">ERUPTOR</span>
@@ -438,12 +451,20 @@
             works every time. The red lane is the only place a hit can land.
           </p>
 
+          <p class="seg-label">Difficulty</p>
           <div class="seg" role="group" aria-label="Difficulty">
             <button class="seg-btn active" data-diff="chill">Chill</button>
             <button class="seg-btn" data-diff="normal">Normal</button>
             <button class="seg-btn" data-diff="speedy">Speedy</button>
           </div>
           <p class="seg-note">Chill is extra slow. Normal matches the old Chill pace.</p>
+
+          <p class="seg-label">Word for beside</p>
+          <div class="seg two" role="group" aria-label="Word for beside">
+            <button class="seg-btn word-btn active" data-word="by">BY</button>
+            <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+          </div>
+          <p class="seg-note">Pick the word you are practising.</p>
 
           <button id="startBtn" class="primary big">Start dodging</button>
 
@@ -652,6 +673,7 @@
   const S = {
     state: 'menu',
     difficulty: 'chill',
+    wordBy: 'by',
     level: 1,
     elapsed: 0,
     score: 0,
@@ -681,6 +703,35 @@
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+  // ---------- words ----------
+
+  function poseLabel(p) {
+    if (p === 'by' && S.wordBy === 'nextto') return 'NEXT TO';
+    return POSE_INFO[p].label;
+  }
+
+  function applyWordChoice() {
+    const long = S.wordBy === 'nextto';
+    const upper = long ? 'NEXT TO' : 'BY';
+    const lower = long ? 'next to' : 'by';
+
+    for (const node of document.querySelectorAll('.w-by')) {
+      node.textContent = upper;
+    }
+    for (const node of document.querySelectorAll('.w-by-lc')) {
+      node.textContent = lower;
+    }
+
+    for (const btn of buttons) {
+      if (btn.dataset.pose !== 'by') continue;
+      btn.querySelector('.cmd').textContent = upper;
+      btn.classList.toggle('wide', long);
+    }
+
+    refreshHUD();
+    renderCoach();
+  }
 
   // ---------- sound ----------
   // Tiny synthesized SFX. No files, no loading, low master volume.
@@ -843,7 +894,7 @@
       frag.appendChild(heart);
     }
     el.hearts.replaceChildren(frag);
-    el.pausePose.textContent = POSE_INFO[S.pose].label;
+    el.pausePose.textContent = poseLabel(S.pose);
 
     for (const btn of buttons) {
       const active = btn.dataset.pose === S.pose;
@@ -859,7 +910,7 @@
     }
     const names = S.wave.types.map((t) => HAZARDS[t].name).join(' + ');
     const hit = S.wave.threatened
-      .map((p) => '<b>' + POSE_INFO[p].label + '</b>')
+      .map((p) => '<b>' + poseLabel(p) + '</b>')
       .join(' + ');
     el.coach.innerHTML = names + ' hits ' + hit;
     el.coach.classList.remove('hidden-coach');
@@ -1091,7 +1142,7 @@
       addFloat(B.cx, B.cy + 4, 'HIT', '#ff6b7a');
       const names = S.wave.types.map((t) => HAZARDS[t].name).join(' + ');
       const hitList = S.wave.threatened
-        .map((p) => POSE_INFO[p].label)
+        .map((p) => poseLabel(p))
         .join(' + ');
       flashCoach('<b>Hit!</b> ' + names + ' hits ' + hitList + '.');
       if (S.health <= 0) {
@@ -1816,6 +1867,21 @@
     }
   }
 
+  // Everything drawn behind the shield is knocked out of the bubble's
+  // silhouette, so the bubble always reads as sitting in front of the tide.
+  function drawBehindShield(t) {
+    for (const h of S.hazards) {
+      if (!HAZARDS[h.type].behind) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, H);
+      ctx.arc(B.cx, B.cy, B.r + 1, 0, TAU, true);
+      ctx.clip('evenodd');
+      drawHazard(h, t);
+      ctx.restore();
+    }
+  }
+
   function draw(t) {
     ctx.clearRect(0, 0, W, H);
 
@@ -1828,11 +1894,7 @@
     }
 
     drawBackground(t);
-
-    // Water and anything else that belongs behind the shield.
-    for (const h of S.hazards) {
-      if (HAZARDS[h.type].behind) drawHazard(h, t);
-    }
+    drawBehindShield(t);
 
     drawBubble(t);
 
@@ -1924,7 +1986,7 @@
     if (S.state === 'playing') {
       S.state = 'paused';
       el.pause.classList.remove('hidden');
-      el.pausePose.textContent = POSE_INFO[S.pose].label;
+      el.pausePose.textContent = poseLabel(S.pose);
     } else if (S.state === 'paused') {
       S.state = 'playing';
       el.pause.classList.add('hidden');
@@ -1944,15 +2006,28 @@
     btn.addEventListener('click', () => setPose(btn.dataset.pose));
   }
 
-  for (const seg of document.querySelectorAll('.seg-btn')) {
+  for (const seg of document.querySelectorAll('.seg-btn[data-diff]')) {
     seg.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('.seg-btn')) {
+      for (const other of document.querySelectorAll('.seg-btn[data-diff]')) {
         other.classList.remove('active');
       }
       seg.classList.add('active');
       S.difficulty = seg.dataset.diff;
       Sound.init();
       Sound.click();
+    });
+  }
+
+  for (const seg of document.querySelectorAll('.word-btn')) {
+    seg.addEventListener('click', () => {
+      for (const other of document.querySelectorAll('.word-btn')) {
+        other.classList.remove('active');
+      }
+      seg.classList.add('active');
+      S.wordBy = seg.dataset.word;
+      Sound.init();
+      Sound.click();
+      applyWordChoice();
     });
   }
 
@@ -1999,6 +2074,7 @@
     if (document.hidden && S.state === 'playing') togglePause();
   });
 
+  applyWordChoice();
   refreshHUD();
   requestAnimationFrame(loop);
 })();
