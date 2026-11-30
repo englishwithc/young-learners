@@ -298,7 +298,10 @@
     color: #d8e8ff;
   }
 
+  .secondary:hover { border-color: rgba(150, 210, 255, 0.5); color: #fff; }
+
   .primary.big { width: 100%; padding: 16px 20px; font-size: 1rem; }
+  .panel.compact .secondary { width: 100%; }
 
   .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0; }
 
@@ -397,6 +400,7 @@
       <div class="hud-side right">
         <div id="hearts" class="hearts" aria-label="Health"></div>
         <span id="streak" class="pill">x0</span>
+        <button id="menuBtn" class="icon-btn" title="Main menu and settings">☰</button>
         <button id="soundBtn" class="icon-btn on" title="Mute sound (M)" aria-label="Toggle sound" aria-pressed="true">SFX</button>
         <button id="hintBtn" class="icon-btn on" title="Toggle lane markers (A)">A</button>
         <button id="pauseBtn" class="icon-btn" title="Pause (P)">II</button>
@@ -486,6 +490,7 @@
           </div>
           <p class="tip">Remember: read the red lanes, then stand where they are not.</p>
           <button id="restartBtn" class="primary big">Play again</button>
+          <button id="menuFromGameover" class="secondary">Main menu</button>
         </div>
       </div>
 
@@ -495,10 +500,25 @@
           <h2>Take a breath.</h2>
           <p class="tip">
             You are currently <strong id="pausePose">BY</strong> the bubble.
-            Press P or Escape to resume.
           </p>
+
+          <p class="seg-label">Difficulty</p>
+          <div class="seg" role="group" aria-label="Difficulty">
+            <button class="seg-btn" data-diff="chill">Chill</button>
+            <button class="seg-btn" data-diff="normal">Normal</button>
+            <button class="seg-btn" data-diff="speedy">Speedy</button>
+          </div>
+          <p class="seg-note">Changes apply to the next wave.</p>
+
+          <p class="seg-label">Word for beside</p>
+          <div class="seg two" role="group" aria-label="Word for beside">
+            <button class="seg-btn word-btn" data-word="by">BY</button>
+            <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+          </div>
+
           <button id="resumeBtn" class="primary big">Resume</button>
           <button id="restartFromPause" class="secondary">Restart run</button>
+          <button id="menuFromPause" class="secondary">Main menu</button>
         </div>
       </div>
     </div>
@@ -664,6 +684,7 @@
     finalScore: document.getElementById('finalScore'),
     finalAccuracy: document.getElementById('finalAccuracy'),
     finalStreak: document.getElementById('finalStreak'),
+    menuBtn: document.getElementById('menuBtn'),
     soundBtn: document.getElementById('soundBtn'),
     hintBtn: document.getElementById('hintBtn')
   };
@@ -711,6 +732,17 @@
     return POSE_INFO[p].label;
   }
 
+  // Both the menu and the pause panel carry a copy of the settings
+  // controls, so the active state is pushed to every copy at once.
+  function syncSettingsUI() {
+    for (const btn of document.querySelectorAll('.seg-btn[data-diff]')) {
+      btn.classList.toggle('active', btn.dataset.diff === S.difficulty);
+    }
+    for (const btn of document.querySelectorAll('.word-btn')) {
+      btn.classList.toggle('active', btn.dataset.word === S.wordBy);
+    }
+  }
+
   function applyWordChoice() {
     const long = S.wordBy === 'nextto';
     const upper = long ? 'NEXT TO' : 'BY';
@@ -729,6 +761,7 @@
       btn.classList.toggle('wide', long);
     }
 
+    syncSettingsUI();
     refreshHUD();
     renderCoach();
   }
@@ -1982,11 +2015,26 @@
     el.coach.classList.add('hidden-coach');
   }
 
+  function goToMenu() {
+    S.state = 'menu';
+    S.hazards = [];
+    S.phase = 'idle';
+    S.phaseT = 0;
+    el.pause.classList.add('hidden');
+    el.gameover.classList.add('hidden');
+    el.menu.classList.remove('hidden');
+    el.coach.classList.add('hidden-coach');
+    syncSettingsUI();
+    Sound.init();
+    Sound.click();
+  }
+
   function togglePause() {
     if (S.state === 'playing') {
       S.state = 'paused';
       el.pause.classList.remove('hidden');
       el.pausePose.textContent = poseLabel(S.pose);
+      syncSettingsUI();
     } else if (S.state === 'paused') {
       S.state = 'playing';
       el.pause.classList.add('hidden');
@@ -1998,9 +2046,18 @@
   document.getElementById('restartBtn').addEventListener('click', startGame);
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
   document.getElementById('restartFromPause').addEventListener('click', startGame);
+  document.getElementById('menuFromPause').addEventListener('click', goToMenu);
+  document.getElementById('menuFromGameover').addEventListener('click', goToMenu);
   document.getElementById('pauseBtn').addEventListener('click', togglePause);
   el.soundBtn.addEventListener('click', toggleSound);
   el.hintBtn.addEventListener('click', toggleHints);
+
+  // During a run this opens the pause panel (which holds the settings and
+  // a Main menu button) so a stray tap cannot wipe out progress.
+  el.menuBtn.addEventListener('click', () => {
+    if (S.state === 'playing') togglePause();
+    else goToMenu();
+  });
 
   for (const btn of buttons) {
     btn.addEventListener('click', () => setPose(btn.dataset.pose));
@@ -2008,11 +2065,8 @@
 
   for (const seg of document.querySelectorAll('.seg-btn[data-diff]')) {
     seg.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('.seg-btn[data-diff]')) {
-        other.classList.remove('active');
-      }
-      seg.classList.add('active');
       S.difficulty = seg.dataset.diff;
+      syncSettingsUI();
       Sound.init();
       Sound.click();
     });
@@ -2020,10 +2074,6 @@
 
   for (const seg of document.querySelectorAll('.word-btn')) {
     seg.addEventListener('click', () => {
-      for (const other of document.querySelectorAll('.word-btn')) {
-        other.classList.remove('active');
-      }
-      seg.classList.add('active');
       S.wordBy = seg.dataset.word;
       Sound.init();
       Sound.click();
@@ -2040,9 +2090,15 @@
       }
       return;
     }
-    if (event.key === 'p' || event.key === 'P' || event.key === 'Escape') {
+    if (event.key === 'p' || event.key === 'P') {
       event.preventDefault();
       togglePause();
+      return;
+    }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (S.state === 'gameover') goToMenu();
+      else togglePause();
       return;
     }
     if (event.key === 'm' || event.key === 'M') {
@@ -2075,6 +2131,7 @@
   });
 
   applyWordChoice();
+  syncSettingsUI();
   refreshHUD();
   requestAnimationFrame(loop);
 })();
