@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listen and Do — on, in, under, by</title>
+<style>
+  :root {
+    --blue: #2f80ed;
+    --blue-dark: #1b4f9c;
+    --green: #34c759;
+    --ink: #17324d;
+    --shadow: 0 14px 30px rgba(23, 50, 77, .16);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 6%, #fff7b8 0 10%, transparent 32%),
+      radial-gradient(circle at 92% 4%, #c7f0ff 0 16%, transparent 42%),
+      linear-gradient(180deg, #eaf8ff 0%, #f7fff2 55%, #fff8e7 100%);
+    padding: 16px;
+  }
+  body.is-dragging { cursor: grabbing; }
+  button { font-family: inherit; }
+  .app { max-width: 1060px; margin: 0 auto; }
+
+  .topbar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .badge {
+    width: 44px; height: 44px; border-radius: 14px; flex: none;
+    background: #e63946; color: #fff; display: grid; place-items: center;
+    font-size: 27px; font-weight: 900; box-shadow: 0 5px 0 #b4232f;
+  }
+  .title-wrap { flex: 1; min-width: 0; }
+  h1 { margin: 0; font-size: clamp(1.25rem, 2.8vw, 1.8rem); line-height: 1.1; }
+  .sub { margin: 3px 0 0; font-size: clamp(.78rem, 1.5vw, .95rem); color: #4a657d; }
+  .counter {
+    background: #fff; border-radius: 999px; padding: 8px 14px;
+    font-weight: 900; font-size: clamp(.8rem, 1.6vw, .95rem);
+    color: #b8860b; box-shadow: 0 4px 0 #ffe9a8; white-space: nowrap;
+  }
+  .listen {
+    border: 0; background: var(--blue); color: #fff; font-weight: 800;
+    font-size: 1rem; padding: 11px 16px; border-radius: 16px;
+    box-shadow: 0 5px 0 #1b5fbf; cursor: pointer; white-space: nowrap;
+  }
+  .listen:active { transform: translateY(3px); box-shadow: 0 2px 0 #1b5fbf; }
+  .listen.small { padding: 9px 13px; font-size: .95rem; }
+
+  .instruction-card {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,.9); border: 3px solid #fff;
+    border-radius: 22px; padding: 12px 16px; box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .instruction {
+    margin: 0; flex: 1; font-size: clamp(1.05rem, 2.4vw, 1.55rem);
+    font-weight: 900; line-height: 1.25;
+  }
+
+  .sceneline {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    margin: 0 0 10px; padding-left: 4px;
+  }
+  .scene-name { font-weight: 900; font-size: clamp(.85rem, 1.7vw, 1rem); color: #2c4a66; }
+  .progress { display: flex; gap: 4px; }
+  .star {
+    font-size: clamp(1.2rem, 3vw, 1.7rem); color: #d7e3ef;
+    transition: transform .2s, color .2s;
+  }
+  .star.filled {
+    color: #ffc93c; text-shadow: 0 2px 0 #d99a00;
+    animation: starPop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes starPop {
+    0% { transform: scale(.5) rotate(-20deg); }
+    70% { transform: scale(1.3) rotate(9deg); }
+    100% { transform: scale(1); }
+  }
+
+  .game { display: grid; gap: 12px; }
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 1000 / 560;
+    border-radius: 24px; overflow: hidden; border: 5px solid #fff;
+    box-shadow: var(--shadow); background: #bfe9ff; touch-action: none;
+  }
+  .stage svg { display: block; width: 100%; height: 100%; }
+
+  .zone {
+    position: absolute; width: max(8%, 42px); aspect-ratio: 1;
+    transform: translate(-50%, -50%); cursor: pointer; z-index: 6;
+    transition: opacity .25s;
+  }
+  .zone .num {
+    width: 100%; height: 100%; border-radius: 50%;
+    display: grid; place-items: center;
+    background: rgba(255,255,255,.95); border: 4px dashed var(--blue);
+    color: var(--blue-dark); font-size: clamp(.9rem, 2.4vw, 1.55rem);
+    font-weight: 900; box-shadow: 0 5px 0 rgba(23,50,77,.15);
+    transition: transform .2s, background .2s, border-color .2s;
+  }
+  .stage.dragging .zone:not(.done) .num { animation: zonePulse 1.1s ease-in-out infinite; }
+  @keyframes zonePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); background: #eaf4ff; }
+  }
+  .zone.wrong .num { animation: shake .4s; border-color: #e63946; background: #ffe8e8; }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+  }
+  .zone.done { opacity: 0; pointer-events: none; }
+
+  .placed-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .placed-item {
+    position: absolute; width: var(--w, 7%);
+    transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+    filter: drop-shadow(0 7px 6px rgba(0,0,0,.22));
+    animation: pop .45s cubic-bezier(.2,1.6,.4,1);
+  }
+  .placed-item svg { display: block; width: 100%; height: auto; }
+  .placed-item::after {
+    content: "✓"; position: absolute; right: -9px; top: -9px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--green); color: #fff; font-size: 15px;
+    font-weight: 900; display: grid; place-items: center;
+    box-shadow: 0 3px 0 #1f9d44;
+  }
+  @keyframes pop {
+    0% { transform: translate(-50%,-50%) scale(.2) rotate(var(--r,0deg)); opacity: 0; }
+    70% { transform: translate(-50%,-50%) scale(1.12) rotate(var(--r,0deg)); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1) rotate(var(--r,0deg)); }
+  }
+
+  .tray-card {
+    background: rgba(255,255,255,.92); border: 3px solid #fff;
+    border-radius: 22px; padding: 12px 14px 16px; box-shadow: var(--shadow);
+  }
+  .tray-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tray-head h2 { margin: 0; font-size: clamp(.95rem, 1.9vw, 1.1rem); }
+  .hint { color: #5b738a; font-size: clamp(.75rem, 1.4vw, .9rem); }
+  .tray { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .item {
+    position: relative; display: flex; flex-direction: column;
+    align-items: center; gap: 3px; padding: 9px 5px 7px;
+    border: 3px solid #dbeafe; background: #fff; border-radius: 18px;
+    box-shadow: 0 5px 0 #dbeafe; cursor: grab;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    transition: transform .15s, box-shadow .15s, border-color .15s, opacity .15s;
+  }
+  .item:hover { transform: translateY(-3px); border-color: #9ec5ff; box-shadow: 0 8px 0 #dbeafe; }
+  .item:active { cursor: grabbing; }
+  .item.picked { opacity: .35; transform: scale(.96); }
+  .item.selected {
+    border-color: #ffb703; box-shadow: 0 5px 0 #ffe1a1, 0 0 0 4px #fff3d6;
+    transform: translateY(-3px);
+  }
+  .item-icon { width: clamp(54px, 8.5vw, 80px); height: clamp(54px, 8.5vw, 80px); }
+  .item-icon svg { width: 100%; height: 100%; display: block; }
+  .item-label {
+    font-size: clamp(.68rem, 1.3vw, .85rem);
+    font-weight: 800; color: #2c4a66; line-height: 1.05; text-align: center;
+  }
+
+  .drag-ghost {
+    position: fixed; width: clamp(66px, 9vw, 96px); height: clamp(66px, 9vw, 96px);
+    transform: translate(-50%, -50%); pointer-events: none; z-index: 9999;
+    filter: drop-shadow(0 14px 12px rgba(0,0,0,.25));
+  }
+  .drag-ghost svg { width: 100%; height: 100%; display: block; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translate(-50%, 18px);
+    background: #17324d; color: #fff; padding: 11px 20px; border-radius: 999px;
+    font-weight: 900; font-size: 1rem; opacity: 0; pointer-events: none;
+    transition: opacity .2s, transform .2s; z-index: 4000;
+    box-shadow: 0 12px 30px rgba(0,0,0,.25);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.good { background: #1f9d44; }
+  .toast.bad { background: #d94848; }
+
+  .spark {
+    position: fixed; width: 11px; height: 11px; border-radius: 3px;
+    pointer-events: none; z-index: 3500; transform: translate(-50%, -50%);
+    animation: burst .8s ease-out forwards;
+  }
+  @keyframes burst {
+    0% { opacity: 1; transform: translate(-50%,-50%) rotate(0) scale(1); }
+    100% {
+      opacity: 0;
+      transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy)))
+        rotate(var(--rot)) scale(.3);
+    }
+  }
+  .confetti {
+    position: fixed; top: -24px; width: 10px; height: 15px; border-radius: 2px;
+    pointer-events: none; z-index: 3500; animation: fall 2.6s linear forwards;
+  }
+  @keyframes fall {
+    0% { opacity: 1; transform: translateY(0) rotate(0); }
+    100% { opacity: .75; transform: translateY(110vh) rotate(720deg); }
+  }
+
+  .win {
+    position: fixed; inset: 0; display: grid; place-items: center; padding: 18px;
+    background: rgba(15,35,55,.55); backdrop-filter: blur(5px); z-index: 3000;
+  }
+  .win.hidden { display: none; }
+  .win-card {
+    background: #fff; border-radius: 28px; padding: 28px 24px; text-align: center;
+    max-width: 430px; width: 100%; box-shadow: 0 30px 80px rgba(0,0,0,.35);
+    animation: winIn .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes winIn {
+    from { transform: scale(.72); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .win-stars { font-size: 1.9rem; letter-spacing: 3px; margin-bottom: 6px; }
+  .win-card h2 { margin: 0 0 8px; font-size: clamp(1.4rem, 4vw, 1.9rem); }
+  .win-card p { margin: 0 0 18px; color: #4a657d; font-size: 1rem; line-height: 1.45; }
+  .primary {
+    border: 0; background: var(--green); color: #fff; font-weight: 900;
+    font-size: 1.05rem; padding: 13px 22px; border-radius: 16px;
+    box-shadow: 0 6px 0 #1f9d44; cursor: pointer;
+  }
+  .primary:active { transform: translateY(3px); box-shadow: 0 3px 0 #1f9d44; }
+
+  @media (max-width: 560px) {
+    body { padding: 9px; }
+    .badge { width: 36px; height: 36px; font-size: 22px; border-radius: 11px; }
+    .counter { display: none; }
+    .listen { padding: 9px 11px; font-size: .85rem; }
+    .instruction-card { padding: 10px; border-radius: 16px; }
+    .stage { border-width: 3px; border-radius: 16px; }
+    .tray { gap: 7px; }
+    .item { border-radius: 14px; padding: 7px 3px 5px; }
+    .item-label { font-size: .64rem; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="badge">D</div>
+    <div class="title-wrap">
+      <h1>Listen and do</h1>
+      <p class="sub">Choose the picture. Drag it to the number.</p>
+    </div>
+    <div class="counter" id="counter">⭐ 0</div>
+    <button id="listenBtn" class="listen" type="button">🔊 Listen</button>
+  </header>
+
+  <div class="sceneline">
+    <span class="scene-name" id="sceneName">The park</span>
+    <div class="progress" id="progress" aria-label="Progress"></div>
+  </div>
+
+  <section class="instruction-card">
+    <p id="instruction" class="instruction">Put the ball on the table.</p>
+    <button id="listenInstruction" class="listen small" type="button">🔊</button>
+  </section>
+
+  <section class="game">
+    <div id="stage" class="stage" role="group" aria-label="Picture with numbered places"></div>
+
+    <div class="tray-card">
+      <div class="tray-head">
+        <h2>Which picture?</h2>
+        <span class="hint">Drag it. Or tap the picture, then tap a number.</span>
+      </div>
+      <div id="tray" class="tray"></div>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <div id="win" class="win hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="win-card">
+      <div class="win-stars" id="winStars">⭐⭐⭐⭐</div>
+      <h2 id="winTitle">You did it!</h2>
+      <p id="winText">You know on, in, under, and by.</p>
+      <button id="playAgain" class="primary" type="button">Play again</button>
+    </div>
+  </div>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------------------------------------------------
+     1. Small drawing helpers (all items use a 100 x 100 box)
+  --------------------------------------------------------- */
+  function svgWrap(inner) {
+    return '<svg viewBox="0 0 100 100" aria-hidden="true">' + inner + "</svg>";
+  }
+  function ballArt(s) {
+    return '<g transform="translate(50 50) scale(' + s + ') translate(-50 -50)">' +
+      '<circle cx="50" cy="50" r="44" fill="#fdfdfd" stroke="#c9d6de" stroke-width="3"/>' +
+      '<path d="M25 18 Q50 50 25 82" fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="7 7" stroke-linecap="round"/>' +
+      '<path d="M75 18 Q50 50 75 82" fill="none" stroke="#e63946" stroke-width="5" stroke-dasharray="7 7" stroke-linecap="round"/>' +
+    "</g>";
+  }
+  function batArt() {
+    return '<g transform="rotate(-32 50 50)">' +
+      '<rect x="42" y="4" width="16" height="60" rx="8" fill="#dcae77" stroke="#8b5a2b" stroke-width="3"/>' +
+      '<rect x="45" y="60" width="10" height="34" rx="5" fill="#8b5a2b"/>' +
+      '<circle cx="50" cy="94" r="5" fill="#5a2d0c"/>' +
+      '<path d="M44 14 Q41 34 44 56" fill="none" stroke="#b98a55" stroke-width="3" opacity=".85"/>' +
+    "</g>";
+  }
+  function kiteArt(c1, c2) {
+    return '<g transform="rotate(10 50 50)">' +
+      '<polygon points="50,4 88,44 50,84 12,44" fill="' + c1 + '" stroke="' + c2 + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<line x1="50" y1="4" x2="50" y2="84" stroke="#ffffff" stroke-width="2.5" opacity=".9"/>' +
+      '<line x1="12" y1="44" x2="88" y2="44" stroke="#ffffff" stroke-width="2.5" opacity=".9"/>' +
+      '<path d="M50 84 Q64 94 44 99" fill="none" stroke="#f1c40f" stroke-width="3.5" stroke-linecap="round"/>' +
+    "</g>";
+  }
+  function dollArt() {
+    return "<g>" +
+      '<path d="M33 25 Q50 4 67 25 L66 33 Q50 27 34 33 Z" fill="#8e44ad"/>' +
+      '<circle cx="50" cy="24" r="17" fill="#f5c6a5" stroke="#d9a066" stroke-width="2"/>' +
+      '<circle cx="44" cy="24" r="2.6" fill="#2c3e50"/><circle cx="56" cy="24" r="2.6" fill="#2c3e50"/>' +
+      '<path d="M45 31 Q50 35 55 31" fill="none" stroke="#c0392b" stroke-width="2" stroke-linecap="round"/>' +
+      '<rect x="34" y="41" width="32" height="40" rx="12" fill="#9b59b6" stroke="#7d3c98" stroke-width="3"/>' +
+      '<rect x="38" y="79" width="10" height="16" rx="5" fill="#f5c6a5"/>' +
+      '<rect x="52" y="79" width="10" height="16" rx="5" fill="#f5c6a5"/>' +
+      '<rect x="24" y="46" width="11" height="26" rx="5.5" fill="#9b59b6" transform="rotate(20 24 46)"/>' +
+      '<rect x="65" y="46" width="11" height="26" rx="5.5" fill="#9b59b6" transform="rotate(-20 65 46)"/>' +
+    "</g>";
+  }
+  function carArt(body, dark) {
+    return "<g>" +
+      '<path d="M8 62 Q10 44 30 40 L44 28 H62 L80 40 Q92 44 92 62 Z" fill="' + body + '" stroke="' + dark + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M40 38 H57 L68 52 H34 Z" fill="#cfe8f7" stroke="#7fb4d6" stroke-width="2"/>' +
+      '<circle cx="30" cy="66" r="11" fill="#2c3e50"/><circle cx="30" cy="66" r="5" fill="#bdc3c7"/>' +
+      '<circle cx="72" cy="66" r="11" fill="#2c3e50"/><circle cx="72" cy="66" r="5" fill="#bdc3c7"/>' +
+      '<rect x="8" y="55" width="12" height="9" rx="4" fill="#ffe066"/>' +
+      '<rect x="82" y="55" width="10" height="9" rx="4" fill="#ff6b6b"/>' +
+    "</g>";
+  }
+  function robotArt(s) {
+    return '<g transform="translate(50 52) scale(' + s + ') translate(-50 -52)">' +
+      '<circle cx="50" cy="6" r="7" fill="#f1c40f"/>' +
+      '<rect x="43" y="10" width="14" height="16" rx="4" fill="#8e9aa6"/>' +
+      '<rect x="20" y="24" width="60" height="56" rx="14" fill="#e74c3c" stroke="#a93226" stroke-width="3"/>' +
+      '<circle cx="38" cy="46" r="8" fill="#fff"/><circle cx="62" cy="46" r="8" fill="#fff"/>' +
+      '<circle cx="38" cy="46" r="3.5" fill="#2c3e50"/><circle cx="62" cy="46" r="3.5" fill="#2c3e50"/>' +
+      '<rect x="38" y="63" width="24" height="9" rx="4.5" fill="#fff"/>' +
+      '<rect x="4" y="38" width="16" height="28" rx="7" fill="#e74c3c" stroke="#a93226" stroke-width="3"/>' +
+      '<rect x="80" y="38" width="16" height="28" rx="7" fill="#e74c3c" stroke="#a93226" stroke-width="3"/>' +
+      '<rect x="28" y="80" width="16" height="16" rx="6" fill="#8e9aa6"/>' +
+      '<rect x="56" y="80" width="16" height="16" rx="6" fill="#8e9aa6"/>' +
+    "</g>";
+  }
+  function yoyoArt(col, dark) {
+    return '<g transform="rotate(-10 50 50)">' +
+      '<circle cx="50" cy="13" r="7" fill="none" stroke="#8e9aa6" stroke-width="3"/>' +
+      '<line x1="50" y1="13" x2="50" y2="38" stroke="#8e9aa6" stroke-width="3"/>' +
+      '<circle cx="50" cy="62" r="28" fill="' + col + '" stroke="' + dark + '" stroke-width="3"/>' +
+      '<circle cx="50" cy="62" r="9" fill="#fff" opacity=".92"/>' +
+      '<circle cx="50" cy="62" r="4" fill="#8e9aa6"/>' +
+    "</g>";
+  }
+  function ropeArt(rx, ry) {
+    var lx = 50 - rx, rx2 = 50 + rx, ly = 60 - ry;
+    return "<g>" +
+      '<ellipse cx="50" cy="60" rx="' + rx + '" ry="' + ry + '" fill="none" stroke="#f1c40f" stroke-width="5"/>' +
+      '<rect x="' + (lx - 5) + '" y="' + (ly - 22) + '" width="10" height="24" rx="5" fill="#43b06b" transform="rotate(-30 ' + lx + " " + ly + ')"/>' +
+      '<rect x="' + (rx2 - 5) + '" y="' + (ly - 22) + '" width="10" height="24" rx="5" fill="#43b06b" transform="rotate(30 ' + rx2 + " " + ly + ')"/>' +
+    "</g>";
+  }
+  function puzzleArt() {
+    return '<g transform="rotate(-6 50 50)">' +
+      '<rect x="10" y="10" width="38" height="38" rx="7" fill="#e05d5d"/>' +
+      '<circle cx="48" cy="29" r="7" fill="#e05d5d"/>' +
+      '<rect x="48" y="10" width="40" height="38" rx="7" fill="#f2c14e"/>' +
+      '<circle cx="58" cy="48" r="7" fill="#f2c14e"/>' +
+      '<rect x="10" y="48" width="38" height="38" rx="7" fill="#4d96ff"/>' +
+      '<circle cx="29" cy="48" r="7" fill="#4d96ff"/>' +
+      '<rect x="48" y="48" width="40" height="38" rx="7" fill="#6bcB77"/>' +
+      '<circle cx="48" cy="67" r="7" fill="#6bcB77"/>' +
+    "</g>";
+  }
+  function notebookArt(col, dark) {
+    return '<g transform="rotate(-6 50 50)">' +
+      '<rect x="20" y="10" width="60" height="80" rx="8" fill="' + col + '" stroke="' + dark + '" stroke-width="3"/>' +
+      '<rect x="33" y="18" width="41" height="64" rx="5" fill="#fffdf5"/>' +
+      '<g fill="none" stroke="#b9c6d1" stroke-width="4">' +
+        '<circle cx="25" cy="24" r="4.5"/><circle cx="25" cy="38" r="4.5"/>' +
+        '<circle cx="25" cy="52" r="4.5"/><circle cx="25" cy="66" r="4.5"/>' +
+        '<circle cx="25" cy="78" r="4.5"/>' +
+      "</g>" +
+      '<g stroke="#cfd8e3" stroke-width="3" stroke-linecap="round">' +
+        '<line x1="41" y1="34" x2="65" y2="34"/><line x1="41" y1="46" x2="65" y2="46"/>' +
+        '<line x1="41" y1="58" x2="57" y2="58"/>' +
+      "</g>" +
+    "</g>";
+  }
+  function pencilCaseArt() {
+    return "<g>" +
+      '<rect x="8" y="34" width="84" height="46" rx="20" fill="#ffd93d" stroke="#e0a800" stroke-width="3"/>' +
+      '<circle cx="24" cy="52" r="6" fill="#ff6b6b"/><circle cx="40" cy="66" r="5" fill="#4d96ff"/>' +
+      '<circle cx="58" cy="50" r="6" fill="#6bcB77"/><circle cx="74" cy="64" r="5" fill="#c77dff"/>' +
+      '<path d="M10 45 Q50 57 90 45" fill="none" stroke="#e0a800" stroke-width="3" stroke-dasharray="4 6"/>' +
+      '<circle cx="84" cy="47" r="5" fill="#8e9aa6"/>' +
+    "</g>";
+  }
+  function crayonArt(col, dark) {
+    return '<g transform="rotate(-30 50 50)">' +
+      '<rect x="34" y="22" width="32" height="66" rx="5" fill="' + col + '" stroke="' + dark + '" stroke-width="3"/>' +
+      '<polygon points="34,22 66,22 50,2" fill="' + col + '" stroke="' + dark + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<rect x="34" y="40" width="32" height="9" fill="#fff" opacity=".45"/>' +
+      '<rect x="34" y="72" width="32" height="10" fill="#fff" opacity=".3"/>' +
+    "</g>";
+  }
+
+  /* ---------------------------------------------------------
+     2. Item library
+  --------------------------------------------------------- */
+  var ITEMS = {
+    ball:       { label: "ball",            art: svgWrap(ballArt(0.82)) },
+    bigBall:    { label: "big ball",        art: svgWrap(ballArt(1)) },
+    smallBall:  { label: "small ball",      art: svgWrap(ballArt(0.55)) },
+    bat:        { label: "bat",             art: svgWrap(batArt()) },
+    redKite:    { label: "red kite",        art: svgWrap(kiteArt("#e74c3c", "#a93226")) },
+    blueKite:   { label: "blue kite",       art: svgWrap(kiteArt("#4a90e2", "#1b4f9c")) },
+    doll:       { label: "doll",            art: svgWrap(dollArt()) },
+    redCar:     { label: "red car",         art: svgWrap(carArt("#e74c3c", "#a93226")) },
+    blueCar:    { label: "blue car",        art: svgWrap(carArt("#4a90e2", "#1b4f9c")) },
+    bigRobot:   { label: "big robot",       art: svgWrap(robotArt(1)) },
+    smallRobot: { label: "small robot",     art: svgWrap(robotArt(0.66)) },
+    redYoYo:    { label: "red yo-yo",       art: svgWrap(yoyoArt("#e74c3c", "#a93226")) },
+    greenYoYo:  { label: "green yo-yo",     art: svgWrap(yoyoArt("#43b06b", "#2c7a4b")) },
+    longRope:   { label: "long jump rope",  art: svgWrap(ropeArt(34, 24)) },
+    shortRope:  { label: "short jump rope", art: svgWrap(ropeArt(20, 14)) },
+    puzzle:     { label: "puzzle",          art: svgWrap(puzzleArt()) },
+    notebook:   { label: "notebook",        art: svgWrap(notebookArt("#2f80ed", "#1b4f9c")) },
+    pencilCase: { label: "pencil case",     art: svgWrap(pencilCaseArt()) },
+    crayon:     { label: "crayon",          art: svgWrap(crayonArt("#8e44ad", "#6c3483")) }
+  };
+
+  /* ---------------------------------------------------------
+     3. Scenes
+  --------------------------------------------------------- */
+  var umb = (function canopy() {
+    var s = "", cx = 200, cy = 250, r = 128, n = 6;
+    var cols = ["#ff6b6b", "#fff3e0", "#ff6b6b", "#fff3e0", "#ff6b6b", "#fff3e0"];
+    for (var i = 0; i < n; i++) {
+      var a1 = Math.PI + (i * Math.PI) / n;
+      var a2 = Math.PI + ((i + 1) * Math.PI) / n;
+      var x1 = (cx + r * Math.cos(a1)).toFixed(1), y1 = (cy + r * Math.sin(a1)).toFixed(1);
+      var x2 = (cx + r * Math.cos(a2)).toFixed(1), y2 = (cy + r * Math.sin(a2)).toFixed(1);
+      s += '<path d="M' + cx + " " + cy + " L" + x1 + " " + y1 +
+           " A" + r + " " + r + " 0 0 1 " + x2 + " " + y2 + ' Z" fill="' + cols[i] +
+           '" stroke="#e0e0e0" stroke-width="1.5"/>';
+    }
+    return s;
+  })();
+
+  var BG_PARK = [
+    '<svg viewBox="0 0 1000 560" aria-hidden="true">',
+    '<defs>',
+    '<linearGradient id="pkSky" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="#bfe9ff"/><stop offset="100%" stop-color="#eefaff"/>',
+    '</linearGradient>',
+    '<linearGradient id="pkGrass" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="#93dd8d"/><stop offset="100%" stop-color="#4fa955"/>',
+    '</linearGradient>',
+    '</defs>',
+    '<rect width="1000" height="560" fill="url(#pkSky)"/>',
+    '<circle cx="880" cy="76" r="62" fill="#ffd93d" opacity=".22"/>',
+    '<circle cx="880" cy="76" r="44" fill="#ffd93d"/>',
+    '<g fill="#fff" opacity=".92">',
+    '<ellipse cx="150" cy="82" rx="62" ry="24"/><ellipse cx="202" cy="70" rx="42" ry="20"/>',
+    '<ellipse cx="108" cy="72" rx="32" ry="16"/>',
+    '<ellipse cx="600" cy="112" rx="52" ry="20"/><ellipse cx="648" cy="102" rx="36" ry="16"/>',
+    '</g>',
+    '<rect y="300" width="1000" height="260" fill="url(#pkGrass)"/>',
+    '<path d="M0 322 Q250 300 500 322 T1000 312 V560 H0Z" fill="#8fe08a" opacity=".55"/>',
+    '<g>',
+    '<rect x="822" y="250" width="56" height="258" rx="16" fill="#8b5a2b"/>',
+    '<path d="M840 272 Q826 352 842 470" fill="none" stroke="#6b3e1e" stroke-width="5" opacity=".45"/>',
+    '<path d="M862 282 Q874 362 858 462" fill="none" stroke="#6b3e1e" stroke-width="4" opacity=".35"/>',
+    '<circle cx="850" cy="180" r="112" fill="#2e8b57"/>',
+    '<circle cx="742" cy="212" r="76" fill="#2e8b57"/>',
+    '<circle cx="958" cy="212" r="76" fill="#2e8b57"/>',
+    '<circle cx="790" cy="112" r="72" fill="#2e8b57"/>',
+    '<circle cx="912" cy="122" r="66" fill="#2e8b57"/>',
+    '<circle cx="790" cy="170" r="52" fill="#3cb371"/>',
+    '<circle cx="890" cy="158" r="48" fill="#3cb371"/>',
+    '<circle cx="938" cy="230" r="40" fill="#3cb371"/>',
+    '<circle cx="746" cy="238" r="34" fill="#3cb371"/>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="300" cy="514" rx="240" ry="14" fill="#2f7d3a" opacity=".16"/>',
+    '<rect x="104" y="366" width="22" height="142" rx="9" fill="#8b4513"/>',
+    '<rect x="478" y="366" width="22" height="142" rx="9" fill="#8b4513"/>',
+    '<rect x="60" y="330" width="480" height="34" rx="12" fill="#c8853a"/>',
+    '<rect x="60" y="356" width="480" height="16" rx="8" fill="#8b4513"/>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="675" cy="512" rx="78" ry="12" fill="#2f7d3a" opacity=".18"/>',
+    '<path d="M638 404 Q675 354 712 404" fill="none" stroke="#c45f0a" stroke-width="9" stroke-linecap="round"/>',
+    '<rect x="608" y="398" width="134" height="112" rx="26" fill="#f28c28" stroke="#c45f0a" stroke-width="6"/>',
+    '<ellipse cx="675" cy="400" rx="56" ry="17" fill="#5a2d0c"/>',
+    '<rect x="640" y="442" width="70" height="44" rx="12" fill="#ffb347" stroke="#c45f0a" stroke-width="4"/>',
+    '<path d="M608 432 Q675 452 742 432" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="6 7" opacity=".85"/>',
+    '</g>',
+    '</svg>'
+  ].join("");
+
+  var BG_BED = [
+    '<svg viewBox="0 0 1000 560" aria-hidden="true">',
+    '<defs>',
+    '<linearGradient id="bdWall" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="#fdf1e2"/><stop offset="100%" stop-color="#f7e0c9"/>',
+    '</linearGradient>',
+    '<linearGradient id="bdFloor" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="#d9a86c"/><stop offset="100%" stop-color="#bd8a50"/>',
+    '</linearGradient>',
+    '</defs>',
+    '<rect width="1000" height="560" fill="url(#bdWall)"/>',
+    '<rect y="452" width="1000" height="108" fill="url(#bdFloor)"/>',
+    '<g stroke="#a8763f" stroke-width="3" opacity=".45">',
+    '<line x1="0" y1="452" x2="1000" y2="452"/>',
+    '<line x1="160" y1="452" x2="120" y2="560"/><line x1="430" y1="452" x2="410" y2="560"/>',
+    '<line x1="700" y1="452" x2="700" y2="560"/><line x1="900" y1="452" x2="930" y2="560"/>',
+    '</g>',
+    '<g>',
+    '<rect x="618" y="52" width="196" height="146" rx="10" fill="#bfe9ff" stroke="#fff" stroke-width="10"/>',
+    '<line x1="716" y1="52" x2="716" y2="198" stroke="#fff" stroke-width="8"/>',
+    '<line x1="618" y1="125" x2="814" y2="125" stroke="#fff" stroke-width="8"/>',
+    '<circle cx="680" cy="92" r="16" fill="#ffd93d" opacity=".85"/>',
+    '</g>',
+    '<g>',
+    '<rect x="60" y="262" width="46" height="150" rx="14" fill="#8b5a2b"/>',
+    '<rect x="126" y="400" width="22" height="106" rx="8" fill="#8b5a2b"/>',
+    '<rect x="412" y="400" width="22" height="106" rx="8" fill="#8b5a2b"/>',
+    '<rect x="106" y="348" width="356" height="54" rx="12" fill="#a06a3c"/>',
+    '<rect x="112" y="322" width="344" height="40" rx="16" fill="#fffdf8"/>',
+    '<rect x="150" y="312" width="110" height="36" rx="15" fill="#ffffff"/>',
+    '<rect x="250" y="316" width="206" height="48" rx="16" fill="#7ec8e3"/>',
+    '<path d="M252 324 Q340 344 454 324" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="661" cy="516" rx="92" ry="13" fill="#a8763f" opacity=".22"/>',
+    '<rect x="586" y="418" width="150" height="96" rx="12" fill="#c87f3d" stroke="#9c5f28" stroke-width="5"/>',
+    '<ellipse cx="661" cy="420" rx="74" ry="17" fill="#5a3413"/>',
+    '<rect x="580" y="414" width="162" height="18" rx="8" fill="#e0954f" stroke="#9c5f28" stroke-width="4"/>',
+    '<rect x="600" y="458" width="122" height="12" rx="6" fill="#9c5f28" opacity=".45"/>',
+    '</g>',
+    '<g>',
+    '<rect x="836" y="440" width="150" height="18" rx="8" fill="#b07a4a"/>',
+    '<rect x="852" y="458" width="16" height="66" rx="6" fill="#8b5a2b"/>',
+    '<rect x="954" y="458" width="16" height="66" rx="6" fill="#8b5a2b"/>',
+    '<rect x="906" y="398" width="9" height="44" fill="#8e9aa6"/>',
+    '<path d="M884 400 L937 400 L950 356 L871 356 Z" fill="#ffd93d" stroke="#e0a800" stroke-width="3" stroke-linejoin="round"/>',
+    '</g>',
+    '</svg>'
+  ].join("");
+
+  var BG_CLASS = [
+    '<svg viewBox="0 0 1000 560" aria-hidden="true">',
+    '<rect width="1000" height="560" fill="#eaf4fb"/>',
+    '<rect y="446" width="1000" height="114" fill="#e8c48c"/>',
+    '<line x1="0" y1="446" x2="1000" y2="446" stroke="#c9a06a" stroke-width="5"/>',
+    '<g stroke="#d3ac74" stroke-width="3" opacity=".7">',
+    '<line x1="200" y1="446" x2="170" y2="560"/><line x1="520" y1="446" x2="520" y2="560"/>',
+    '<line x1="820" y1="446" x2="850" y2="560"/>',
+    '</g>',
+    '<rect x="108" y="48" width="444" height="212" rx="12" fill="#2f5d50" stroke="#c9a227" stroke-width="10"/>',
+    '<g stroke="#fff" opacity=".45" stroke-width="6" stroke-linecap="round">',
+    '<line x1="150" y1="106" x2="330" y2="106"/><line x1="150" y1="148" x2="290" y2="148"/>',
+    '<line x1="150" y1="190" x2="360" y2="190"/>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="480" cy="522" rx="230" ry="16" fill="#c9a06a" opacity=".3"/>',
+    '<rect x="312" y="408" width="20" height="108" rx="8" fill="#a8763f"/>',
+    '<rect x="648" y="408" width="20" height="108" rx="8" fill="#a8763f"/>',
+    '<rect x="300" y="382" width="376" height="28" rx="6" fill="#b8814a"/>',
+    '<rect x="286" y="348" width="404" height="36" rx="10" fill="#d9a066" stroke="#a8763f" stroke-width="3"/>',
+    '</g>',
+    '<g>',
+    '<rect x="706" y="412" width="14" height="100" rx="6" fill="#7d94b3"/>',
+    '<rect x="794" y="412" width="14" height="100" rx="6" fill="#7d94b3"/>',
+    '<rect x="800" y="296" width="18" height="100" rx="8" fill="#7d94b3"/>',
+    '<rect x="700" y="392" width="118" height="22" rx="9" fill="#8fa8c7" stroke="#6d84a3" stroke-width="3"/>',
+    '</g>',
+    '<g>',
+    '<rect x="846" y="250" width="140" height="266" rx="8" fill="#c98b52" stroke="#a0682f" stroke-width="4"/>',
+    '<rect x="856" y="318" width="120" height="10" fill="#a0682f"/>',
+    '<rect x="856" y="394" width="120" height="10" fill="#a0682f"/>',
+    '<rect x="856" y="466" width="120" height="10" fill="#a0682f"/>',
+    '<g>',
+    '<rect x="862" y="280" width="14" height="38" fill="#e05d5d"/>',
+    '<rect x="880" y="272" width="14" height="46" fill="#4d96ff"/>',
+    '<rect x="898" y="284" width="14" height="34" fill="#f2c14e"/>',
+    '<rect x="862" y="356" width="14" height="38" fill="#6bcB77"/>',
+    '<rect x="880" y="348" width="14" height="46" fill="#c77dff"/>',
+    '<rect x="862" y="428" width="14" height="38" fill="#4d96ff"/>',
+    '<rect x="880" y="420" width="14" height="46" fill="#e05d5d"/>',
+    '</g>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="130" cy="504" rx="72" ry="11" fill="#c9a06a" opacity=".35"/>',
+    '<path d="M96 400 Q130 354 164 400" fill="none" stroke="#1b4f9c" stroke-width="9" stroke-linecap="round"/>',
+    '<rect x="64" y="394" width="132" height="110" rx="24" fill="#4d96ff" stroke="#1b4f9c" stroke-width="6"/>',
+    '<ellipse cx="130" cy="396" rx="54" ry="16" fill="#123a6b"/>',
+    '<rect x="96" y="438" width="68" height="42" rx="12" fill="#7fb4ff" stroke="#1b4f9c" stroke-width="4"/>',
+    '</g>',
+    '</svg>'
+  ].join("");
+
+  var BG_BEACH = [
+    '<svg viewBox="0 0 1000 560" aria-hidden="true">',
+    '<defs>',
+    '<linearGradient id="bcSky" x1="0" y1="0" x2="0" y2="1">',
+    '<stop offset="0%" stop-color="#bfe9ff"/><stop offset="100%" stop-color="#e6f8ff"/>',
+    '</linearGradient>',
+    '</defs>',
+    '<rect width="1000" height="560" fill="url(#bcSky)"/>',
+    '<circle cx="878" cy="66" r="40" fill="#ffd93d"/>',
+    '<circle cx="878" cy="66" r="58" fill="#ffd93d" opacity=".22"/>',
+    '<g fill="#fff" opacity=".9">',
+    '<ellipse cx="180" cy="64" rx="56" ry="20"/><ellipse cx="228" cy="54" rx="36" ry="16"/>',
+    '<ellipse cx="600" cy="80" rx="46" ry="16"/><ellipse cx="640" cy="72" rx="30" ry="13"/>',
+    '</g>',
+    '<rect y="132" width="1000" height="74" fill="#57c1e8"/>',
+    '<g stroke="#a5e2f5" stroke-width="5" stroke-linecap="round" opacity=".8">',
+    '<line x1="60" y1="160" x2="150" y2="160"/><line x1="250" y1="176" x2="360" y2="176"/>',
+    '<line x1="520" y1="156" x2="600" y2="156"/><line x1="700" y1="178" x2="820" y2="178"/>',
+    '</g>',
+    '<rect y="206" width="1000" height="12" fill="#9fe0f3"/>',
+    '<rect y="218" width="1000" height="342" fill="#f4dfa8"/>',
+    '<path d="M0 232 Q250 214 500 234 T1000 222 V252 H0Z" fill="#e7cd8c" opacity=".75"/>',
+    '<g>',
+    '<rect x="196" y="248" width="8" height="228" rx="4" fill="#b08d63"/>',
+    '<path d="M196 470 Q170 480 158 500" fill="none" stroke="#b08d63" stroke-width="6" stroke-linecap="round"/>',
+    umb,
+    '<circle cx="200" cy="248" r="7" fill="#c9a86a"/>',
+    '</g>',
+    '<g transform="rotate(-3 500 474)">',
+    '<rect x="382" y="440" width="236" height="66" rx="10" fill="#ff8fab" stroke="#e0708c" stroke-width="3"/>',
+    '<rect x="382" y="456" width="236" height="10" fill="#fff" opacity=".85"/>',
+    '<rect x="382" y="478" width="236" height="10" fill="#fff" opacity=".85"/>',
+    '</g>',
+    '<g>',
+    '<ellipse cx="690" cy="504" rx="48" ry="9" fill="#d8bd82" opacity=".8"/>',
+    '<path d="M658 436 L722 436 L712 502 L668 502 Z" fill="#ff6b6b" stroke="#c94b4b" stroke-width="4"/>',
+    '<ellipse cx="690" cy="436" rx="32" ry="9" fill="#ffd0d0" stroke="#c94b4b" stroke-width="3"/>',
+    '<path d="M660 398 Q690 372 720 398" fill="none" stroke="#8e9aa6" stroke-width="5"/>',
+    '</g>',
+    '<g>',
+    '<rect x="868" y="404" width="94" height="88" rx="6" fill="#e8c98a" stroke="#c9a86a" stroke-width="3"/>',
+    '<rect x="856" y="372" width="32" height="120" rx="5" fill="#eed49a" stroke="#c9a86a" stroke-width="3"/>',
+    '<rect x="944" y="372" width="32" height="120" rx="5" fill="#eed49a" stroke="#c9a86a" stroke-width="3"/>',
+    '<polygon points="856,372 872,344 888,372" fill="#e0bb78" stroke="#c9a86a" stroke-width="3"/>',
+    '<polygon points="944,372 960,344 976,372" fill="#e0bb78" stroke="#c9a86a" stroke-width="3"/>',
+    '<path d="M900 492 V452 A17 17 0 0 1 934 452 V492 Z" fill="#c9a86a"/>',
+    '</g>',
+    '<g fill="#f0c7a0">',
+    '<circle cx="330" cy="520" r="6"/><circle cx="352" cy="534" r="4"/>',
+    '<circle cx="800" cy="528" r="5"/><circle cx="100" cy="536" r="5"/>',
+    '</g>',
+    '</svg>'
+  ].join("");
+
+  var SCENES = [
+    {
+      name: "The park",
+      bg: BG_PARK,
+      zones: [
+        { n: 1, bx: 17,   by: 55, px: 17,   py: 56, w: 7,   r: 0 },
+        { n: 2, bx: 67.5, by: 66, px: 67.5, py: 72, w: 5.6, r: 0 },
+        { n: 3, bx: 24,   by: 87, px: 24,   py: 82, w: 7,   r: 0 },
+        { n: 4, bx: 79,   by: 87, px: 79,   py: 84, w: 7.5, r: -8 }
+      ],
+      rounds: [
+        { zone: 1, text: "Put the ball on the table.", answer: "ball",
+          choices: ["ball", "bat", "doll"] },
+        { zone: 2, text: "Put the small ball in the bag.", answer: "smallBall",
+          choices: ["smallBall", "bigBall", "doll"] },
+        { zone: 3, text: "Put the long jump rope under the table.", answer: "longRope",
+          choices: ["longRope", "shortRope", "bat"] },
+        { zone: 4, text: "Put the small robot by the tree.", answer: "smallRobot",
+          choices: ["smallRobot", "bigRobot", "redKite"] }
+      ]
+    },
+    {
+      name: "The bedroom",
+      bg: BG_BED,
+      zones: [
+        { n: 1, bx: 30, by: 55, px: 30, py: 58, w: 7,   r: 0 },
+        { n: 2, bx: 66, by: 60, px: 66, py: 73, w: 5.6, r: 0 },
+        { n: 3, bx: 27, by: 84, px: 27, py: 84, w: 6,   r: 0 },
+        { n: 4, bx: 80, by: 84, px: 80, py: 82, w: 6.5, r: 0 }
+      ],
+      rounds: [
+        { zone: 1, text: "Put the doll on the bed.", answer: "doll",
+          choices: ["doll", "redCar", "ball"] },
+        { zone: 2, text: "Put the blue kite in the toy box.", answer: "blueKite",
+          choices: ["blueKite", "redKite", "puzzle"] },
+        { zone: 3, text: "Put the red car under the bed.", answer: "redCar",
+          choices: ["redCar", "blueCar", "doll"] },
+        { zone: 4, text: "Put the puzzle by the table.", answer: "puzzle",
+          choices: ["puzzle", "notebook", "blueKite"] }
+      ]
+    },
+    {
+      name: "The classroom",
+      bg: BG_CLASS,
+      zones: [
+        { n: 1, bx: 48, by: 55, px: 48, py: 57, w: 7,   r: 0 },
+        { n: 2, bx: 13, by: 66, px: 13, py: 74, w: 5.5, r: 0 },
+        { n: 3, bx: 75, by: 84, px: 75, py: 86, w: 5.5, r: 0 },
+        { n: 4, bx: 80, by: 62, px: 80, py: 64, w: 6.5, r: 0 }
+      ],
+      rounds: [
+        { zone: 1, text: "Put the notebook on the desk.", answer: "notebook",
+          choices: ["notebook", "pencilCase", "crayon"] },
+        { zone: 2, text: "Put the crayon in the bag.", answer: "crayon",
+          choices: ["crayon", "notebook", "pencilCase"] },
+        { zone: 3, text: "Put the pencil case under the chair.", answer: "pencilCase",
+          choices: ["pencilCase", "crayon", "notebook"] },
+        { zone: 4, text: "Put the green yo-yo by the bookshelf.", answer: "greenYoYo",
+          choices: ["greenYoYo", "redYoYo", "ball"] }
+      ]
+    },
+    {
+      name: "The beach",
+      bg: BG_BEACH,
+      zones: [
+        { n: 1, bx: 20, by: 80, px: 20, py: 80, w: 7,   r: 0 },
+        { n: 2, bx: 50, by: 74, px: 50, py: 78, w: 7.5, r: 0 },
+        { n: 3, bx: 69, by: 70, px: 69, py: 78, w: 4.5, r: 0 },
+        { n: 4, bx: 84, by: 82, px: 84, py: 82, w: 6.5, r: 0 }
+      ],
+      rounds: [
+        { zone: 1, text: "Put the big robot under the umbrella.", answer: "bigRobot",
+          choices: ["bigRobot", "smallRobot", "doll"] },
+        { zone: 2, text: "Put the red kite on the towel.", answer: "redKite",
+          choices: ["redKite", "blueKite", "ball"] },
+        { zone: 3, text: "Put the red yo-yo in the bucket.", answer: "redYoYo",
+          choices: ["redYoYo", "greenYoYo", "pencilCase"] },
+        { zone: 4, text: "Put the blue car by the sandcastle.", answer: "blueCar",
+          choices: ["blueCar", "redCar", "puzzle"] }
+      ]
+    }
+  ];
+
+  /* ---------------------------------------------------------
+     4. DOM + state
+  --------------------------------------------------------- */
+  var stage = document.getElementById("stage");
+  var tray = document.getElementById("tray");
+  var instructionEl = document.getElementById("instruction");
+  var sceneNameEl = document.getElementById("sceneName");
+  var progressEl = document.getElementById("progress");
+  var counterEl = document.getElementById("counter");
+  var toastEl = document.getElementById("toast");
+  var winEl = document.getElementById("win");
+  var winStars = document.getElementById("winStars");
+  var winTitle = document.getElementById("winTitle");
+  var winText = document.getElementById("winText");
+  var playAgainBtn = document.getElementById("playAgain");
+
+  var COLORS = ["#ff6b6b", "#ffd93d", "#6bcB77", "#4d96ff", "#c77dff", "#ff9f1c"];
+
+  var state = {
+    sceneIndex: 0,
+    roundIndex: 0,
+    locked: false,
+    selected: null,
+    stars: 0,
+    overlayAction: "restart",
+    drag: null
+  };
+
+  var audioCtx = null;
+  var toastTimer = null;
+
+  /* ---------------------------------------------------------
+     5. Helpers
+  --------------------------------------------------------- */
+  function shuffle(arr) {
+    for (var i = arr.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function currentScene() { return SCENES[state.sceneIndex]; }
+  function currentRound() { return currentScene().rounds[state.roundIndex]; }
+
+  function speak(text) {
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.82;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (err) { /* ignore */ }
+  }
+
+  function initAudio() {
+    if (!audioCtx) {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function beep(freq, start, dur, type, vol) {
+    var ctx = initAudio();
+    if (!ctx) return;
+    var t = ctx.currentTime + start;
+    var o = ctx.createOscillator();
+    var g = ctx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol || 0.15, t + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(ctx.destination);
+    o.start(t);
+    o.stop(t + dur + 0.03);
+  }
+  function playCorrect() {
+    beep(523.25, 0, 0.16, "sine", 0.13);
+    beep(659.25, 0.09, 0.16, "sine", 0.13);
+    beep(783.99, 0.18, 0.20, "sine", 0.14);
+    beep(1046.5, 0.30, 0.30, "sine", 0.13);
+  }
+  function playWrong() {
+    beep(220, 0, 0.16, "triangle", 0.11);
+    beep(174.61, 0.14, 0.22, "triangle", 0.09);
+  }
+  function playWin() {
+    var notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+    notes.forEach(function (f, i) { beep(f, i * 0.12, 0.28, "sine", 0.12); });
+  }
+
+  function showToast(msg, kind) {
+    toastEl.textContent = msg;
+    toastEl.className = "toast show " + (kind || "");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.className = "toast " + (kind || "");
+    }, 1500);
+  }
+
+  function confettiBurst(target) {
+    var r = target.getBoundingClientRect();
+    var cx = r.left + r.width / 2;
+    var cy = r.top + r.height / 2;
+    for (var i = 0; i < 20; i++) {
+      var s = document.createElement("i");
+      s.className = "spark";
+      s.style.left = cx + "px";
+      s.style.top = cy + "px";
+      s.style.background = COLORS[i % COLORS.length];
+      s.style.setProperty("--dx", (Math.random() * 260 - 130).toFixed(0) + "px");
+      s.style.setProperty("--dy", (Math.random() * -220 - 20).toFixed(0) + "px");
+      s.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      document.body.appendChild(s);
+      (function (node) { setTimeout(function () { node.remove(); }, 900); })(s);
+    }
+  }
+  function confettiRain() {
+    for (var i = 0; i < 60; i++) {
+      var c = document.createElement("i");
+      c.className = "confetti";
+      c.style.left = (Math.random() * 100) + "vw";
+      c.style.background = COLORS[i % COLORS.length];
+      c.style.animationDelay = (Math.random() * 0.8) + "s";
+      c.style.animationDuration = (1.8 + Math.random() * 1.6) + "s";
+      document.body.appendChild(c);
+      (function (node) { setTimeout(function () { node.remove(); }, 4400); })(c);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     6. Rendering
+  --------------------------------------------------------- */
+  function zonesHTML(scene) {
+    return scene.zones.map(function (z) {
+      return '<div class="zone" data-zone="' + z.n + '" style="left:' + z.bx +
+        "%;top:" + z.by + '%" aria-label="Place number ' + z.n + '">' +
+        '<span class="num">' + z.n + "</span></div>";
+    }).join("");
+  }
+
+  function renderProgress() {
+    var html = "";
+    for (var i = 0; i < 4; i++) {
+      html += '<span class="star' + (i < state.roundIndex ? " filled" : "") +
+        '" aria-hidden="true">★</span>';
+    }
+    progressEl.innerHTML = html;
+    sceneNameEl.textContent = currentScene().name;
+    counterEl.textContent = "⭐ " + state.stars;
+  }
+
+  function renderScene() {
+    var scene = currentScene();
+    stage.innerHTML = scene.bg + zonesHTML(scene) +
+      '<div class="placed-layer" id="placedLayer"></div>';
+    state.roundIndex = 0;
+    state.selected = null;
+    state.locked = false;
+    renderRound();
+  }
+
+  function renderRound() {
+    var round = currentRound();
+    instructionEl.textContent = round.text;
+    tray.innerHTML = "";
+    state.selected = null;
+
+    shuffle(round.choices.slice()).forEach(function (key) {
+      var item = ITEMS[key];
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "item";
+      btn.dataset.item = key;
+      btn.setAttribute("aria-label", "Drag the " + item.label);
+      btn.innerHTML =
+        '<span class="item-icon">' + item.art + "</span>" +
+        '<span class="item-label">' + item.label + "</span>";
+      btn.addEventListener("pointerdown", function (e) {
+        startDrag(e, key, btn);
+      });
+      tray.appendChild(btn);
+    });
+
+    renderProgress();
+    setTimeout(function () { speak(round.text); }, 420);
+  }
+
+  /* ---------------------------------------------------------
+     7. Drag and drop
+  --------------------------------------------------------- */
+  function startDrag(e, key, el) {
+    if (state.locked || state.drag) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+
+    var ghost = document.createElement("div");
+    ghost.className = "drag-ghost";
+    ghost.innerHTML = ITEMS[key].art;
+    document.body.appendChild(ghost);
+
+    state.drag = {
+      key: key,
+      el: el,
+      ghost: ghost,
+      startX: e.clientX,
+      startY: e.clientY
+    };
+    moveGhost(e.clientX, e.clientY);
+
+    document.body.classList.add("is-dragging");
+    stage.classList.add("dragging");
+    el.classList.add("picked");
+
+    window.addEventListener("pointermove", onPointerMove, { passive: false });
+    window.addEventListener("pointerup", onPointerUp, { once: true });
+    window.addEventListener("pointercancel", onPointerCancel, { once: true });
+  }
+
+  function moveGhost(x, y) {
+    if (!state.drag) return;
+    state.drag.ghost.style.left = x + "px";
+    state.drag.ghost.style.top = y + "px";
+  }
+
+  function onPointerMove(e) {
+    if (!state.drag) return;
+    e.preventDefault();
+    moveGhost(e.clientX, e.clientY);
+  }
+
+  function onPointerUp(e) {
+    if (!state.drag) return;
+    var d = state.drag;
+    var moved = Math.hypot(e.clientX - d.startX, e.clientY - d.startY) > 12;
+    var zone = moved ? zoneAtPoint(e.clientX, e.clientY) : null;
+    var key = d.key;
+    var el = d.el;
+
+    cleanupDrag();
+
+    if (!moved) {
+      toggleSelect(el, key);
+      return;
+    }
+    if (!zone) {
+      showToast("Drop it on a number! 🔢", "bad");
+      return;
+    }
+    attempt(key, zone);
+  }
+
+  function onPointerCancel() { cleanupDrag(); }
+
+  function cleanupDrag() {
+    if (state.drag && state.drag.ghost) state.drag.ghost.remove();
+    state.drag = null;
+    document.body.classList.remove("is-dragging");
+    stage.classList.remove("dragging");
+    var picked = document.querySelectorAll(".item.picked");
+    for (var i = 0; i < picked.length; i++) picked[i].classList.remove("picked");
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", onPointerUp);
+    window.removeEventListener("pointercancel", onPointerCancel);
+  }
+
+  function zoneAtPoint(x, y) {
+    var zones = document.querySelectorAll(".zone:not(.done)");
+    for (var i = 0; i < zones.length; i++) {
+      var r = zones[i].getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return zones[i];
+    }
+    return null;
+  }
+
+  function toggleSelect(el, key) {
+    if (state.locked) return;
+    var items = document.querySelectorAll(".item");
+    for (var i = 0; i < items.length; i++) items[i].classList.remove("selected");
+    if (state.selected === key) {
+      state.selected = null;
+      showToast("Choose a picture first 👆", "bad");
+    } else {
+      state.selected = key;
+      el.classList.add("selected");
+      beep(660, 0, 0.09, "sine", 0.07);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     8. Answer checking
+  --------------------------------------------------------- */
+  function attempt(key, zoneEl) {
+    if (state.locked) return;
+    var round = currentRound();
+    var n = Number(zoneEl.dataset.zone);
+
+    if (key !== round.answer) {
+      wrong(null, "That is not the right picture 🤔");
+      return;
+    }
+    if (n !== round.zone) {
+      wrong(zoneEl, "Try another number! 🔢");
+      return;
+    }
+    success(zoneEl, n);
+  }
+
+  function success(zoneEl, n) {
+    state.locked = true;
+    state.selected = null;
+    var scene = currentScene();
+    var round = currentRound();
+    var z = null;
+    for (var i = 0; i < scene.zones.length; i++) {
+      if (scene.zones[i].n === n) z = scene.zones[i];
+    }
+
+    zoneEl.classList.add("done");
+
+    var placed = document.createElement("div");
+    placed.className = "placed-item";
+    placed.style.left = z.px + "%";
+    placed.style.top = z.py + "%";
+    placed.style.setProperty("--w", z.w + "%");
+    placed.style.setProperty("--r", (z.r || 0) + "deg");
+    placed.innerHTML = ITEMS[round.answer].art;
+    document.getElementById("placedLayer").appendChild(placed);
+
+    state.stars++;
+    state.roundIndex++;
+    renderProgress();
+    playCorrect();
+    confettiBurst(zoneEl);
+    showToast("Great job! ⭐", "good");
+
+    setTimeout(function () {
+      if (state.roundIndex < 4) {
+        state.locked = false;
+        renderRound();
+      } else {
+        endScene();
+      }
+    }, 1350);
+  }
+
+  function wrong(zoneEl, msg) {
+    playWrong();
+    showToast(msg || "Try again! 💪", "bad");
+    speak("Try again.");
+    if (zoneEl) {
+      zoneEl.classList.add("wrong");
+      setTimeout(function () { zoneEl.classList.remove("wrong"); }, 550);
+    }
+  }
+
+  function endScene() {
+    playWin();
+    confettiRain();
+    var scene = currentScene();
+    var last = state.sceneIndex === SCENES.length - 1;
+
+    if (!last) {
+      state.overlayAction = "next";
+      winStars.textContent = "⭐⭐⭐⭐";
+      winTitle.textContent = "Well done!";
+      winText.textContent = scene.name + " is finished. Next: " +
+        SCENES[state.sceneIndex + 1].name + ".";
+      playAgainBtn.textContent = "Next place ▶";
+    } else {
+      state.overlayAction = "restart";
+      winStars.textContent = "⭐⭐⭐⭐";
+      winTitle.textContent = "You did it!";
+      winText.textContent = "You know on, in, under and by. You have " +
+        state.stars + " stars!";
+      playAgainBtn.textContent = "Play again";
+    }
+    winEl.classList.remove("hidden");
+  }
+
+  /* ---------------------------------------------------------
+     9. Start / restart
+  --------------------------------------------------------- */
+  function startGame() {
+    state.sceneIndex = 0;
+    state.stars = 0;
+    renderScene();
+  }
+
+  playAgainBtn.addEventListener("click", function () {
+    winEl.classList.add("hidden");
+    if (state.overlayAction === "next") {
+      state.sceneIndex++;
+      renderScene();
+      showToast("New place: " + currentScene().name + " 🎉", "good");
+    } else {
+      startGame();
+    }
+  });
+
+  document.getElementById("listenBtn").addEventListener("click", function () {
+    speak(currentRound().text);
+  });
+  document.getElementById("listenInstruction").addEventListener("click", function () {
+    speak(currentRound().text);
+  });
+
+  stage.addEventListener("pointerup", function (e) {
+    if (state.drag) return;
+    var z = e.target.closest ? e.target.closest(".zone") : null;
+    if (!z) return;
+    if (!state.selected) {
+      showToast("Choose a picture first 👆", "bad");
+      return;
+    }
+    var key = state.selected;
+    document.querySelectorAll(".item").forEach(function (el) {
+      el.classList.remove("selected");
+    });
+    attempt(key, z);
+  });
+
+  startGame();
+})();
+</script>
+</body>
+</html>
