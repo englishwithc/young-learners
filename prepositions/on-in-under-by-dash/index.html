@@ -361,6 +361,12 @@
     .command { min-height: 62px; }
     .stats { grid-template-columns: 1fr; }
     .coach { font-size: 0.76rem; padding: 7px 10px; }
+    .hud { gap: 6px; }
+    .hud-side { gap: 5px; }
+    .pill { padding: 4px 7px; font-size: 0.64rem; }
+    .icon-btn { width: 31px; height: 28px; font-size: 0.66rem; }
+    .hearts { font-size: 0.92rem; }
+    .hud-center strong { font-size: 1.05rem; }
   }
 </style>
 </head>
@@ -378,6 +384,7 @@
       <div class="hud-side right">
         <div id="hearts" class="hearts" aria-label="Health"></div>
         <span id="streak" class="pill">x0</span>
+        <button id="soundBtn" class="icon-btn on" title="Mute sound (M)" aria-label="Toggle sound" aria-pressed="true">SFX</button>
         <button id="hintBtn" class="icon-btn on" title="Toggle lane markers (A)">A</button>
         <button id="pauseBtn" class="icon-btn" title="Pause (P)">II</button>
       </div>
@@ -436,13 +443,13 @@
             <button class="seg-btn" data-diff="normal">Normal</button>
             <button class="seg-btn" data-diff="speedy">Speedy</button>
           </div>
-          <p class="seg-note">Chill gives you about five seconds per wave.</p>
+          <p class="seg-note">Chill is extra slow. Normal matches the old Chill pace.</p>
 
           <button id="startBtn" class="primary big">Start dodging</button>
 
           <p class="tip">
-            Click a command or press 1–4. Press P or Escape to pause. Press A to
-            hide the red lane markers and play from memory.
+            Click a command or press 1–4. Press P or Escape to pause. Press M to
+            mute sound. Press A to hide the red lane markers and play from memory.
           </p>
         </div>
       </div>
@@ -610,8 +617,11 @@
   const TUTORIAL = ['crusher', 'flood', 'dart', 'split', 'wreck', 'erupt'];
 
   const CFG = {
-    chill:  { travel: 3.0, minTravel: 2.0, gap: 1.3, warn: 1.1 },
-    normal: { travel: 2.2, minTravel: 1.4, gap: 0.9, warn: 0.8 },
+    // Chill is deliberately much slower than the old default.
+    chill:  { travel: 6.5, minTravel: 4.8, gap: 2.8, warn: 2.2 },
+    // The old Chill pace now lives here.
+    normal: { travel: 3.0, minTravel: 2.0, gap: 1.3, warn: 1.1 },
+    // Speedy stays as the hard mode.
     speedy: { travel: 1.6, minTravel: 1.0, gap: 0.6, warn: 0.55 }
   };
 
@@ -633,6 +643,7 @@
     finalScore: document.getElementById('finalScore'),
     finalAccuracy: document.getElementById('finalAccuracy'),
     finalStreak: document.getElementById('finalStreak'),
+    soundBtn: document.getElementById('soundBtn'),
     hintBtn: document.getElementById('hintBtn')
   };
 
@@ -670,6 +681,141 @@
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+  // ---------- sound ----------
+  // Tiny synthesized SFX. No files, no loading, low master volume.
+  const Sound = {
+    ctx: null,
+    master: null,
+    noise: null,
+    enabled: true,
+
+    init() {
+      if (this.ctx) {
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      this.ctx = new AC();
+
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.value = -22;
+      comp.knee.value = 24;
+      comp.ratio.value = 8;
+      comp.attack.value = 0.003;
+      comp.release.value = 0.25;
+
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.16;
+      this.master.connect(comp);
+      comp.connect(this.ctx.destination);
+
+      const len = Math.floor(this.ctx.sampleRate * 0.4);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      }
+      this.noise = buf;
+    },
+
+    tone(freq, dur, opts) {
+      if (!this.enabled || !this.ctx) return;
+      opts = opts || {};
+      const t0 = this.ctx.currentTime + (opts.delay || 0);
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (opts.slide) {
+        osc.frequency.exponentialRampToValueAtTime(
+          Math.max(24, opts.slide), t0 + dur
+        );
+      }
+      const peak = opts.gain == null ? 0.12 : opts.gain;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(gain);
+      gain.connect(this.master);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.03);
+    },
+
+    hiss(dur, opts) {
+      if (!this.enabled || !this.ctx || !this.noise) return;
+      opts = opts || {};
+      const t0 = this.ctx.currentTime + (opts.delay || 0);
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noise;
+
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(opts.freq || 900, t0);
+      if (opts.slide) {
+        filter.frequency.exponentialRampToValueAtTime(
+          Math.max(80, opts.slide), t0 + dur
+        );
+      }
+      filter.Q.value = opts.q == null ? 0.9 : opts.q;
+
+      const gain = this.ctx.createGain();
+      const peak = opts.gain == null ? 0.07 : opts.gain;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.master);
+      src.start(t0);
+      src.stop(t0 + dur + 0.03);
+    },
+
+    warn() {
+      this.tone(520, 0.1, { type: 'triangle', gain: 0.08 });
+      this.tone(660, 0.13, { type: 'triangle', gain: 0.065, delay: 0.14 });
+    },
+    launch() {
+      this.hiss(0.26, { freq: 1600, slide: 240, gain: 0.055, q: 1.1 });
+      this.tone(280, 0.22, { type: 'sine', gain: 0.04, slide: 120 });
+    },
+    hit() {
+      this.tone(160, 0.3, { type: 'sawtooth', gain: 0.18, slide: 50 });
+      this.hiss(0.2, { freq: 420, slide: 100, gain: 0.08, q: 0.7 });
+    },
+    safe() {
+      this.tone(740, 0.1, { type: 'sine', gain: 0.06 });
+      this.tone(988, 0.15, { type: 'sine', gain: 0.045, delay: 0.09 });
+    },
+    tick() {
+      this.tone(620, 0.045, { type: 'square', gain: 0.022 });
+    },
+    start() {
+      this.tone(392, 0.13, { type: 'triangle', gain: 0.06 });
+      this.tone(523, 0.18, { type: 'triangle', gain: 0.055, delay: 0.12 });
+    },
+    gameOver() {
+      this.tone(330, 0.2, { type: 'triangle', gain: 0.09 });
+      this.tone(247, 0.24, { type: 'triangle', gain: 0.08, delay: 0.18 });
+      this.tone(165, 0.5, { type: 'sine', gain: 0.09, delay: 0.4 });
+    },
+    click() {
+      this.tone(440, 0.05, { type: 'square', gain: 0.025 });
+    }
+  };
+
+  function toggleSound() {
+    Sound.enabled = !Sound.enabled;
+    el.soundBtn.classList.toggle('on', Sound.enabled);
+    el.soundBtn.setAttribute('aria-pressed', String(Sound.enabled));
+    el.soundBtn.title = Sound.enabled ? 'Mute sound (M)' : 'Unmute sound (M)';
+    if (Sound.enabled) {
+      Sound.init();
+      Sound.click();
+    }
+  }
 
   function rr(x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
@@ -807,13 +953,16 @@
   function setPose(p) {
     if (S.state !== 'playing') return;
     if (!POSE_INFO[p]) return;
+    if (p === S.pose) return;
     S.pose = p;
+    Sound.tick();
     refreshHUD();
   }
 
   function toggleHints() {
     S.hints = !S.hints;
     el.hintBtn.classList.toggle('on', S.hints);
+    Sound.click();
     renderCoach();
   }
 
@@ -865,6 +1014,7 @@
     S.phase = 'warn';
     S.phaseT = 0;
     S.hazards = [];
+    Sound.warn();
     renderCoach();
   }
 
@@ -886,6 +1036,7 @@
     S.spawned += S.hazards.length;
     S.phase = 'travel';
     S.phaseT = 0;
+    Sound.launch();
   }
 
   function impactFX(h) {
@@ -936,6 +1087,7 @@
       }
       S.shake = Math.max(S.shake, 12);
       S.flash = 0.4;
+      Sound.hit();
       addFloat(B.cx, B.cy + 4, 'HIT', '#ff6b7a');
       const names = S.wave.types.map((t) => HAZARDS[t].name).join(' + ');
       const hitList = S.wave.threatened
@@ -953,6 +1105,7 @@
       S.bestStreak = Math.max(S.bestStreak, S.streak);
       S.score += 12 + (S.streak >= 3 ? 8 : 0);
       S.dodged++;
+      Sound.safe();
       addFloat(B.cx, B.cy, 'SAFE +12', '#78ffb1');
     }
 
@@ -1749,12 +1902,15 @@
     el.gameover.classList.add('hidden');
     el.pause.classList.add('hidden');
     lastTime = performance.now();
+    Sound.init();
+    Sound.start();
     refreshHUD();
   }
 
   function endGame() {
     S.state = 'gameover';
     S.hazards = [];
+    Sound.gameOver();
     el.finalScore.textContent = String(S.score);
     el.finalAccuracy.textContent = S.spawned
       ? Math.round((S.dodged / S.spawned) * 100) + '%'
@@ -1781,6 +1937,7 @@
   document.getElementById('resumeBtn').addEventListener('click', togglePause);
   document.getElementById('restartFromPause').addEventListener('click', startGame);
   document.getElementById('pauseBtn').addEventListener('click', togglePause);
+  el.soundBtn.addEventListener('click', toggleSound);
   el.hintBtn.addEventListener('click', toggleHints);
 
   for (const btn of buttons) {
@@ -1794,6 +1951,8 @@
       }
       seg.classList.add('active');
       S.difficulty = seg.dataset.diff;
+      Sound.init();
+      Sound.click();
     });
   }
 
@@ -1809,6 +1968,11 @@
     if (event.key === 'p' || event.key === 'P' || event.key === 'Escape') {
       event.preventDefault();
       togglePause();
+      return;
+    }
+    if (event.key === 'm' || event.key === 'M') {
+      event.preventDefault();
+      toggleSound();
       return;
     }
     if (event.key === 'a' || event.key === 'A') {
