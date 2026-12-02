@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Preposition Dash — on, in, under, by</title>
+<title>Preposition Dash — Orbit, Depth, Mix</title>
 <style>
   :root {
     --text: #eaf3ff;
@@ -13,6 +13,9 @@
     --in: #62e8ff;
     --under: #ffd166;
     --by: #c58bff;
+    --front: #ff9f68;
+    --behind: #b69cff;
+    --between: #6fffd2;
   }
 
   * { box-sizing: border-box; }
@@ -65,6 +68,15 @@
     font-weight: 800;
     letter-spacing: 0.05em;
     white-space: nowrap;
+  }
+
+  .mode-pill {
+    max-width: 104px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #a8ddff;
+    border-color: rgba(120, 200, 255, 0.28);
+    background: rgba(15, 32, 58, 0.86);
   }
 
   .hud-center {
@@ -136,6 +148,57 @@
 
   .coach.hidden-coach { opacity: 0; transform: translate(-50%, -8px); }
 
+  .shift-banner {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    width: min(86%, 520px);
+    padding: 18px 24px;
+    border: 1px solid rgba(150, 220, 255, 0.4);
+    border-radius: 18px;
+    background: linear-gradient(145deg, rgba(16, 36, 68, 0.97), rgba(8, 16, 34, 0.97));
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 44px rgba(95, 220, 255, 0.14);
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, -44%);
+    transition: opacity 220ms ease, transform 220ms ease, visibility 220ms ease;
+  }
+
+  .shift-banner.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  .shift-kicker {
+    display: block;
+    margin-bottom: 7px;
+    color: #7faeff;
+    font-size: 0.64rem;
+    font-weight: 900;
+    letter-spacing: 0.2em;
+  }
+
+  .shift-title {
+    display: block;
+    color: #fff;
+    font-size: clamp(1.35rem, 3.2vw, 2rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+
+  .shift-sub {
+    display: block;
+    margin-top: 9px;
+    color: #a9c4ec;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+
   .overlay {
     position: absolute;
     inset: 0;
@@ -186,6 +249,15 @@
 
   .guide { display: grid; gap: 6px; margin: 14px 0; }
 
+  .guide-title {
+    margin: 4px 0 0;
+    color: #7faeff;
+    font-size: 0.6rem;
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
   .guide-row {
     display: grid;
     grid-template-columns: 148px 1fr;
@@ -198,6 +270,20 @@
     color: #c8d8f3;
     font-size: 0.87rem;
     line-height: 1.35;
+  }
+
+  .guide.mix-guide {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+
+  .guide.mix-guide .guide-title { grid-column: 1 / -1; }
+
+  .guide.mix-guide .guide-row {
+    grid-template-columns: 112px 1fr;
+    gap: 9px;
+    padding: 7px 10px;
+    font-size: 0.82rem;
   }
 
   .chip {
@@ -326,6 +412,7 @@
   .stats strong { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
 
   .controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+  .controls.three { grid-template-columns: repeat(3, 1fr); }
 
   .command {
     --cmd: var(--on);
@@ -352,6 +439,9 @@
   .command[data-pose="in"] { --cmd: var(--in); }
   .command[data-pose="under"] { --cmd: var(--under); }
   .command[data-pose="by"] { --cmd: var(--by); }
+  .command[data-pose="front"] { --cmd: var(--front); }
+  .command[data-pose="behind"] { --cmd: var(--behind); }
+  .command[data-pose="between"] { --cmd: var(--between); }
 
   .command:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--cmd) 55%, transparent); }
 
@@ -366,23 +456,29 @@
   .command .cmd { color: #fff; font-size: 1rem; font-weight: 900; letter-spacing: 0.06em; text-align: center; }
   .command .hint { color: var(--muted); font-size: 0.64rem; }
   .command.active .cmd { color: var(--cmd); }
-  .command.wide .cmd { font-size: 0.76rem; letter-spacing: 0.03em; }
+  .command.wide .cmd { font-size: 0.7rem; letter-spacing: 0.03em; }
 
   @media (max-width: 740px) {
     .game-shell { width: 100%; margin: 0; padding: 10px; }
     .brand { display: none; }
     .guide-row { grid-template-columns: 1fr; gap: 4px; }
+    .guide.mix-guide { grid-template-columns: 1fr; }
+    .guide.mix-guide .guide-row { grid-template-columns: 1fr; gap: 4px; }
     .controls { grid-template-columns: repeat(2, 1fr); }
+    .controls.three { grid-template-columns: repeat(3, 1fr); }
     .command { min-height: 62px; }
+    .command.wide .cmd { font-size: 0.6rem; letter-spacing: 0; }
     .stats { grid-template-columns: 1fr; }
     .coach { font-size: 0.76rem; padding: 7px 10px; }
     .hud { gap: 6px; }
     .hud-side { gap: 5px; }
     .pill { padding: 4px 7px; font-size: 0.64rem; }
+    .mode-pill { max-width: 76px; font-size: 0.58rem; }
     .icon-btn { width: 31px; height: 28px; font-size: 0.66rem; }
     .hearts { font-size: 0.92rem; }
     .hud-center strong { font-size: 1.05rem; }
-    .command.wide .cmd { font-size: 0.68rem; }
+    .shift-banner { width: 92%; padding: 15px 18px; }
+    .shift-sub { font-size: 0.64rem; }
   }
 </style>
 </head>
@@ -392,6 +488,7 @@
       <div class="hud-side">
         <span class="brand">PREPOSITION DASH</span>
         <span id="level" class="pill">LV 1</span>
+        <span id="modePill" class="pill mode-pill">ORBIT</span>
       </div>
       <div class="hud-center">
         <span>SCORE</span>
@@ -411,11 +508,17 @@
       <canvas id="game" width="960" height="600" aria-label="Preposition Dash arena"></canvas>
       <div id="coach" class="coach hidden-coach" aria-live="polite"></div>
 
+      <div id="shiftBanner" class="shift-banner" aria-live="polite">
+        <span id="shiftKicker" class="shift-kicker">FIELD SHIFT</span>
+        <strong id="shiftTitle" class="shift-title">DEPTH INCOMING</strong>
+        <span id="shiftSub" class="shift-sub">IN FRONT OF · BEHIND · BETWEEN</span>
+      </div>
+
       <div id="menu" class="overlay">
         <div class="panel">
-          <p class="eyebrow">A preposition practice arcade</p>
+          <p id="menuEyebrow" class="eyebrow">A preposition practice arcade</p>
           <h1>Preposition Dash</h1>
-          <p class="lead">
+          <p id="modeLead" class="lead">
             A force-field bubble floats in the arena. There are four places you
             can be: <strong>on</strong> the bubble, <strong>in</strong> it,
             <strong>under</strong> it, or <strong class="w-by-lc">by</strong> it.
@@ -423,34 +526,17 @@
             something is about to travel through it.
           </p>
 
-          <div class="guide">
-            <div class="guide-row">
-              <span class="chip c1">CRUSHER</span>
-              <span>Drops straight down, breaks the crown, jams inside. Hits <strong>ON + IN</strong>.</span>
-            </div>
-            <div class="guide-row">
-              <span class="chip c2">DART</span>
-              <span>A spear that skewers the shell through the middle and punches out the far side. Hits <strong>IN + <span class="w-by">BY</span></strong>.</span>
-            </div>
-            <div class="guide-row">
-              <span class="chip c3">FLOOD</span>
-              <span>A tide that climbs over the floor of the bubble and past the right column. Hits <strong>UNDER + <span class="w-by">BY</span></strong>.</span>
-            </div>
-            <div class="guide-row">
-              <span class="chip c4">SPLIT COMETS</span>
-              <span>One rides the top lane, one rides the bottom lane. Hits <strong>ON + UNDER</strong>.</span>
-            </div>
-            <div class="guide-row">
-              <span class="chip c5">WRECKING BALL</span>
-              <span>Swings over the crown and down the right column. Hits <strong>ON + <span class="w-by">BY</span></strong>.</span>
-            </div>
-            <div class="guide-row">
-              <span class="chip c6">ERUPTOR</span>
-              <span>Spikes climb out of the ground and stab up through the floor of the shell to the middle. Hits <strong>IN + UNDER</strong>.</span>
-            </div>
+          <p class="seg-label">Game mode</p>
+          <div class="seg" role="group" aria-label="Game mode">
+            <button class="seg-btn mode-btn active" data-mode="classic">Orbit</button>
+            <button class="seg-btn mode-btn" data-mode="depth">Depth</button>
+            <button class="seg-btn mode-btn" data-mode="mix">Mix</button>
           </div>
+          <p id="modeNote" class="seg-note">On, in, under, by.</p>
 
-          <p class="rule">
+          <p class="seg-label">Field threats</p>
+          <div id="guide" class="guide"></div>
+          <p id="ruleText" class="rule">
             Two lanes are always red and two are always clear, so no single word
             works every time. The red lane is the only place a hit can land.
           </p>
@@ -463,12 +549,14 @@
           </div>
           <p class="seg-note">Chill is extra slow. Normal matches the old Chill pace.</p>
 
-          <p class="seg-label">Word for beside</p>
-          <div class="seg two" role="group" aria-label="Word for beside">
-            <button class="seg-btn word-btn active" data-word="by">BY</button>
-            <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+          <div id="wordSetting">
+            <p class="seg-label">Word for beside</p>
+            <div class="seg two" role="group" aria-label="Word for beside">
+              <button class="seg-btn word-btn active" data-word="by">BY</button>
+              <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+            </div>
+            <p class="seg-note">Pick the word you are practising.</p>
           </div>
-          <p class="seg-note">Pick the word you are practising.</p>
 
           <button id="startBtn" class="primary big">Start dodging</button>
 
@@ -488,7 +576,7 @@
             <div><span>Dodged</span><strong id="finalAccuracy">0%</strong></div>
             <div><span>Best streak</span><strong id="finalStreak">0</strong></div>
           </div>
-          <p class="tip">Remember: read the red lanes, then stand where they are not.</p>
+          <p class="tip">Remember: read the red zones, then stand where they are not.</p>
           <button id="restartBtn" class="primary big">Play again</button>
           <button id="menuFromGameover" class="secondary">Main menu</button>
         </div>
@@ -499,8 +587,9 @@
           <p class="eyebrow">Paused</p>
           <h2>Take a breath.</h2>
           <p class="tip">
-            You are currently <strong id="pausePose">BY</strong> the bubble.
+            Current field position: <strong id="pausePose">BY</strong>.
           </p>
+          <p id="pauseMode" class="tip">Mode: Orbit</p>
 
           <p class="seg-label">Difficulty</p>
           <div class="seg" role="group" aria-label="Difficulty">
@@ -510,10 +599,12 @@
           </div>
           <p class="seg-note">Changes apply to the next wave.</p>
 
-          <p class="seg-label">Word for beside</p>
-          <div class="seg two" role="group" aria-label="Word for beside">
-            <button class="seg-btn word-btn" data-word="by">BY</button>
-            <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+          <div id="pauseWordSetting">
+            <p class="seg-label">Word for beside</p>
+            <div class="seg two" role="group" aria-label="Word for beside">
+              <button class="seg-btn word-btn" data-word="by">BY</button>
+              <button class="seg-btn word-btn" data-word="nextto">NEXT TO</button>
+            </div>
           </div>
 
           <button id="resumeBtn" class="primary big">Resume</button>
@@ -523,20 +614,7 @@
       </div>
     </div>
 
-    <div class="controls" aria-label="Preposition commands">
-      <button class="command" data-pose="on" aria-pressed="false">
-        <span class="key">1</span><span class="cmd">ON</span><span class="hint">on top</span>
-      </button>
-      <button class="command" data-pose="in" aria-pressed="false">
-        <span class="key">2</span><span class="cmd">IN</span><span class="hint">inside</span>
-      </button>
-      <button class="command" data-pose="under" aria-pressed="false">
-        <span class="key">3</span><span class="cmd">UNDER</span><span class="hint">below</span>
-      </button>
-      <button class="command" data-pose="by" aria-pressed="false">
-        <span class="key">4</span><span class="cmd">BY</span><span class="hint">beside</span>
-      </button>
-    </div>
+    <div id="commands" class="controls" aria-label="Preposition commands"></div>
   </div>
 
 <script>
@@ -549,33 +627,18 @@
   const H = canvas.height;
   const TAU = Math.PI * 2;
 
-  // The force field.
   const B = { cx: 400, cy: 280, r: 118 };
   B.top = B.cy - B.r;
   B.bottom = B.cy + B.r;
   B.left = B.cx - B.r;
   B.right = B.cx + B.r;
 
-  // The four lanes. These are the danger markers.
+  // Classic orbit lanes.
   const LANES = {
     on:    { x1: 262, y1: 138, x2: 538, y2: 138 },
     in:    { x1: 270, y1: 280, x2: 530, y2: 280 },
     under: { x1: 262, y1: 424, x2: 538, y2: 424 },
     by:    { x1: 566, y1: 190, x2: 566, y2: 470 }
-  };
-
-  // The flood settles here: just above the vertical centre of the bubble.
-  const WATER_HIGH = 250;
-  const WATER_START = 592;
-  const GROUND_Y = 578;
-
-  const POSES = ['on', 'in', 'under', 'by'];
-
-  const POSE_INFO = {
-    on:    { label: 'ON',    color: '#78ffb1' },
-    in:    { label: 'IN',    color: '#62e8ff' },
-    under: { label: 'UNDER', color: '#ffd166' },
-    by:    { label: 'BY',    color: '#c58bff' }
   };
 
   const ANCHORS = {
@@ -585,47 +648,115 @@
     by:    { x: 566, feet: 376, s: 0.80 }
   };
 
+  // Depth field: far = behind the bubble, middle = between the pylons,
+  // near = in front of everything.
+  const DEPTH = {
+    pylons: [{ x: 225 }, { x: 575 }],
+    lanes: {
+      behind:  { x1: 260, y1: 185, x2: 540, y2: 185 },
+      between: { x1: 240, y1: 420, x2: 560, y2: 420 },
+      front:   { x1: 220, y1: 545, x2: 580, y2: 545 }
+    },
+    anchors: {
+      front:   { x: 400, feet: 575, s: 1.00 },
+      behind:  { x: 400, feet: 252, s: 0.66 },
+      between: { x: 400, feet: 455, s: 0.80 }
+    }
+  };
+
+  const POSE_INFO = {
+    on:      { label: 'ON',          color: '#78ffb1', hint: 'on top' },
+    in:      { label: 'IN',          color: '#62e8ff', hint: 'inside' },
+    under:   { label: 'UNDER',       color: '#ffd166', hint: 'below' },
+    by:      { label: 'BY',          color: '#c58bff', hint: 'beside' },
+    front:   { label: 'IN FRONT OF', color: '#ff9f68', hint: 'ahead of it' },
+    behind:  { label: 'BEHIND',      color: '#b69cff', hint: 'at the back' },
+    between: { label: 'BETWEEN',     color: '#6fffd2', hint: 'in the gap' }
+  };
+
+  const MIX_TENURE = 5;
+
+  const MODE_INFO = {
+    classic: {
+      name: 'Orbit',
+      eyebrow: 'A preposition practice arcade',
+      lead: `A force-field bubble floats in the arena. There are four places you
+        can be: <strong>on</strong> the bubble, <strong>in</strong> it,
+        <strong>under</strong> it, or <strong class="w-by-lc">by</strong> it.
+        Each place is a lane drawn on the floor. When a lane flashes red,
+        something is about to travel through it.`,
+      note: 'On, in, under, by.',
+      rule: `Two lanes are always red and two are always clear, so no single word
+        works every time. The red lane is the only place a hit can land.`
+    },
+    depth: {
+      name: 'Depth',
+      eyebrow: 'A preposition practice arcade · depth field',
+      lead: `The bubble is still here, but now you read depth. Three places:
+        <strong>in front of</strong> the bubble, <strong>behind</strong> it, or
+        <strong>between</strong> the twin gate pylons. Two depth bands flash red
+        each wave; the single clear band is safe.`,
+      note: 'In front of, behind, between.',
+      rule: `Two depth bands are always red and one is always clear. Read the red
+        bands, then move to the only clear place.`
+    },
+    mix: {
+      name: 'Mix',
+      eyebrow: 'A preposition practice arcade · shifting fields',
+      lead: `Orbit and Depth share one bubble. You start in Orbit. Every five
+        waves the field shifts to the other geometry, then back again. The red
+        bands tell you what is coming; the controls remap to match the field.`,
+      note: 'Every 5 waves, Orbit ⇄ Depth.',
+      rule: `Each field keeps its own rule: two red zones, the rest clear. When
+        the field shifts, the controls shift with it. Same bubble, new geometry.`
+    }
+  };
+
   function bez(a, b, c, d, p) {
     const u = 1 - p;
     return u * u * u * a + 3 * u * u * p * b + 3 * u * p * p * c + p * p * p * d;
   }
 
-  // hitAt is the fraction of travel where the hazard physically crosses
-  // the first lane it threatens. Damage and impact FX fire on that frame.
-  const HAZARDS = {
+  // ---------- classic hazards ----------
+
+  const CLASSIC_HAZARDS = {
     crusher: {
       name: 'Crusher',
+      blurb: 'Drops straight down, breaks the crown, jams inside. Hits <strong>ON + IN</strong>.',
       covers: ['on', 'in'],
       rgb: '255,138,92',
       hitAt: 0.65,
-      behind: false,
+      layer: 'near',
       path: (p) => [{ x: 400, y: -170 + 402 * p }],
       render: renderCrusher
     },
     dart: {
       name: 'Dart',
+      blurb: 'A spear that skewers the shell through the middle and punches out the far side. Hits <strong>IN + <span class="w-by">BY</span></strong>.',
       covers: ['in', 'by'],
       rgb: '98,232,255',
       hitAt: 0.85,
-      behind: false,
+      layer: 'near',
       path: (p) => [{ x: -300 + 920 * p, y: 280 }],
       render: renderDart
     },
     flood: {
       name: 'Flood',
+      blurb: 'A tide that climbs over the floor of the bubble and past the right column. Hits <strong>UNDER + <span class="w-by">BY</span></strong>.',
       covers: ['under', 'by'],
       rgb: '79,201,255',
       hitAt: 0.47,
-      behind: true,
-      path: (p) => [{ x: 400, y: WATER_START + (WATER_HIGH - WATER_START) * p }],
+      layer: 'far',
+      path: (p) => [{ x: 400, y: 592 + (250 - 592) * p }],
       render: renderFlood
     },
     split: {
       name: 'Split Comets',
+      blurb: 'One rides the top lane, one rides the bottom lane. Hits <strong>ON + UNDER</strong>.',
       covers: ['on', 'under'],
       rgb: '255,209,102',
       hitAt: 0.674,
-      behind: false,
+      layer: 'near',
       path: (p) => [
         { x: -220 + 920 * p, y: 138 },
         { x: -220 + 920 * p, y: 424 }
@@ -634,10 +765,11 @@
     },
     wreck: {
       name: 'Wrecking Ball',
+      blurb: 'Swings over the crown and down the right column. Hits <strong>ON + <span class="w-by">BY</span></strong>.',
       covers: ['on', 'by'],
       rgb: '197,139,255',
       hitAt: 0.62,
-      behind: false,
+      layer: 'near',
       path: (p) => [{
         x: bez(330, 330, 566, 566, p),
         y: bez(-170, 70, 70, 420, p)
@@ -646,29 +778,143 @@
     },
     erupt: {
       name: 'Eruptor',
+      blurb: 'Spikes climb out of the ground and stab up through the floor of the shell to the middle. Hits <strong>IN + UNDER</strong>.',
       covers: ['in', 'under'],
       rgb: '255,107,214',
       hitAt: 0.44,
-      behind: false,
-      path: (p) => [{ x: 400, y: 560 + (WATER_HIGH - 560) * p }],
+      layer: 'near',
+      path: (p) => [{ x: 400, y: 560 + (250 - 560) * p }],
       render: renderErupt
     }
   };
 
-  const TUTORIAL = ['crusher', 'flood', 'dart', 'split', 'wreck', 'erupt'];
+  // ---------- depth hazards ----------
+  // Each prong declares its own depth layer, so one hazard can straddle the
+  // bubble: part behind it, part in front of it.
 
-  const CFG = {
-    // Chill is deliberately much slower than the old default.
-    chill:  { travel: 6.5, minTravel: 4.8, gap: 2.8, warn: 2.2 },
-    // The old Chill pace now lives here.
-    normal: { travel: 3.0, minTravel: 2.0, gap: 1.3, warn: 1.1 },
-    // Speedy stays as the hard mode.
-    speedy: { travel: 1.6, minTravel: 1.0, gap: 0.6, warn: 0.55 }
+  // Gate Slam: inner pair is close and drawn over the sphere, outer pair is
+  // smaller, starts higher, and is cut away by the bubble.
+  const GATE_BLADES = [
+    { x: 366, s: 1.00, y0: -190, y1: 452, layer: 'near' },
+    { x: 434, s: 1.00, y0: -190, y1: 452, layer: 'near' },
+    { x: 300, s: 0.82, y0: -300, y1: 404, layer: 'far' },
+    { x: 500, s: 0.82, y0: -300, y1: 404, layer: 'far' }
+  ];
+
+  const LANCE_PATH = (p) => [
+    { x: -320 + 900 * p, y: 185 },
+    { x: 1120 - 900 * p, y: 420 }
+  ];
+
+  const DEPTH_HAZARDS = {
+    gate: {
+      name: 'Gate Slam',
+      blurb: 'Four blades drop through the far and middle bands. Hits <strong>BEHIND + BETWEEN</strong>.',
+      covers: ['behind', 'between'],
+      rgb: '255,138,92',
+      hitAt: 0.85,
+      path: (p) => GATE_BLADES.map((b) => ({
+        x: b.x,
+        y: b.y0 + (b.y1 - b.y0) * p
+      })),
+      parts: GATE_BLADES.map((b, i) => ({
+        layer: b.layer,
+        draw: (pts, p, t) => drawGateBlade(pts[i], b, i, t)
+      }))
+    },
+    lances: {
+      name: 'Twin Lances',
+      blurb: 'Two spears converge from opposite sides, one far and one through the middle. Hits <strong>BEHIND + BETWEEN</strong>.',
+      covers: ['behind', 'between'],
+      rgb: '98,232,255',
+      hitAt: 0.72,
+      path: LANCE_PATH,
+      parts: [
+        { layer: 'far', draw: (pts, p, t) => drawLance(pts[0], 1, t) },
+        { layer: 'mid', draw: (pts, p, t) => drawLance(pts[1], -1, t) }
+      ]
+    },
+    tide: {
+      name: 'Deep Tide',
+      blurb: 'A surge climbs through the near and middle bands. Hits <strong>BETWEEN + IN FRONT OF</strong>.',
+      covers: ['between', 'front'],
+      rgb: '79,201,255',
+      hitAt: 0.9,
+      layer: 'mid',
+      path: (p) => [{ x: 400, y: 620 - 225 * p }],
+      render: renderDeepTide
+    },
+    rift: {
+      name: 'Rift Spikes',
+      blurb: 'The floor ruptures upward through the near and middle bands. Hits <strong>BETWEEN + IN FRONT OF</strong>.',
+      covers: ['between', 'front'],
+      rgb: '255,107,214',
+      hitAt: 0.86,
+      layer: 'mid',
+      path: (p) => [{ x: 400, y: 610 - 230 * p }],
+      render: renderRift
+    },
+    pincer: {
+      name: 'Pincer',
+      blurb: 'Two claws close across the far and near bands, leaving the middle gap. Hits <strong>BEHIND + IN FRONT OF</strong>.',
+      covers: ['behind', 'front'],
+      rgb: '197,139,255',
+      hitAt: 0.8,
+      path: (p) => [
+        { x: -300 + 900 * p, y: 185 },
+        { x: -300 + 900 * p, y: 545 }
+      ],
+      parts: [
+        { layer: 'far', draw: (pts, p, t) => drawPincerJaw(pts[0].x, pts[0].y, 1, t) },
+        { layer: 'near', draw: (pts, p, t) => drawPincerJaw(pts[1].x, pts[1].y, -1, t) }
+      ]
+    },
+    comets: {
+      name: 'Twin Comets',
+      blurb: 'One comet rides high, one rides low. Hits <strong>BEHIND + IN FRONT OF</strong>.',
+      covers: ['behind', 'front'],
+      rgb: '255,209,102',
+      hitAt: 0.76,
+      path: (p) => [
+        { x: -240 + 1000 * p, y: 185 },
+        { x: -240 + 1000 * p, y: 545 }
+      ],
+      parts: [
+        { layer: 'far', draw: (pts, p, t) => drawComet(pts[0].x, pts[0].y) },
+        { layer: 'near', draw: (pts, p, t) => drawComet(pts[1].x, pts[1].y) }
+      ]
+    }
   };
 
-  const KEYMAP = {
-    '1': 'on', '2': 'in', '3': 'under', '4': 'by',
-    Numpad1: 'on', Numpad2: 'in', Numpad3: 'under', Numpad4: 'by'
+  const HAZARDS = Object.assign({}, CLASSIC_HAZARDS, DEPTH_HAZARDS);
+
+  const ARENAS = {
+    classic: {
+      name: 'Orbit',
+      kicker: 'ON · IN · UNDER · BY',
+      poses: ['on', 'in', 'under', 'by'],
+      startPose: 'by',
+      lanes: LANES,
+      anchors: ANCHORS,
+      hazardKeys: Object.keys(CLASSIC_HAZARDS),
+      tutorial: ['crusher', 'flood', 'dart', 'split', 'wreck', 'erupt']
+    },
+    depth: {
+      name: 'Depth',
+      kicker: 'IN FRONT OF · BEHIND · BETWEEN',
+      poses: ['front', 'behind', 'between'],
+      startPose: 'between',
+      lanes: DEPTH.lanes,
+      anchors: DEPTH.anchors,
+      hazardKeys: Object.keys(DEPTH_HAZARDS),
+      tutorial: ['gate', 'tide', 'lances', 'pincer', 'rift', 'comets']
+    }
+  };
+
+  const CFG = {
+    chill:  { travel: 6.5, minTravel: 4.8, gap: 2.8, warn: 2.2 },
+    normal: { travel: 3.0, minTravel: 2.0, gap: 1.3, warn: 1.1 },
+    speedy: { travel: 1.6, minTravel: 1.0, gap: 0.6, warn: 0.55 }
   };
 
   const el = {
@@ -676,23 +922,37 @@
     level: document.getElementById('level'),
     streak: document.getElementById('streak'),
     hearts: document.getElementById('hearts'),
+    modePill: document.getElementById('modePill'),
     coach: document.getElementById('coach'),
     menu: document.getElementById('menu'),
     gameover: document.getElementById('gameover'),
     pause: document.getElementById('pauseOverlay'),
     pausePose: document.getElementById('pausePose'),
+    pauseMode: document.getElementById('pauseMode'),
     finalScore: document.getElementById('finalScore'),
     finalAccuracy: document.getElementById('finalAccuracy'),
     finalStreak: document.getElementById('finalStreak'),
     menuBtn: document.getElementById('menuBtn'),
     soundBtn: document.getElementById('soundBtn'),
-    hintBtn: document.getElementById('hintBtn')
+    hintBtn: document.getElementById('hintBtn'),
+    commands: document.getElementById('commands'),
+    menuEyebrow: document.getElementById('menuEyebrow'),
+    modeLead: document.getElementById('modeLead'),
+    modeNote: document.getElementById('modeNote'),
+    guide: document.getElementById('guide'),
+    ruleText: document.getElementById('ruleText'),
+    wordSetting: document.getElementById('wordSetting'),
+    pauseWordSetting: document.getElementById('pauseWordSetting'),
+    shiftBanner: document.getElementById('shiftBanner'),
+    shiftKicker: document.getElementById('shiftKicker'),
+    shiftTitle: document.getElementById('shiftTitle'),
+    shiftSub: document.getElementById('shiftSub')
   };
-
-  const buttons = Array.from(document.querySelectorAll('.command'));
 
   const S = {
     state: 'menu',
+    mode: 'classic',
+    arena: 'classic',
     difficulty: 'chill',
     wordBy: 'by',
     level: 1,
@@ -717,13 +977,25 @@
     hints: true,
     shake: 0,
     flash: 0,
-    time: 0
+    time: 0,
+    taught: { classic: 0, depth: 0 },
+    wavesInArena: 0,
+    shift: null,
+    lastType: null
   };
 
   let lastTime = performance.now();
 
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function rgba(rgb, a) { return 'rgba(' + rgb + ',' + a + ')'; }
+
+  function currentPoses() {
+    return ARENAS[S.arena].poses;
+  }
+
+  function getCommands() {
+    return Array.from(el.commands.querySelectorAll('.command'));
+  }
 
   // ---------- words ----------
 
@@ -732,8 +1004,6 @@
     return POSE_INFO[p].label;
   }
 
-  // Both the menu and the pause panel carry a copy of the settings
-  // controls, so the active state is pushed to every copy at once.
   function syncSettingsUI() {
     for (const btn of document.querySelectorAll('.seg-btn[data-diff]')) {
       btn.classList.toggle('active', btn.dataset.diff === S.difficulty);
@@ -741,12 +1011,18 @@
     for (const btn of document.querySelectorAll('.word-btn')) {
       btn.classList.toggle('active', btn.dataset.word === S.wordBy);
     }
+    for (const btn of document.querySelectorAll('.mode-btn')) {
+      btn.classList.toggle('active', btn.dataset.mode === S.mode);
+    }
+
+    const hideWord = S.mode === 'depth';
+    el.wordSetting.classList.toggle('hidden', hideWord);
+    el.pauseWordSetting.classList.toggle('hidden', hideWord);
   }
 
   function applyWordChoice() {
-    const long = S.wordBy === 'nextto';
-    const upper = long ? 'NEXT TO' : 'BY';
-    const lower = long ? 'next to' : 'by';
+    const upper = S.wordBy === 'nextto' ? 'NEXT TO' : 'BY';
+    const lower = S.wordBy === 'nextto' ? 'next to' : 'by';
 
     for (const node of document.querySelectorAll('.w-by')) {
       node.textContent = upper;
@@ -755,10 +1031,10 @@
       node.textContent = lower;
     }
 
-    for (const btn of buttons) {
+    for (const btn of getCommands()) {
       if (btn.dataset.pose !== 'by') continue;
       btn.querySelector('.cmd').textContent = upper;
-      btn.classList.toggle('wide', long);
+      btn.classList.toggle('wide', S.wordBy === 'nextto');
     }
 
     syncSettingsUI();
@@ -767,7 +1043,7 @@
   }
 
   // ---------- sound ----------
-  // Tiny synthesized SFX. No files, no loading, low master volume.
+
   const Sound = {
     ctx: null,
     master: null,
@@ -885,6 +1161,17 @@
       this.tone(247, 0.24, { type: 'triangle', gain: 0.08, delay: 0.18 });
       this.tone(165, 0.5, { type: 'sine', gain: 0.09, delay: 0.4 });
     },
+    shift() {
+      this.hiss(0.48, { freq: 320, slide: 2200, gain: 0.05, q: 1.2 });
+      this.tone(196, 0.2, { type: 'triangle', gain: 0.06 });
+      this.tone(392, 0.24, { type: 'triangle', gain: 0.05, delay: 0.14 });
+      this.tone(587, 0.32, { type: 'sine', gain: 0.04, delay: 0.3 });
+    },
+    shiftSwap() {
+      this.tone(523, 0.12, { type: 'triangle', gain: 0.06 });
+      this.tone(784, 0.18, { type: 'triangle', gain: 0.05, delay: 0.1 });
+      this.tone(1046, 0.24, { type: 'sine', gain: 0.04, delay: 0.2 });
+    },
     click() {
       this.tone(440, 0.05, { type: 'square', gain: 0.025 });
     }
@@ -919,6 +1206,22 @@
     el.level.textContent = 'LV ' + S.level;
     el.streak.textContent = 'x' + S.streak;
 
+    let modeText = ARENAS[S.arena].name.toUpperCase();
+    if (S.mode === 'mix') {
+      if (S.phase === 'shift') {
+        modeText = 'SHIFTING';
+      } else if (S.state === 'menu' || S.state === 'gameover') {
+        modeText = 'MIX · ' + modeText;
+      } else {
+        modeText = modeText + ' ' +
+          Math.min(MIX_TENURE, S.wavesInArena + 1) + '/' + MIX_TENURE;
+      }
+    }
+    el.modePill.textContent = modeText;
+    el.modePill.title = S.mode === 'mix'
+      ? 'Mode: Mix. Arena: ' + ARENAS[S.arena].name + '. Shifts every ' + MIX_TENURE + ' waves.'
+      : 'Mode: ' + ARENAS[S.arena].name;
+
     const frag = document.createDocumentFragment();
     for (let i = 0; i < S.maxHealth; i++) {
       const heart = document.createElement('span');
@@ -927,9 +1230,13 @@
       frag.appendChild(heart);
     }
     el.hearts.replaceChildren(frag);
-    el.pausePose.textContent = poseLabel(S.pose);
 
-    for (const btn of buttons) {
+    el.pausePose.textContent = poseLabel(S.pose);
+    el.pauseMode.textContent = S.mode === 'mix'
+      ? 'Mode: Mix · ' + ARENAS[S.arena].name
+      : 'Mode: ' + ARENAS[S.arena].name;
+
+    for (const btn of getCommands()) {
       const active = btn.dataset.pose === S.pose;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
@@ -937,7 +1244,7 @@
   }
 
   function renderCoach() {
-    if (!S.hints || !S.wave || S.phase === 'idle') {
+    if (!S.hints || !S.wave || S.phase === 'idle' || S.phase === 'shift') {
       el.coach.classList.add('hidden-coach');
       return;
     }
@@ -1037,6 +1344,7 @@
   function setPose(p) {
     if (S.state !== 'playing') return;
     if (!POSE_INFO[p]) return;
+    if (!currentPoses().includes(p)) return;
     if (p === S.pose) return;
     S.pose = p;
     Sound.tick();
@@ -1051,7 +1359,7 @@
   }
 
   function compatibleType(a) {
-    const pool = Object.keys(HAZARDS).filter((b) => {
+    const pool = ARENAS.classic.hazardKeys.filter((b) => {
       if (b === a) return false;
       const shared = HAZARDS[a].covers.filter(
         (p) => HAZARDS[b].covers.indexOf(p) !== -1
@@ -1064,20 +1372,26 @@
 
   function makeWave() {
     S.waveIndex++;
+    const arena = ARENAS[S.arena];
     let types;
 
-    if (S.waveIndex <= TUTORIAL.length) {
-      types = [TUTORIAL[S.waveIndex - 1]];
+    if (S.taught[S.arena] < arena.tutorial.length) {
+      types = [arena.tutorial[S.taught[S.arena]]];
+      S.taught[S.arena]++;
     } else {
-      const keys = Object.keys(HAZARDS);
-      const a = keys[(Math.random() * keys.length) | 0];
+      const pool = arena.hazardKeys.filter((k) => k !== S.lastType);
+      const choices = pool.length ? pool : arena.hazardKeys;
+      const a = choices[(Math.random() * choices.length) | 0];
       types = [a];
+
       const pairChance = Math.min(0.55, 0.12 + S.level * 0.07);
-      if (S.level >= 2 && Math.random() < pairChance) {
+      if (S.arena === 'classic' && S.level >= 2 && Math.random() < pairChance) {
         const b = compatibleType(a);
         if (b) types.push(b);
       }
     }
+
+    S.lastType = types[0];
 
     const covered = [];
     for (const t of types) {
@@ -1089,7 +1403,7 @@
     return {
       types: types,
       threatened: covered,
-      safe: POSES.filter((p) => covered.indexOf(p) === -1)
+      safe: arena.poses.filter((p) => covered.indexOf(p) === -1)
     };
   }
 
@@ -1100,6 +1414,7 @@
     S.hazards = [];
     Sound.warn();
     renderCoach();
+    refreshHUD();
   }
 
   function travelDur() {
@@ -1154,6 +1469,44 @@
         ring(400, LANES.under.y1, '255,107,214', 116);
         burst(400, LANES.under.y1, '#ff6bd6', 20);
         break;
+      case 'gate':
+        for (const b of GATE_BLADES) {
+          const y = b.layer === 'near'
+            ? DEPTH.lanes.between.y1
+            : DEPTH.lanes.behind.y1;
+          ring(b.x, y, '255,138,92', 58);
+        }
+        burst(400, DEPTH.lanes.behind.y1, '#ff8a5c', 16);
+        burst(400, DEPTH.lanes.between.y1, '#ff8a5c', 16);
+        break;
+      case 'lances':
+        ring(400, DEPTH.lanes.behind.y1, '98,232,255', 100);
+        ring(400, DEPTH.lanes.between.y1, '98,232,255', 100);
+        burst(400, DEPTH.lanes.behind.y1, '#62e8ff', 18);
+        burst(400, DEPTH.lanes.between.y1, '#62e8ff', 18);
+        break;
+      case 'tide':
+        ring(400, DEPTH.lanes.between.y1, '79,201,255', 118);
+        splash(400, DEPTH.lanes.between.y1, '#9fe8ff', 24);
+        splash(400, DEPTH.lanes.front.y1, '#9fe8ff', 28);
+        break;
+      case 'rift':
+        ring(400, DEPTH.lanes.between.y1, '255,107,214', 108);
+        burst(400, DEPTH.lanes.between.y1, '#ff6bd6', 18);
+        burst(400, DEPTH.lanes.front.y1, '#ff6bd6', 18);
+        break;
+      case 'pincer':
+        ring(400, DEPTH.lanes.behind.y1, '197,139,255', 104);
+        ring(400, DEPTH.lanes.front.y1, '197,139,255', 104);
+        burst(400, DEPTH.lanes.behind.y1, '#c58bff', 16);
+        burst(400, DEPTH.lanes.front.y1, '#c58bff', 16);
+        break;
+      case 'comets':
+        ring(400, DEPTH.lanes.behind.y1, '255,209,102', 92);
+        ring(400, DEPTH.lanes.front.y1, '255,209,102', 92);
+        burst(400, DEPTH.lanes.behind.y1, '#ffd166', 14);
+        burst(400, DEPTH.lanes.front.y1, '#ffd166', 14);
+        break;
     }
   }
 
@@ -1198,8 +1551,56 @@
 
   function finishWave() {
     S.hazards = [];
+    S.wave = null;
     S.phase = 'idle';
     S.phaseT = 0;
+
+    if (S.mode === 'mix') {
+      S.wavesInArena++;
+      refreshHUD();
+      if (S.wavesInArena >= MIX_TENURE) beginShift();
+    }
+  }
+
+  function beginShift() {
+    if (S.mode !== 'mix') return;
+    S.phase = 'shift';
+    S.phaseT = 0;
+    S.shift = {
+      from: S.arena,
+      to: S.arena === 'classic' ? 'depth' : 'classic',
+      swapped: false
+    };
+    S.hazards = [];
+    S.wave = null;
+    el.coach.classList.add('hidden-coach');
+    showShiftBanner(S.shift.to, true);
+    refreshHUD();
+    Sound.shift();
+  }
+
+  function swapShift() {
+    if (!S.shift) return;
+    S.arena = S.shift.to;
+    S.pose = ARENAS[S.arena].startPose;
+    S.wavesInArena = 0;
+    S.shift.swapped = true;
+
+    renderCommands();
+    applyWordChoice();
+    showShiftBanner(S.arena, false);
+    ring(B.cx, B.cy, '150,230,255', 190);
+    burst(B.cx, B.cy, '#9fe8ff', 26);
+    Sound.shiftSwap();
+    refreshHUD();
+  }
+
+  function endShift() {
+    S.phase = 'idle';
+    S.phaseT = 0;
+    S.shift = null;
+    el.shiftBanner.classList.remove('show');
+    refreshHUD();
   }
 
   function update(dt) {
@@ -1233,6 +1634,10 @@
         if (!h.resolved || h.p < 1) allDone = false;
       }
       if (allDone) finishWave();
+    } else if (S.phase === 'shift') {
+      S.phaseT += dt;
+      if (S.shift && !S.shift.swapped && S.phaseT >= 0.75) swapShift();
+      if (S.phaseT >= 1.85) endShift();
     }
 
     updateParticles(dt);
@@ -1241,50 +1646,212 @@
   // ---------- scenery ----------
 
   function drawBackground(t) {
+    const depth = S.arena === 'depth';
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, '#060a17');
-    bg.addColorStop(0.55, '#0b1230');
-    bg.addColorStop(1, '#120c2b');
+
+    if (depth) {
+      bg.addColorStop(0, '#07101e');
+      bg.addColorStop(0.55, '#0a1728');
+      bg.addColorStop(1, '#170d2a');
+    } else {
+      bg.addColorStop(0, '#060a17');
+      bg.addColorStop(0.55, '#0b1230');
+      bg.addColorStop(1, '#120c2b');
+    }
+
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
     for (let i = 0; i < 46; i++) {
       const x = ((i * 149 + t * 9 * (1 + (i % 3))) % (W + 40)) - 20;
       const y = (i * 91) % H;
-      ctx.fillStyle = 'rgba(170, 210, 255, ' + (0.06 + (i % 5) * 0.02) + ')';
+      ctx.fillStyle = depth
+        ? 'rgba(255, 220, 190, ' + (0.05 + (i % 5) * 0.018) + ')'
+        : 'rgba(170, 210, 255, ' + (0.06 + (i % 5) * 0.02) + ')';
       ctx.fillRect(x, y, 2, 2);
     }
 
-    const glow = ctx.createRadialGradient(B.cx, B.cy, 40, B.cx, B.cy, 420);
-    glow.addColorStop(0, 'rgba(70, 140, 255, 0.16)');
-    glow.addColorStop(0.55, 'rgba(80, 60, 200, 0.08)');
-    glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
+    if (depth) {
+      const glow = ctx.createRadialGradient(B.cx, B.cy, 40, B.cx, B.cy, 430);
+      glow.addColorStop(0, 'rgba(255, 150, 100, 0.12)');
+      glow.addColorStop(0.55, 'rgba(120, 90, 230, 0.07)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = 'rgba(120, 190, 255, 0.07)';
-    ctx.lineWidth = 1;
-    for (let i = 0; i < 4; i++) {
+      ctx.strokeStyle = 'rgba(130, 200, 255, 0.075)';
+      ctx.lineWidth = 1;
+      for (let i = -5; i <= 5; i++) {
+        ctx.beginPath();
+        ctx.moveTo(B.cx, 350);
+        ctx.lineTo(B.cx + i * 170, H + 20);
+        ctx.stroke();
+      }
+
+      for (let i = 0; i < 5; i++) {
+        const y = 420 + i * 38;
+        ctx.beginPath();
+        ctx.ellipse(B.cx, y, 160 + i * 85, 18 + i * 9, 0, 0, TAU);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(150, 210, 255, 0.12)';
       ctx.beginPath();
-      ctx.ellipse(B.cx, 560, 210 + i * 95, 26 + i * 12, 0, 0, TAU);
+      ctx.moveTo(80, 350);
+      ctx.lineTo(W - 80, 350);
+      ctx.stroke();
+    } else {
+      const glow = ctx.createRadialGradient(B.cx, B.cy, 40, B.cx, B.cy, 420);
+      glow.addColorStop(0, 'rgba(70, 140, 255, 0.16)');
+      glow.addColorStop(0.55, 'rgba(80, 60, 200, 0.08)');
+      glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = 'rgba(120, 190, 255, 0.07)';
+      ctx.lineWidth = 1;
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        ctx.ellipse(B.cx, 560, 210 + i * 95, 26 + i * 12, 0, 0, TAU);
+        ctx.stroke();
+      }
+    }
+  }
+
+  function drawPylon(x, t) {
+    const top = 145;
+    const base = 535;
+    const pulse = (Math.sin(t * 2.4 + x * 0.02) + 1) / 2;
+
+    ctx.save();
+
+    const baseGlow = ctx.createRadialGradient(x, base, 4, x, base, 72);
+    baseGlow.addColorStop(0, 'rgba(120, 220, 255, 0.26)');
+    baseGlow.addColorStop(1, 'rgba(120, 220, 255, 0)');
+    ctx.fillStyle = baseGlow;
+    ctx.beginPath();
+    ctx.ellipse(x, base, 72, 20, 0, 0, TAU);
+    ctx.fill();
+
+    const g = ctx.createLinearGradient(0, top, 0, base);
+    g.addColorStop(0, '#a78bff');
+    g.addColorStop(0.42, '#4fa6ff');
+    g.addColorStop(1, '#17345f');
+
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(x - 20, base);
+    ctx.lineTo(x - 8, top);
+    ctx.lineTo(x + 8, top);
+    ctx.lineTo(x + 20, base);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(185, 240, 255, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(210, 250, 255, ' + (0.28 + pulse * 0.25) + ')';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, top + 18);
+    ctx.lineTo(x, base - 18);
+    ctx.stroke();
+
+    for (let i = 0; i < 3; i++) {
+      const y = top + 70 + i * 92;
+      ctx.strokeStyle = 'rgba(150, 230, 255, ' + (0.18 + pulse * 0.12) + ')';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(x, y, 15, 5, 0, 0, TAU);
       ctx.stroke();
     }
+
+    const orb = ctx.createRadialGradient(x - 3, top - 10, 2, x, top - 6, 20);
+    orb.addColorStop(0, 'rgba(240, 255, 255, 0.95)');
+    orb.addColorStop(0.5, 'rgba(140, 230, 255, 0.75)');
+    orb.addColorStop(1, 'rgba(140, 230, 255, 0)');
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(x, top - 6, 20, 0, TAU);
+    ctx.fill();
+
+    ctx.fillStyle = '#dffaff';
+    ctx.beginPath();
+    ctx.arc(x, top - 6, 5, 0, TAU);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawDepthPylons(t) {
+    if (S.arena !== 'depth') return;
+
+    const left = DEPTH.pylons[0].x;
+    const right = DEPTH.pylons[1].x;
+
+    ctx.save();
+    for (const y of [DEPTH.lanes.behind.y1, DEPTH.lanes.between.y1]) {
+      const beam = ctx.createLinearGradient(left, 0, right, 0);
+      beam.addColorStop(0, 'rgba(120, 220, 255, 0)');
+      beam.addColorStop(0.5, 'rgba(120, 220, 255, 0.22)');
+      beam.addColorStop(1, 'rgba(255, 150, 110, 0)');
+      ctx.fillStyle = beam;
+      ctx.fillRect(left, y - 1, right - left, 2);
+    }
+    ctx.restore();
+
+    drawPylon(left, t);
+    drawPylon(right, t);
+  }
+
+  // ---------- occlusion ----------
+  // far  : knocked out of the bubble and both pylon silhouettes.
+  // mid  : knocked out of the pylons only.
+  // near : never clipped.
+  //
+  // The outer rect winds clockwise and every hole winds counter-clockwise,
+  // so a non-zero winding fill turns each hole into a real cut-out.
+
+  function clipOccluders(layer) {
+    if (layer === 'near') return;
+
+    ctx.beginPath();
+    ctx.rect(-40, -40, W + 80, H + 80);
+
+    if (layer === 'far') {
+      ctx.moveTo(B.cx + B.r, B.cy);
+      ctx.arc(B.cx, B.cy, B.r, 0, TAU, true);
+    }
+
+    if (S.arena === 'depth') {
+      for (const pylon of DEPTH.pylons) {
+        const x = pylon.x;
+        ctx.moveTo(x + 21, 548);
+        ctx.lineTo(x + 9, 136);
+        ctx.lineTo(x - 9, 136);
+        ctx.lineTo(x - 21, 548);
+        ctx.closePath();
+      }
+    }
+
+    ctx.clip();
   }
 
   // ---------- force field ----------
 
   function drawBubble(t) {
+    const depth = S.arena === 'depth';
     ctx.save();
 
     const aura = ctx.createRadialGradient(B.cx, B.cy, B.r * 0.6, B.cx, B.cy, B.r * 1.8);
-    aura.addColorStop(0, 'rgba(90, 200, 255, 0.16)');
+    aura.addColorStop(0, depth ? 'rgba(255, 150, 100, 0.14)' : 'rgba(90, 200, 255, 0.16)');
     aura.addColorStop(1, 'rgba(90, 200, 255, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
     ctx.arc(B.cx, B.cy, B.r * 1.8, 0, TAU);
     ctx.fill();
 
-    // Denser interior so the water behind reads as blocked.
     const g = ctx.createRadialGradient(
       B.cx - B.r * 0.32, B.cy - B.r * 0.38, B.r * 0.06,
       B.cx, B.cy, B.r
@@ -1311,6 +1878,16 @@
     dry.addColorStop(1, 'rgba(226, 248, 255, 0)');
     ctx.fillStyle = dry;
     ctx.fillRect(B.left, B.top, B.r * 2, B.r * 2);
+
+    if (depth) {
+      for (let i = -1; i <= 1; i++) {
+        ctx.strokeStyle = 'rgba(255, 180, 130, ' + (0.08 + Math.abs(i) * 0.02) + ')';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(B.cx, B.cy + i * 42, B.r * 0.95, 13, 0, 0, TAU);
+        ctx.stroke();
+      }
+    }
 
     ctx.restore();
 
@@ -1339,7 +1916,9 @@
     ctx.restore();
 
     const beat = (Math.sin(t * 2.2) + 1) / 2;
-    ctx.strokeStyle = 'rgba(120, 220, 255, ' + (0.07 + beat * 0.09) + ')';
+    ctx.strokeStyle = depth
+      ? 'rgba(255, 190, 150, ' + (0.07 + beat * 0.09) + ')'
+      : 'rgba(120, 220, 255, ' + (0.07 + beat * 0.09) + ')';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.arc(B.cx, B.cy, B.r + 10 + beat * 10, 0, TAU);
@@ -1398,9 +1977,77 @@
     ctx.restore();
   }
 
+  function drawDepthLane(key, def, threat, t) {
+    const pulse = 0.5 + 0.5 * Math.sin(t * 7);
+    const label = POSE_INFO[key].label;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(def.x1, def.y1);
+    ctx.lineTo(def.x2, def.y2);
+
+    if (threat) {
+      ctx.strokeStyle = 'rgba(255, 74, 104, ' + (0.08 + pulse * 0.1) + ')';
+      ctx.lineWidth = 24;
+      ctx.stroke();
+
+      ctx.strokeStyle = 'rgba(255, 100, 128, ' + (0.72 + pulse * 0.28) + ')';
+      ctx.lineWidth = 3.5;
+      ctx.setLineDash([12, 9]);
+      ctx.lineDashOffset = -((t * 70) % 21);
+      ctx.shadowColor = 'rgba(255, 100, 128, 0.9)';
+      ctx.shadowBlur = 16;
+      ctx.stroke();
+    } else {
+      ctx.strokeStyle = 'rgba(150, 205, 255, 0.10)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 10]);
+      ctx.stroke();
+    }
+
+    ctx.shadowBlur = 0;
+    ctx.setLineDash([]);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '900 11px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillStyle = threat
+      ? 'rgba(255, 120, 145, ' + (0.75 + pulse * 0.25) + ')'
+      : 'rgba(150, 190, 230, 0.32)';
+
+    if (threat) {
+      ctx.shadowColor = 'rgba(255, 90, 120, 0.8)';
+      ctx.shadowBlur = 12;
+    }
+
+    ctx.fillText(label, 620, def.y1);
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = threat
+      ? 'rgba(255, 100, 128, 0.42)'
+      : 'rgba(150, 205, 255, 0.13)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(def.x2, def.y1);
+    ctx.lineTo(612, def.y1);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function drawLanes(t) {
-    const live = S.phase !== 'idle' && S.wave;
-    for (const key of POSES) {
+    if (S.arena === 'depth') {
+      const live = S.phase !== 'idle' && S.phase !== 'shift' && S.wave;
+      for (const key of ['behind', 'between', 'front']) {
+        const threat = !!(live && S.wave.threatened.indexOf(key) !== -1);
+        drawDepthLane(key, DEPTH.lanes[key], threat, t);
+      }
+      return;
+    }
+
+    const live = S.phase !== 'idle' && S.phase !== 'shift' && S.wave;
+    for (const key of ARENAS.classic.poses) {
       const threat = !!(live && S.wave.threatened.indexOf(key) !== -1);
       drawLane(LANES[key], threat, t);
     }
@@ -1408,7 +2055,7 @@
 
   // ---------- robot ----------
 
-  function drawBot(x, feet, s, flame, t) {
+  function drawBot(x, feet, s, flame, t, shadow) {
     const headR = 16 * s;
     const bodyH = 34 * s;
     const legH = 18 * s;
@@ -1432,12 +2079,14 @@
       ctx.fill();
     }
 
-    ctx.globalAlpha = 0.28;
-    ctx.fillStyle = '#000';
-    ctx.beginPath();
-    ctx.ellipse(x, feet + 6, 19 * s, 5.5 * s, 0, 0, TAU);
-    ctx.fill();
-    ctx.globalAlpha = 1;
+    if (shadow !== false) {
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = '#000';
+      ctx.beginPath();
+      ctx.ellipse(x, feet + 6, 19 * s, 5.5 * s, 0, 0, TAU);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
 
     ctx.strokeStyle = '#2b3d66';
     ctx.lineWidth = 5 * s;
@@ -1504,18 +2153,47 @@
     ctx.restore();
   }
 
-  function drawHero(t) {
-    const a = ANCHORS[S.pose];
+  function drawHeroBehind(t) {
+    if (S.arena !== 'depth' || S.pose !== 'behind') return;
+    const a = DEPTH.anchors.behind;
+    ctx.save();
+    ctx.globalAlpha = 0.88;
+    drawBot(a.x, a.feet, a.s, false, t, false);
+    ctx.restore();
+  }
 
-    if (S.pose === 'in') {
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(B.cx, B.cy, B.r - 5, 0, TAU);
-      ctx.clip();
-      drawBot(a.x, a.feet, a.s, true, t);
-      ctx.restore();
-    } else {
-      drawBot(a.x, a.feet, a.s, S.pose !== 'on', t);
+  function drawHero(t) {
+    if (S.arena === 'classic') {
+      const a = ANCHORS[S.pose];
+
+      if (S.pose === 'in') {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(B.cx, B.cy, B.r - 5, 0, TAU);
+        ctx.clip();
+        drawBot(a.x, a.feet, a.s, true, t);
+        ctx.restore();
+      } else {
+        drawBot(a.x, a.feet, a.s, S.pose !== 'on', t);
+      }
+
+      if (S.invuln > 0) {
+        ctx.save();
+        ctx.globalAlpha = 0.4 + 0.4 * Math.sin(t * 22);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(a.x, a.feet - 34, 42, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+      return;
+    }
+
+    const a = DEPTH.anchors[S.pose];
+
+    if (S.pose !== 'behind') {
+      drawBot(a.x, a.feet, a.s, true, t, true);
     }
 
     if (S.invuln > 0) {
@@ -1524,13 +2202,13 @@
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.arc(a.x, a.feet - 34, 42, 0, TAU);
+      ctx.arc(a.x, a.feet - 34 * a.s, 42 * a.s, 0, TAU);
       ctx.stroke();
       ctx.restore();
     }
   }
 
-  // ---------- hazards ----------
+  // ---------- classic hazard rendering ----------
 
   function renderCrusher(pts, p, t) {
     const o = pts[0];
@@ -1551,7 +2229,6 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Four teeth, symmetric about x = 0.
     ctx.fillStyle = '#ff8a5c';
     for (let i = 0; i < 4; i++) {
       const cx = -51 + i * 34;
@@ -1641,7 +2318,6 @@
     }
   }
 
-  // A rising tide. Drawn behind the bubble so the interior stays dry.
   function renderFlood(pts, p, t) {
     const level = pts[0].y;
 
@@ -1755,7 +2431,7 @@
 
   function renderErupt(pts, p, t) {
     const tipBase = pts[0].y;
-    const baseY = GROUND_Y;
+    const baseY = 578;
 
     ctx.save();
 
@@ -1825,16 +2501,282 @@
     }
   }
 
+  // ---------- depth hazard rendering ----------
+
+  function drawGateBlade(pt, blade, index, t) {
+    const sway = Math.sin(t * 7 + index * 1.7) * 3 * blade.s;
+    const far = blade.layer === 'far';
+
+    ctx.save();
+    ctx.translate(pt.x + sway, pt.y);
+    ctx.scale(blade.s, blade.s);
+
+    // The further pair sits back in the haze so the near pair reads as front.
+    if (far) ctx.globalAlpha = 0.68;
+
+    const g = ctx.createLinearGradient(0, -300, 0, 110);
+    g.addColorStop(0, far ? 'rgba(255, 138, 92, 0)' : 'rgba(255, 138, 92, 0.06)');
+    g.addColorStop(0.55, 'rgba(255, 138, 92, 0.28)');
+    g.addColorStop(1, far ? 'rgba(255, 220, 170, 0.78)' : 'rgba(255, 235, 195, 0.95)');
+    ctx.fillStyle = g;
+
+    ctx.beginPath();
+    ctx.moveTo(-14, -300);
+    ctx.lineTo(14, -300);
+    ctx.lineTo(22, 55);
+    ctx.lineTo(0, 96);
+    ctx.lineTo(-22, 55);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = far
+      ? 'rgba(255, 180, 130, 0.6)'
+      : 'rgba(255, 190, 145, 0.95)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = far ? 'rgba(255, 210, 161, 0.8)' : '#ffd2a1';
+    for (let k = -1; k <= 1; k++) {
+      ctx.beginPath();
+      ctx.moveTo(k * 12 - 6, 58);
+      ctx.lineTo(k * 12 + 6, 58);
+      ctx.lineTo(k * 12, 84);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = far
+      ? 'rgba(255, 230, 190, 0.5)'
+      : 'rgba(255, 240, 210, 0.9)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(-12, -268);
+    ctx.lineTo(12, -268);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLance(pt, dir, t) {
+    ctx.save();
+    ctx.translate(pt.x, pt.y);
+    ctx.scale(dir, 1);
+
+    const trail = ctx.createLinearGradient(-360, 0, 20, 0);
+    trail.addColorStop(0, 'rgba(98, 232, 255, 0)');
+    trail.addColorStop(0.65, 'rgba(98, 232, 255, 0.22)');
+    trail.addColorStop(1, 'rgba(190, 250, 255, 0.8)');
+    ctx.fillStyle = trail;
+    ctx.beginPath();
+    ctx.moveTo(-360, -1.5);
+    ctx.lineTo(-28, -8);
+    ctx.lineTo(-28, 8);
+    ctx.lineTo(-360, 1.5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowColor = '#62e8ff';
+    ctx.shadowBlur = 20;
+
+    ctx.fillStyle = '#3fc6ea';
+    ctx.beginPath();
+    ctx.moveTo(-52, -6.5);
+    ctx.lineTo(26, -6.5);
+    ctx.lineTo(48, 0);
+    ctx.lineTo(26, 6.5);
+    ctx.lineTo(-52, 6.5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#8fe9ff';
+    ctx.beginPath();
+    ctx.moveTo(-52, -6.5);
+    ctx.lineTo(-90, -23);
+    ctx.lineTo(-68, -5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-52, 6.5);
+    ctx.lineTo(-90, 23);
+    ctx.lineTo(-68, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = '#e6fdff';
+    ctx.beginPath();
+    ctx.moveTo(90, 0);
+    ctx.lineTo(42, -14);
+    ctx.lineTo(32, 0);
+    ctx.lineTo(42, 14);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+    ctx.restore();
+  }
+
+  function renderDeepTide(pts, p, t) {
+    const level = pts[0].y;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(-12, H + 20);
+    ctx.lineTo(-12, level);
+    for (let x = -12; x <= W + 12; x += 16) {
+      const yy = level
+        + Math.sin(x * 0.014 + t * 3.2) * 7
+        + Math.sin(x * 0.031 - t * 2.1) * 3;
+      ctx.lineTo(x, yy);
+    }
+    ctx.lineTo(W + 12, level);
+    ctx.lineTo(W + 12, H + 20);
+    ctx.closePath();
+
+    const g = ctx.createLinearGradient(0, level, 0, H);
+    g.addColorStop(0, 'rgba(160, 240, 255, 0.84)');
+    g.addColorStop(0.32, 'rgba(84, 192, 250, 0.74)');
+    g.addColorStop(1, 'rgba(28, 98, 200, 0.74)');
+    ctx.fillStyle = g;
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(220, 252, 255, 0.95)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = -12; x <= W + 12; x += 16) {
+      const yy = level
+        + Math.sin(x * 0.014 + t * 3.2) * 7
+        + Math.sin(x * 0.031 - t * 2.1) * 3;
+      if (x === -12) ctx.moveTo(x, yy);
+      else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function renderRift(pts, p, t) {
+    const tipBase = pts[0].y;
+    const baseY = 610;
+
+    ctx.save();
+
+    const ground = ctx.createRadialGradient(400, baseY, 8, 400, baseY, 230);
+    ground.addColorStop(0, 'rgba(255, 107, 214, 0.34)');
+    ground.addColorStop(1, 'rgba(255, 107, 214, 0)');
+    ctx.fillStyle = ground;
+    ctx.beginPath();
+    ctx.ellipse(400, baseY - 8, 230, 32, 0, 0, TAU);
+    ctx.fill();
+
+    for (let i = 0; i < 3; i++) {
+      const bx = 330 + i * 70;
+      const sway = Math.sin(t * 9 + i * 1.7) * 6;
+      const tipY = tipBase + (i === 1 ? -16 : 8) + sway;
+      const span = baseY - tipY;
+      const midY = tipY + span * 0.42;
+
+      ctx.save();
+      ctx.shadowColor = '#ff6bd6';
+      ctx.shadowBlur = 26;
+      const g = ctx.createLinearGradient(0, baseY, 0, tipY);
+      g.addColorStop(0, 'rgba(255, 62, 190, 0.95)');
+      g.addColorStop(0.5, 'rgba(255, 112, 222, 0.95)');
+      g.addColorStop(1, 'rgba(255, 214, 250, 0.95)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(bx - 26, baseY);
+      ctx.quadraticCurveTo(bx - 9, midY, bx, tipY);
+      ctx.quadraticCurveTo(bx + 9, midY, bx + 26, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(255, 246, 255, 0.9)';
+      ctx.beginPath();
+      ctx.moveTo(bx - 7, baseY);
+      ctx.quadraticCurveTo(bx - 3, midY, bx, tipY + 24);
+      ctx.quadraticCurveTo(bx + 3, midY, bx + 7, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawPincerJaw(x, y, flip, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(1, flip);
+
+    const g = ctx.createLinearGradient(-170, 0, 50, 0);
+    g.addColorStop(0, 'rgba(197, 139, 255, 0)');
+    g.addColorStop(0.55, 'rgba(197, 139, 255, 0.55)');
+    g.addColorStop(1, 'rgba(240, 220, 255, 0.95)');
+    ctx.fillStyle = g;
+
+    ctx.beginPath();
+    ctx.moveTo(-170, -8);
+    ctx.quadraticCurveTo(-60, -28, 30, -8);
+    ctx.quadraticCurveTo(52, 0, 30, 8);
+    ctx.quadraticCurveTo(-60, 28, -170, 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.strokeStyle = 'rgba(225, 195, 255, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#e6c8ff';
+    for (let i = 0; i < 4; i++) {
+      const tx = -120 + i * 36;
+      ctx.beginPath();
+      ctx.moveTo(tx - 8, 6);
+      ctx.lineTo(tx + 8, 6);
+      ctx.lineTo(tx, 24);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  // ---------- hazard dispatch ----------
+
+  function hazardParts(def) {
+    if (def.parts) return def.parts;
+    return [{ layer: def.layer || 'near', draw: def.render }];
+  }
+
+  function drawHazardLayer(layer, t) {
+    for (const h of S.hazards) {
+      const def = HAZARDS[h.type];
+      const pts = def.path(h.p);
+
+      for (const part of hazardParts(def)) {
+        if (part.layer !== layer) continue;
+
+        ctx.save();
+        clipOccluders(layer);
+        part.draw(pts, h.p, t);
+        ctx.restore();
+      }
+    }
+  }
+
   function drawPreview(t) {
     for (const type of S.wave.types) {
       const def = HAZARDS[type];
+      const count = def.path(0).length;
+
       ctx.save();
       ctx.strokeStyle = rgba(def.rgb, 0.34);
       ctx.lineWidth = 2;
       ctx.setLineDash([7, 9]);
       ctx.lineDashOffset = -t * 42;
 
-      for (let idx = 0; idx < 2; idx++) {
+      for (let idx = 0; idx < count; idx++) {
         ctx.beginPath();
         let started = false;
         for (let i = 0; i <= 26; i++) {
@@ -1847,11 +2789,6 @@
       }
       ctx.restore();
     }
-  }
-
-  function drawHazard(h, t) {
-    const def = HAZARDS[h.type];
-    def.render(def.path(h.p), h.p, t);
   }
 
   function drawParticles() {
@@ -1900,19 +2837,20 @@
     }
   }
 
-  // Everything drawn behind the shield is knocked out of the bubble's
-  // silhouette, so the bubble always reads as sitting in front of the tide.
-  function drawBehindShield(t) {
-    for (const h of S.hazards) {
-      if (!HAZARDS[h.type].behind) continue;
-      ctx.save();
+  function drawShiftFX(t) {
+    if (S.phase !== 'shift' || !S.shift) return;
+    const k = clamp(S.phaseT / 1.85, 0, 1);
+    const a = Math.sin(k * Math.PI);
+
+    ctx.save();
+    ctx.strokeStyle = 'rgba(150, 230, 255, ' + (a * 0.5) + ')';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 3; i++) {
       ctx.beginPath();
-      ctx.rect(0, 0, W, H);
-      ctx.arc(B.cx, B.cy, B.r + 1, 0, TAU, true);
-      ctx.clip('evenodd');
-      drawHazard(h, t);
-      ctx.restore();
+      ctx.arc(B.cx, B.cy, B.r + 18 + i * 24 + a * 30, 0, TAU);
+      ctx.stroke();
     }
+    ctx.restore();
   }
 
   function draw(t) {
@@ -1927,20 +2865,27 @@
     }
 
     drawBackground(t);
-    drawBehindShield(t);
+    drawDepthPylons(t);
+    drawHeroBehind(t);
+
+    // Far layer: clipped out of the bubble and both pylons.
+    drawHazardLayer('far', t);
 
     drawBubble(t);
 
     if (S.hints) drawLanes(t);
     if (S.phase === 'warn') drawPreview(t);
 
+    // Mid layer: behind the pylons, in front of the bubble.
+    drawHazardLayer('mid', t);
+
     drawHero(t);
 
-    for (const h of S.hazards) {
-      if (!HAZARDS[h.type].behind) drawHazard(h, t);
-    }
+    // Near layer: in front of everything, including the sphere.
+    drawHazardLayer('near', t);
 
     drawBubbleFilm();
+    drawShiftFX(t);
 
     drawParticles();
     drawRings();
@@ -1965,6 +2910,104 @@
 
   // ---------- screens ----------
 
+  function showShiftBanner(arenaKey, incoming) {
+    const arena = ARENAS[arenaKey];
+    el.shiftKicker.textContent = 'FIELD SHIFT';
+    el.shiftTitle.textContent = incoming
+      ? arena.name.toUpperCase() + ' INCOMING'
+      : arena.name.toUpperCase();
+    el.shiftSub.textContent = arena.kicker;
+    el.shiftBanner.classList.add('show');
+  }
+
+  function renderModeCopy() {
+    const info = MODE_INFO[S.mode];
+    el.menuEyebrow.textContent = info.eyebrow;
+    el.modeLead.innerHTML = info.lead;
+    el.modeNote.textContent = info.note;
+    el.ruleText.innerHTML = info.rule;
+    document.title = 'Preposition Dash — ' + info.name;
+  }
+
+  function hazardRow(key, chip) {
+    const h = HAZARDS[key];
+    return '<div class="guide-row"><span class="chip c' + chip + '">' +
+      h.name.toUpperCase() + '</span><span>' + h.blurb + '</span></div>';
+  }
+
+  function renderGuide() {
+    let html = '';
+
+    if (S.mode === 'classic') {
+      html = ARENAS.classic.hazardKeys
+        .map((k, i) => hazardRow(k, (i % 6) + 1))
+        .join('');
+    } else if (S.mode === 'depth') {
+      html = ARENAS.depth.hazardKeys
+        .map((k, i) => hazardRow(k, (i % 6) + 1))
+        .join('');
+    } else {
+      html =
+        '<p class="guide-title">Orbit threats</p>' +
+        ARENAS.classic.hazardKeys.map((k, i) => hazardRow(k, (i % 6) + 1)).join('') +
+        '<p class="guide-title">Depth threats</p>' +
+        ARENAS.depth.hazardKeys.map((k, i) => hazardRow(k, (i % 6) + 1)).join('');
+    }
+
+    el.guide.innerHTML = html;
+    el.guide.classList.toggle('mix-guide', S.mode === 'mix');
+  }
+
+  function renderCommands() {
+    const poses = currentPoses();
+    el.commands.classList.toggle('three', poses.length === 3);
+    el.commands.innerHTML = poses.map((p, i) => {
+      const info = POSE_INFO[p];
+      const label = poseLabel(p);
+      const wide = label.length > 8 || (p === 'by' && S.wordBy === 'nextto');
+      return '<button class="command' + (wide ? ' wide' : '') +
+        '" data-pose="' + p + '" aria-pressed="false">' +
+        '<span class="key">' + (i + 1) + '</span>' +
+        '<span class="cmd">' + label + '</span>' +
+        '<span class="hint">' + info.hint + '</span>' +
+        '</button>';
+    }).join('');
+    refreshHUD();
+  }
+
+  function selectMode(mode) {
+    if (!MODE_INFO[mode]) return;
+
+    S.mode = mode;
+    S.arena = mode === 'depth' ? 'depth' : 'classic';
+    S.pose = ARENAS[S.arena].startPose;
+    S.phase = 'idle';
+    S.phaseT = 0;
+    S.wave = null;
+    S.hazards = [];
+    S.shift = null;
+    S.wavesInArena = 0;
+    S.level = 1;
+    S.elapsed = 0;
+    S.score = 0;
+    S.health = S.maxHealth;
+    S.streak = 0;
+    S.taught = { classic: 0, depth: 0 };
+
+    el.shiftBanner.classList.remove('show');
+    el.coach.classList.add('hidden-coach');
+
+    renderModeCopy();
+    renderGuide();
+    renderCommands();
+    syncSettingsUI();
+    applyWordChoice();
+    refreshHUD();
+
+    Sound.init();
+    Sound.click();
+  }
+
   function resetRun() {
     S.level = 1;
     S.elapsed = 0;
@@ -1974,7 +3017,6 @@
     S.bestStreak = 0;
     S.spawned = 0;
     S.dodged = 0;
-    S.pose = 'by';
     S.invuln = 0;
     S.phase = 'idle';
     S.phaseT = 0;
@@ -1986,7 +3028,16 @@
     S.rings = [];
     S.shake = 0;
     S.flash = 0;
+    S.taught = { classic: 0, depth: 0 };
+    S.wavesInArena = 0;
+    S.shift = null;
+    S.lastType = null;
+    S.arena = S.mode === 'depth' ? 'depth' : 'classic';
+    S.pose = ARENAS[S.arena].startPose;
+
+    el.shiftBanner.classList.remove('show');
     el.coach.classList.add('hidden-coach');
+    renderCommands();
     refreshHUD();
   }
 
@@ -2000,11 +3051,26 @@
     Sound.init();
     Sound.start();
     refreshHUD();
+
+    if (S.hints) {
+      if (S.mode === 'mix') {
+        flashCoach('MIX RUN — starting in <b>ORBIT</b>. The field shifts every 5 waves.');
+      } else if (S.mode === 'depth') {
+        flashCoach('DEPTH FIELD — two red bands, one clear band.');
+      } else {
+        flashCoach('ORBIT FIELD — two red lanes, two clear lanes.');
+      }
+    }
   }
 
   function endGame() {
     S.state = 'gameover';
+    S.phase = 'idle';
+    S.phaseT = 0;
     S.hazards = [];
+    S.wave = null;
+    S.shift = null;
+    el.shiftBanner.classList.remove('show');
     Sound.gameOver();
     el.finalScore.textContent = String(S.score);
     el.finalAccuracy.textContent = S.spawned
@@ -2013,18 +3079,35 @@
     el.finalStreak.textContent = String(S.bestStreak);
     el.gameover.classList.remove('hidden');
     el.coach.classList.add('hidden-coach');
+    refreshHUD();
   }
 
   function goToMenu() {
     S.state = 'menu';
-    S.hazards = [];
     S.phase = 'idle';
     S.phaseT = 0;
+    S.wave = null;
+    S.hazards = [];
+    S.shift = null;
+    S.wavesInArena = 0;
+    S.level = 1;
+    S.elapsed = 0;
+    S.score = 0;
+    S.health = S.maxHealth;
+    S.streak = 0;
+    S.bestStreak = 0;
+    S.arena = S.mode === 'depth' ? 'depth' : 'classic';
+    S.pose = ARENAS[S.arena].startPose;
+
     el.pause.classList.add('hidden');
     el.gameover.classList.add('hidden');
     el.menu.classList.remove('hidden');
     el.coach.classList.add('hidden-coach');
+    el.shiftBanner.classList.remove('show');
+
+    renderCommands();
     syncSettingsUI();
+    refreshHUD();
     Sound.init();
     Sound.click();
   }
@@ -2034,13 +3117,19 @@
       S.state = 'paused';
       el.pause.classList.remove('hidden');
       el.pausePose.textContent = poseLabel(S.pose);
+      el.pauseMode.textContent = S.mode === 'mix'
+        ? 'Mode: Mix · ' + ARENAS[S.arena].name
+        : 'Mode: ' + ARENAS[S.arena].name;
       syncSettingsUI();
+      Sound.click();
     } else if (S.state === 'paused') {
       S.state = 'playing';
       el.pause.classList.add('hidden');
       lastTime = performance.now();
     }
   }
+
+  // ---------- events ----------
 
   document.getElementById('startBtn').addEventListener('click', startGame);
   document.getElementById('restartBtn').addEventListener('click', startGame);
@@ -2052,15 +3141,20 @@
   el.soundBtn.addEventListener('click', toggleSound);
   el.hintBtn.addEventListener('click', toggleHints);
 
-  // During a run this opens the pause panel (which holds the settings and
-  // a Main menu button) so a stray tap cannot wipe out progress.
   el.menuBtn.addEventListener('click', () => {
     if (S.state === 'playing') togglePause();
     else goToMenu();
   });
 
-  for (const btn of buttons) {
-    btn.addEventListener('click', () => setPose(btn.dataset.pose));
+  el.commands.addEventListener('click', (event) => {
+    const btn = event.target.closest('.command');
+    if (!btn) return;
+    Sound.init();
+    setPose(btn.dataset.pose);
+  });
+
+  for (const btn of document.querySelectorAll('.mode-btn')) {
+    btn.addEventListener('click', () => selectMode(btn.dataset.mode));
   }
 
   for (const seg of document.querySelectorAll('.seg-btn[data-diff]')) {
@@ -2082,14 +3176,22 @@
   }
 
   document.addEventListener('keydown', (event) => {
-    const action = KEYMAP[event.key] || KEYMAP[event.code];
-    if (action) {
-      if (S.state === 'playing') {
-        event.preventDefault();
-        setPose(action);
+    if (S.state === 'playing') {
+      let idx = ['1', '2', '3', '4'].indexOf(event.key);
+      if (idx < 0) {
+        const numpad = { Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3 };
+        idx = numpad[event.code] == null ? -1 : numpad[event.code];
       }
-      return;
+      if (idx >= 0) {
+        const poses = currentPoses();
+        if (poses[idx]) {
+          event.preventDefault();
+          setPose(poses[idx]);
+        }
+        return;
+      }
     }
+
     if (event.key === 'p' || event.key === 'P') {
       event.preventDefault();
       togglePause();
@@ -2130,8 +3232,11 @@
     if (document.hidden && S.state === 'playing') togglePause();
   });
 
-  applyWordChoice();
+  renderModeCopy();
+  renderGuide();
+  renderCommands();
   syncSettingsUI();
+  applyWordChoice();
   refreshHUD();
   requestAnimationFrame(loop);
 })();
