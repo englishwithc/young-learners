@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Classroom Drawing Pad</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #efefef;
+    overscroll-behavior: none;
+  }
+  body { display: flex; flex-direction: column; }
+  #toolbar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px;
+    background: #fff;
+    border-bottom: 2px solid #ccc;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 6px;
+    background: #f2f2f2;
+    border-radius: 12px;
+  }
+  button {
+    font: inherit;
+    font-size: 18px;
+    line-height: 1;
+    padding: 4px 8px;
+    border: 2px solid #b9b9b9;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.active { border-color: #111; background: #ffe066; }
+  .swatch {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 0, 0, .18);
+  }
+  .swatch.active { outline: 3px solid #111; outline-offset: 1px; }
+  .vswatch {
+    position: relative;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid rgba(0, 0, 0, .18);
+    cursor: pointer;
+  }
+  .vswatch .count {
+    position: absolute;
+    right: -7px;
+    top: -7px;
+    min-width: 16px;
+    height: 16px;
+    line-height: 16px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: #111;
+    background: #ffe066;
+    border: 2px solid #111;
+    border-radius: 8px;
+    pointer-events: none;
+    display: none;
+  }
+  .vswatch.has-vote .count { display: block; }
+  .vswatch.winner {
+    outline: 3px solid #111;
+    outline-offset: 1px;
+  }
+  input[type="color"] {
+    width: 32px; height: 28px; padding: 0;
+    border: none; background: none; cursor: pointer;
+  }
+  input[type="range"] { width: 90px; }
+  #hint { margin-left: auto; font-size: 12px; color: #555; padding: 2px 6px; }
+  #stage { flex: 1; position: relative; min-height: 0; }
+  #pad {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: #fff;
+    touch-action: none;
+    cursor: crosshair;
+    -webkit-touch-callout: none;
+  }
+</style>
+</head>
+<body>
+<div id="toolbar">
+  <div class="group">
+    <button id="btn-pen" class="active" title="Pen (P)" aria-label="Pen">✏️</button>
+    <button id="btn-fill" title="Fill (F)" aria-label="Fill">🪣</button>
+    <button id="btn-eraser" title="Eraser (E)" aria-label="Eraser">🧽</button>
+  </div>
+  <div class="group" id="palette"></div>
+  <div class="group">
+    <input type="color" id="custom" value="#111111" title="Custom colour">
+    <input type="range" id="size" min="1" max="40" value="6"
+           title="Brush size" aria-label="Brush size">
+  </div>
+  <div class="group" id="vote-group">
+    <span title="Votes" aria-label="Votes">🗳️</span>
+    <div id="votes" style="display:flex; gap:5px; flex-wrap:wrap;"></div>
+    <button id="btn-pick" title="Pick a random vote (Space)" aria-label="Pick">🎲</button>
+    <button id="btn-vote-clear" title="Clear all votes"
+            aria-label="Clear votes">✖</button>
+  </div>
+  <div class="group">
+    <button id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo">↩️</button>
+    <button id="btn-clear" title="Clear the whole pad" aria-label="Clear pad">🗑️</button>
+    <button id="btn-save" title="Download as PNG" aria-label="Save">💾</button>
+  </div>
+  <span id="hint"></span>
+</div>
+<div id="stage">
+  <canvas id="pad" aria-label="Drawing pad"></canvas>
+</div>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("pad");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const DPR = Math.min(window.devicePixelRatio || 1, 2);
+const TOL = 48; // colour tolerance so the fill hugs anti-aliased pen lines
+
+const PALETTE = [
+  ["#111111", "black"],  ["#ffffff", "white"],   ["#e03131", "red"],
+  ["#f08c00", "orange"], ["#f5d90a", "yellow"], ["#2f9e44", "green"],
+  ["#1971c2", "blue"],   ["#7048e8", "purple"],  ["#d6336c", "pink"],
+  ["#a56436", "brown"],
+];
+
+let tool = "pen";        // "pen" | "fill" | "eraser"
+let color = "#111111";   // used by the pen AND the fill tool
+let brushSize = 6;       // CSS pixels
+let drawing = false;
+let last = null;
+const undoStack = [];    // PNG snapshots, newest last
+let undoToken = 0;
+
+// --- canvas sizing (done once; drawing survives window resizes) ---
+function fitCanvas() {
+  const stage = document.getElementById("stage");
+  canvas.width = Math.max(1, Math.round(stage.clientWidth * DPR));
+  canvas.height = Math.max(1, Math.round(stage.clientHeight * DPR));
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  undoStack.length = 0;
+}
+window.addEventListener("load", fitCanvas);
+
+// --- tools & colours ---
+const HINTS = {
+  pen:    "Pen: draw the shape — try to join the ends into a closed loop.",
+  fill:   "Fill: click inside a closed shape to colour it.",
+  eraser: "Eraser: rubs strokes back to white.",
+};
+
+function setTool(t) {
+  tool = t;
+  document.getElementById("btn-pen").classList.toggle("active", t === "pen");
+  document.getElementById("btn-fill").classList.toggle("active", t === "fill");
+  document.getElementById("btn-eraser").classList.toggle("active", t === "eraser");
+  document.getElementById("hint").textContent = HINTS[t];
+}
+
+function setColor(c) {
+  color = c;
+  document.querySelectorAll(".swatch").forEach((s) => {
+    s.classList.toggle("active", s.dataset.color.toLowerCase() === c.toLowerCase());
+  });
+}
+
+PALETTE.forEach(([hex, name]) => {
+  const b = document.createElement("button");
+  b.className = "swatch";
+  b.dataset.color = hex;
+  b.style.background = hex;
+  b.title = name;
+  b.setAttribute("aria-label", name);
+  b.addEventListener("click", () => setColor(hex));
+  document.getElementById("palette").appendChild(b);
+});
+setColor("#111111");
+
+// --- voting feature -----------------------------------------------------
+// votes[hex] = number of students who picked that colour.
+const votes = new Map();
+let winnerHex = null;
+
+function renderVotes() {
+  const wrap = document.getElementById("votes");
+  wrap.innerHTML = "";
+  PALETTE.forEach(([hex, name]) => {
+    const n = votes.get(hex) || 0;
+    const b = document.createElement("button");
+    b.className = "vswatch" + (n ? " has-vote" : "") +
+                  (winnerHex === hex ? " winner" : "");
+    b.style.background = hex;
+    b.title = name + (n ? ` — ${n} vote(s)` : " — no votes");
+    b.setAttribute("aria-label", name);
+    const badge = document.createElement("span");
+    badge.className = "count";
+    badge.textContent = n;
+    b.appendChild(badge);
+    // left click adds a vote, right click removes one
+    b.addEventListener("click", () => {
+      votes.set(hex, (votes.get(hex) || 0) + 1);
+      winnerHex = null;
+      renderVotes();
+    });
+    b.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      const n = (votes.get(hex) || 0) - 1;
+      if (n <= 0) votes.delete(hex); else votes.set(hex, n);
+      winnerHex = null;
+      renderVotes();
+    });
+    wrap.appendChild(b);
+  });
+}
+
+function pickWinner() {
+  // Build a "raffle drum": every individual vote is one entry,
+  // so a colour with 3 votes is 3x more likely than one with 1.
+  const drum = [];
+  votes.forEach((n, hex) => {
+    for (let i = 0; i < n; i++) drum.push(hex);
+  });
+  if (!drum.length) return null;
+  const winner = drum[(Math.random() * drum.length) | 0];
+  votes.clear();
+  votes.set(winner, 1);   // winner keeps its single ticket
+  winnerHex = winner;
+  renderVotes();
+  setColor(winner);       // load it straight into the fill bucket / pen
+  return winner;
+}
+
+function announceWinner(hex) {
+  const name = (PALETTE.find(([h]) => h === hex) || [, hex])[1];
+  const hint = document.getElementById("hint");
+  hint.textContent = `🎉 The winner is ${name}! It's loaded in your bucket.`;
+  hint.style.color = "#111";
+  hint.style.fontWeight = "bold";
+  setTimeout(() => {
+    hint.style.color = "";
+    hint.style.fontWeight = "";
+    setTool(tool); // restore the normal hint text
+  }, 4000);
+}
+
+document.getElementById("btn-pick").addEventListener("click", () => {
+  const w = pickWinner();
+  if (w) announceWinner(w);
+});
+document.getElementById("btn-vote-clear").addEventListener("click", () => {
+  votes.clear();
+  winnerHex = null;
+  renderVotes();
+});
+
+// spacebar = pick, when not typing anywhere else
+window.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && !e.repeat &&
+      !e.target.closest("input, button")) {
+    e.preventDefault();
+    const w = pickWinner();
+    if (w) announceWinner(w);
+  }
+});
+
+renderVotes();
+// -------------------------------------------------------------------------
+
+// --- pointer input (mouse, stylus and finger all use Pointer Events) ---
+function getPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: (e.clientX - r.left) * (canvas.width / r.width),
+    y: (e.clientY - r.top) * (canvas.height / r.height),
+  };
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const pos = getPos(e);
+
+  if (tool === "fill") {
+    pushHistory();
+    if (!floodFill(pos.x, pos.y, color)) undoStack.pop(); // no change -> drop snapshot
+    return;
+  }
+
+  drawing = true;
+  pushHistory();
+  canvas.setPointerCapture(e.pointerId);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = tool === "eraser" ? "#ffffff" : color;
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.lineWidth = brushSize * DPR;
+  last = pos;
+  // a dot first, so a single tap still leaves a mark
+  ctx.beginPath();
+  ctx.arc(pos.x, pos.y, ctx.lineWidth / 2, 0, Math.PI * 2);
+  ctx.fill();
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!drawing) return;
+  const raw = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+  const points = raw.length ? raw.map(getPos) : [getPos(e)];
+  ctx.beginPath();
+  ctx.moveTo(last.x, last.y);
+  for (const p of points) ctx.lineTo(p.x, p.y);
+  ctx.stroke();
+  last = points[points.length - 1];
+});
+
+const stopStroke = () => { drawing = false; last = null; };
+canvas.addEventListener("pointerup", stopStroke);
+canvas.addEventListener("pointercancel", stopStroke);
+canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+// --- undo (kept as compressed PNG snapshots, so memory stays small) ---
+function pushHistory() {
+  undoStack.push(canvas.toDataURL("image/png"));
+  if (undoStack.length > 20) undoStack.shift();
+}
+
+function undo() {
+  if (!undoStack.length) return;
+  const url = undoStack.pop();
+  const token = ++undoToken;
+  const img = new Image();
+  img.onload = () => {
+    if (token !== undoToken) return; // a newer undo already won
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+  };
+  img.src = url;
+}
+
+// --- the fill tool: scanline flood fill with a small colour tolerance ---
+function hexToRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function floodFill(fx, fy, hex) {
+  const w = canvas.width, h = canvas.height;
+  const x = Math.max(0, Math.min(w - 1, Math.floor(fx)));
+  const y = Math.max(0, Math.min(h - 1, Math.floor(fy)));
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const [fr, fg, fb] = hexToRgb(hex);
+
+  const i0 = (y * w + x) * 4;
+  const tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+  // already this colour? then nothing to do
+  if (Math.max(Math.abs(tr - fr), Math.abs(tg - fg), Math.abs(tb - fb)) <= TOL) {
+    return false;
+  }
+
+  const seen = new Uint8Array(w * h);
+  const matches = (p) => {
+    if (seen[p]) return false;
+    const i = p * 4;
+    return Math.max(
+      Math.abs(d[i] - tr),
+      Math.abs(d[i + 1] - tg),
+      Math.abs(d[i + 2] - tb)
+    ) <= TOL;
+  };
+
+  const stack = [y * w + x];
+  while (stack.length) {
+    let p = stack.pop();
+    let py = (p / w) | 0;
+    let px = p - py * w;
+    while (px > 0 && matches(p - 1)) { p--; px--; }  // walk to run start
+    let up = false, down = false;
+    while (px < w && matches(p)) {                    // fill the run
+      seen[p] = 1;
+      const i = p * 4;
+      d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
+      if (py > 0) {
+        if (matches(p - w)) { if (!up) { stack.push(p - w); up = true; } }
+        else up = false;
+      }
+      if (py < h - 1) {
+        if (matches(p + w)) { if (!down) { stack.push(p + w); down = true; } }
+        else down = false;
+      }
+      p++; px++;
+    }
+  }
+
+  ctx.putImageData(img, 0, 0);
+  return true;
+}
+
+// --- buttons & keyboard shortcuts ---
+document.getElementById("btn-pen").addEventListener("click", () => setTool("pen"));
+document.getElementById("btn-fill").addEventListener("click", () => setTool("fill"));
+document.getElementById("btn-eraser").addEventListener("click", () => setTool("eraser"));
+document.getElementById("btn-undo").addEventListener("click", undo);
+document.getElementById("btn-clear").addEventListener("click", () => {
+  pushHistory();
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+});
+document.getElementById("btn-save").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.download = "drawing.png";
+  a.href = canvas.toDataURL("image/png");
+  a.click();
+});
+document.getElementById("custom").addEventListener("input", (e) => setColor(e.target.value));
+document.getElementById("size").addEventListener("input", (e) => { brushSize = +e.target.value; });
+
+window.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    undo();
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  switch (e.key.toLowerCase()) {
+    case "p": setTool("pen"); break;
+    case "f": setTool("fill"); break;
+    case "e": setTool("eraser"); break;
+  }
+});
+
+setTool("pen");
+</script>
+</body>
+</html>
