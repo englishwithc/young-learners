@@ -26,6 +26,8 @@ This is a single-page index hub (`index.html`) that links to all the individual 
 | 🏏 Body Orchestra | [Open game](https://englishwithc.github.io/young-learners/body/body-orchestra/) |
 | 🧦 Colour Block Counter | [Open game](https://englishwithc.github.io/young-learners/colours-and-numbers/colour-block-counter/) |
 | 🍎 How Many Items? | [Open game](https://englishwithc.github.io/young-learners/colours-and-numbers/how-many-items/) |
+| 🎨 Age of Paint 🆕 | [Open game](https://englishwithc.github.io/young-learners/colours-and-numbers/age-of-paint/) |
+| ✏️ Drawing Pad 🆕 | [Open game](https://englishwithc.github.io/young-learners/colours-and-numbers/drawing-pad/) |
 | 👨‍👩‍👧‍👦 Family Alt Names | [Open game](https://englishwithc.github.io/young-learners/family/family-alt-names/) |
 | 🎉 Family Surprise | [Open game](https://englishwithc.github.io/young-learners/family/family-surprise/) |
 | 🍺 Shape Village | [Open game](https://englishwithc.github.io/young-learners/shapes/shape-village/) |
@@ -35,7 +37,7 @@ This is a single-page index hub (`index.html`) that links to all the individual 
 | 🚗 Vehicle Pile-Up | [Open game](https://englishwithc.github.io/young-learners/vehicles/vehicle-pile-up/) |
 | 🏎️ Fast & Slow Vehicles | [Open game](https://englishwithc.github.io/young-learners/vehicles/vehicles-fast-slow/) |
 | 👾 Wordo-Mon | [Open game](https://englishwithc.github.io/young-learners/misc/wordo-mon/) |
-| 🦾 Preposition Robot Dodge 🆕 | [Open game](https://englishwithc.github.io/young-learners/prepositions/on-in-under-by-dash/) |
+| 🦾 Preposition Robot Dodge | [Open game](https://englishwithc.github.io/young-learners/prepositions/on-in-under-by-dash/) |
 
 ## 🎨 Features
 
