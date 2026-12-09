@@ -901,16 +901,39 @@
     face: {
       name: '😀 Facial Features',
       draw: 'face',
-      defaultOn: ['eyes', 'eyebrows', 'ears', 'nose', 'cheeks', 'mouth', 'chin', 'neck'],
+      defaultOn: ['eyes', 'eyebrows', 'ears', 'nose', 'cheeks', 'mouth', 'chin', 'neck',
+                  'hair', 'teeth'],
       parts: [
-        mk('eyes', 'EYES', '👁️', '#4d96ff', 'blink', [210, 158], 44, 'click', [[166, 158], [254, 158]]),
-        mk('eyebrows', 'EYEBROWS', '🙆', '#8d5a2b', 'blink', [210, 120], 30, 'ping', [[168, 124], [252, 124]]),
-        mk('ears', 'EARS', '👂', '#ff9f1c', 'wiggle', [60, 194], 40, 'swing', [[360, 194]]),
-        mk('nose', 'NOSE', '👃', '#e63976', 'honka', [210, 210], 34, 'honk'),
-        mk('cheeks', 'CHEEKS', '😊', '#ff8fa3', 'blink', [114, 228], 28, 'soft', [[306, 228]]),
-        mk('mouth', 'MOUTH', '👄', '#2f9e44', 'nom', [210, 278], 42, 'nom'),
-        mk('chin', 'CHIN', '🤔', '#f0a868', 'honka', [210, 322], 26, 'low'),
-        mk('neck', 'NECK', '🦒', '#c9a06c', 'wiggle', [210, 372], 26, 'mid')
+        mk('eyes', 'EYES', '👁️', '#4d96ff', 'blink', [210, 158], 44, 'click', [[166, 158], [254, 158]],
+           { zones: [{ c: [154, 160], r: 30 }, { c: [266, 160], r: 30 }] }),
+        mk('eyebrows', 'EYEBROWS', '🙆', '#8d5a2b', 'blink', [210, 120], 30, 'ping', [[168, 124], [252, 124]],
+           { zones: [{ rect: [126, 110, 58, 20] }, { rect: [236, 110, 58, 20] }] }),
+        mk('ears', 'EARS', '👂', '#ff9f1c', 'wiggle', [60, 194], 40, 'swing', [[360, 194]],
+           { zones: [{ c: [62, 194], r: 34 }, { c: [358, 194], r: 34 }] }),
+        mk('nose', 'NOSE', '👃', '#e63976', 'honka', [210, 210], 34, 'honk',
+           null, { zones: [{ c: [210, 207], r: 33 }] }),
+        mk('cheeks', 'CHEEKS', '😊', '#ff8fa3', 'blink', [114, 228], 28, 'soft', [[306, 228]],
+           { zones: [{ c: [114, 228], r: 18 }, { c: [306, 228], r: 18 }] }),
+        mk('mouth', 'MOUTH', '👄', '#2f9e44', 'nom', [210, 288], 42, 'nom',
+           null, { zones: [{ rect: [150, 266, 28, 50] },
+                           { rect: [238, 266, 28, 50] },
+                           { rect: [150, 290, 116, 26] }] }),
+        mk('chin', 'CHIN', '🤔', '#f0a868', 'honka', [210, 322], 26, 'low',
+           null, { zones: [{ rect: [180, 316, 60, 20] }] }),
+        mk('neck', 'NECK', '🦒', '#c9a06c', 'wiggle', [210, 372], 26, 'mid',
+           null, { zones: [{ rect: [174, 356, 72, 30] }] }),
+        mk('hair', 'HAIR', '💇', '#b06a3a', 'wiggle', [210, 72], 30, 'swing', null,
+           { zones: [{ rect: [78, 34, 264, 74] },
+                     { rect: [62, 108, 60, 52] },
+                     { rect: [298, 108, 60, 52] }] }),
+        mk('teeth', 'TEETH', '🦷', '#f4a259', 'blink', [210, 280], 14, 'high',
+           null, { zones: [{ rect: [180, 268, 58, 22] }] }),
+        mk('moustache', 'MOUSTACHE', '🥸', '#8d5a2b', 'wiggle', [210, 252], 22, 'soft',
+           null, { zones: [{ rect: [150, 236, 116, 30] }] }),
+        mk('beard', 'BEARD', '🧔', '#b06a3a', 'honka', [210, 336], 26, 'low', null,
+           { zones: [{ rect: [58, 236, 92, 112] },
+                     { rect: [266, 236, 92, 112] },
+                     { rect: [152, 336, 116, 20] }] })
       ]
     },
 
@@ -1136,6 +1159,19 @@
   }
 
   function partSpots(p) { return p.alt ? [p.spot].concat(p.alt) : [p.spot]; }
+
+  function partZones(p) {
+    if (p.zones) return p.zones;
+    return partSpots(p).map(function (s) { return { c: s, r: p.r || 34 }; });
+  }
+
+  function zoneHitDist(z, x, y) {
+    if (z.c) return Math.max(0, Math.hypot(x - z.c[0], y - z.c[1]) - z.r);
+    const rx = z.rect[0], ry = z.rect[1], rw = z.rect[2], rh = z.rect[3];
+    const dx = Math.max(rx - x, 0, x - (rx + rw));
+    const dy = Math.max(ry - y, 0, y - (ry + rh));
+    return Math.hypot(dx, dy);
+  }
 
   function setStatus(text, live) {
     turnBanner.textContent = text;
@@ -1448,6 +1484,120 @@
     return t < 0.3 ? 1 - (t / 0.3) : (t < 0.7 ? 0.1 : 0.1 + (t - 0.7) / 0.3 * 0.9);
   }
 
+  function drawHair(t, on) {
+    const cx = 210, cy = 200;
+    const sway = on === 'hair' ? Math.sin(t * Math.PI * 4) * 0.05 : 0;
+    const puff = on === 'hair' ? 1 + Math.sin(t * Math.PI * 2) * 0.02 : 1;
+
+    c.save();
+    c.translate(cx, cy - 40);
+    c.rotate(sway);
+    c.scale(puff, puff);
+    c.translate(-cx, -(cy - 40));
+
+    c.beginPath();
+    c.arc(cx, cy, 147, Math.PI * 1.075, Math.PI * 1.925);
+    c.quadraticCurveTo(cx + 108, cy - 116, cx + 56, cy - 106);
+    c.quadraticCurveTo(cx + 28, cy - 128, cx + 8, cy - 106);
+    c.quadraticCurveTo(cx - 16, cy - 128, cx - 42, cy - 106);
+    c.quadraticCurveTo(cx - 74, cy - 122, cx - 104, cy - 96);
+    c.quadraticCurveTo(cx - 128, cy - 74, cx - 142.9, cy - 34.3);
+    c.closePath();
+    c.fillStyle = '#b06a3a';
+    c.fill();
+    c.lineWidth = 5;
+    c.strokeStyle = '#7c4423';
+    c.stroke();
+
+    c.save();
+    c.globalAlpha = 0.5;
+    c.beginPath();
+    c.arc(cx + 26, cy - 92, 30, 1.12 * Math.PI, 1.58 * Math.PI);
+    c.lineWidth = 7;
+    c.lineCap = 'round';
+    c.strokeStyle = '#d99a63';
+    c.stroke();
+    c.restore();
+
+    c.restore();
+  }
+
+  function drawMoustache(t, on) {
+    const cx = 210, cy = 258;
+    const wig = on === 'moustache' ? Math.sin(t * Math.PI * 8) * 0.08 : 0;
+
+    c.save();
+    c.translate(cx, cy);
+    c.rotate(wig);
+    c.translate(-cx, -cy);
+
+    [-1, 1].forEach(function (dir) {
+      c.beginPath();
+      c.moveTo(cx, cy - 18);
+      c.bezierCurveTo(cx + dir * 18, cy - 24, cx + dir * 44, cy - 22, cx + dir * 50, cy - 6);
+      c.bezierCurveTo(cx + dir * 52, cy + 6, cx + dir * 34, cy + 8, cx + dir * 18, cy + 2);
+      c.bezierCurveTo(cx + dir * 10, cy - 1, cx + dir * 4, cy + 2, cx, cy + 6);
+      c.closePath();
+      c.fillStyle = '#8d5a2b';
+      c.fill();
+      c.lineWidth = 3;
+      c.strokeStyle = '#6b3f1c';
+      c.stroke();
+    });
+
+    c.restore();
+  }
+
+  function drawTeeth(t, on) {
+    const cx = 210;
+    const chatter = on === 'teeth' ? Math.sin(t * Math.PI * 12) * 1.2 : 0;
+
+    rr(cx - 26, 270 + chatter, 52, 20, 6, '#fffdf7', '#e2c4b8', 3);
+
+    c.beginPath();
+    c.lineWidth = 2.5;
+    c.lineCap = 'round';
+    c.strokeStyle = '#e7c6bc';
+    [-13, 0, 13].forEach(function (dx) {
+      c.moveTo(cx + dx, 274 + chatter);
+      c.lineTo(cx + dx, 287 + chatter);
+    });
+    c.stroke();
+  }
+
+  function beardWedge(cx, cy, a0, a1, r0, r1, fill, line) {
+    c.beginPath();
+    c.arc(cx, cy, r1, a0, a1);
+    c.arc(cx, cy, r0, a1, a0, true);
+    c.closePath();
+    c.fillStyle = fill;
+    c.fill();
+    c.lineWidth = 4;
+    c.strokeStyle = line;
+    c.stroke();
+
+    const n = 4;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (a1 - a0) * (i / n);
+      dot(cx + Math.cos(a) * (r1 - 3), cy + Math.sin(a) * (r1 - 3), 6, fill, line, 3);
+    }
+  }
+
+  function drawBeard(t, on) {
+    const cx = 210, cy = 200;
+    const puff = on === 'beard' ? 1 + Math.sin(t * Math.PI * 4) * 0.025 : 1;
+
+    c.save();
+    c.translate(cx, cy);
+    c.scale(puff, puff);
+    c.translate(-cx, -cy);
+    beardWedge(cx, cy, 0.122 * Math.PI, 0.40 * Math.PI, 138, 150, '#b06a3a', '#7c4423');
+    beardWedge(cx, cy, 0.60 * Math.PI, 0.878 * Math.PI, 138, 150, '#b06a3a', '#7c4423');
+    c.restore();
+
+    rr(158, 338, 104, 16, 8, '#b06a3a', '#7c4423', 4);
+  }
+
   function drawFace(t, on) {
     const cx = 210, cy = 200;
 
@@ -1464,6 +1614,8 @@
       dot(0, 0, 15, '#ffc9a3', null, 0);
       c.restore();
     });
+
+    if (has('hair')) drawHair(t, on);
 
     if (has('eyebrows')) {
       const eb = on === 'eyebrows' ? -12 * Math.sin(t * Math.PI) : 0;
@@ -1497,27 +1649,29 @@
       c.restore();
     }
 
-    const noseR = 26 + (on === 'nose' ? Math.sin(t * Math.PI) * 10 : 0);
+    const noseR = 26 + (on === 'nose' ? Math.sin(t * Math.PI) * 6 : 0);
     dot(cx, cy + 8, noseR, '#ffb38a', PAL.skinLine, 5);
     dot(cx - 8, cy + 2, 4.5, '#d97b4e', null, 0);
     dot(cx + 8, cy + 2, 4.5, '#d97b4e', null, 0);
 
-    if (on === 'mouth') {
-      const chomp = Math.abs(Math.sin(t * Math.PI * 6)) * 26;
-      c.save();
+    if (has('moustache')) drawMoustache(t, on);
+
+    if (has('mouth') || has('teeth')) {
+      const chomp = on === 'mouth' ? Math.abs(Math.sin(t * Math.PI * 6)) * 16 : 0;
+
+      c.beginPath();
+      c.moveTo(cx - 44, 274);
+      c.quadraticCurveTo(cx, 264, cx + 44, 274);
+      c.quadraticCurveTo(cx, 336 + chomp, cx - 44, 274);
+      c.closePath();
       c.fillStyle = '#c2452d';
-      c.beginPath();
-      c.ellipse(cx, cy + 78, 40, 7 + chomp, 0, 0, Math.PI * 2);
       c.fill();
-      c.restore();
-    } else {
-      c.beginPath();
-      c.arc(cx, cy + 50, 46, 0.18 * Math.PI, 0.82 * Math.PI);
-      c.lineWidth = 6;
-      c.strokeStyle = '#c2452d';
-      c.lineCap = 'round';
+      c.lineWidth = 4.5;
+      c.strokeStyle = '#a63a22';
       c.stroke();
     }
+
+    if (has('teeth')) drawTeeth(t, on);
 
     if (has('chin')) {
       const extra = on === 'chin' ? Math.sin(t * Math.PI) * 3 : 0;
@@ -1527,6 +1681,8 @@
       c.strokeStyle = '#e3a06b';
       c.stroke();
     }
+
+    if (has('beard')) drawBeard(t, on);
   }
 
   /* =========================================================
@@ -2655,19 +2811,16 @@
     const y = (e.clientY - r.top) * (H / r.height);
 
     let best = null;
-    let bestScore = Infinity;
+    let bestDist = Infinity;
 
     activeParts().forEach(function (p) {
-      const rad = p.r || 34;
-      partSpots(p).forEach(function (sp) {
-        const d = Math.hypot(x - sp[0], y - sp[1]);
-        if (d > rad) return;
-        const score = d / rad;
-        if (score < bestScore) { bestScore = score; best = p; }
+      partZones(p).forEach(function (z) {
+        const d = zoneHitDist(z, x, y);
+        if (d < bestDist) { bestDist = d; best = p; }
       });
     });
 
-    if (best) pressPart(best.id, false);
+    if (best && bestDist <= 16) pressPart(best.id, false);
   });
 
   /* =========================================================
