@@ -661,7 +661,7 @@ const G4_ITEMS = [
   { img:'images/silly-hippo.jpg',     animal:'Hippo',     num:'four',  part:'ears'   },
   { img:'images/silly-tiger.jpg',     animal:'Tiger',     num:'three', part:'noses'  },
   { img:'images/silly-snake.jpg',     animal:'Snake',     num:'four',  part:'legs'   },
-  { img:'images/silly-monkey.jpg',    animal:'Monkey',    num:'five',  part:'arms'   }
+  { img:'images/silly-monkey.jpg',    animal:'Monkey',    num:'six',   part:'arms'   }
 ];
 const G4_NUMS   = ['two','three','four','five','six'];
 const G4_PARTS  = ['arms','ears','heads','legs','noses','tails','trunks'];
@@ -1594,7 +1594,6 @@ function g5Choose(id){
     });
     g5ShowResult(false);
   } else {
-    card.disabled = true;
     card.classList.add('wrong');
     card.classList.remove('shake');
     void card.offsetWidth;
