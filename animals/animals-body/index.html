@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wild Words · Animal Vocabulary Games</title>
+<style>
+:root{
+  --cream:#FFF3DC; --ink:#2B2A4C; --teal:#17A398; --teal-soft:#E4F7F5;
+  --orange:#FF8A3D; --yellow:#FFD34D; --pink:#FF6B8B; --green:#57C84D; --blue:#4AA8FF;
+  --shadow:0 8px 0 rgba(43,42,76,.14);
+  --head:"Baloo 2","Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0; min-height:100vh; color:var(--ink); font-family:var(--body);
+  font-size:16px; line-height:1.5; background-color:var(--cream);
+  background-image:radial-gradient(rgba(43,42,76,.07) 1.4px, transparent 1.4px);
+  background-size:26px 26px}
+button{font:inherit; color:inherit; cursor:pointer}
+img{display:block; max-width:100%}
+
+/* top bar */
+.topbar{position:sticky; top:0; z-index:60; display:flex; flex-wrap:wrap;
+  align-items:center; gap:8px 18px; padding:10px clamp(12px,3vw,28px);
+  background:rgba(255,255,255,.95); border-bottom:3px solid var(--ink);
+  backdrop-filter:blur(8px)}
+.brand{display:flex; align-items:center; gap:8px; font-family:var(--head);
+  font-weight:800; font-size:1.3rem; white-space:nowrap}
+.brand .paw{font-size:1.5rem; line-height:1}
+.tabs{display:flex; flex-wrap:wrap; gap:6px; margin-left:auto}
+.tab{border:2.5px solid var(--ink); background:#fff; border-radius:999px;
+  padding:7px 14px; font-weight:800; font-size:.9rem;
+  box-shadow:0 3px 0 rgba(43,42,76,.15);
+  transition:transform .12s, background .12s, color .12s}
+.tab:hover{transform:translateY(-2px)}
+.tab.active{background:var(--teal); color:#fff}
+
+/* layout */
+main{max-width:1120px; margin:0 auto; padding:22px clamp(12px,3vw,28px) 64px}
+.screen{display:none}
+.screen.active{display:block; animation:pop .25s ease}
+@keyframes pop{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.panel{background:#fff; border:3px solid var(--ink); border-radius:26px;
+  padding:16px; box-shadow:var(--shadow)}
+.spacer{flex:1}
+.muted{font-family:var(--body); font-weight:600; font-size:.82rem; opacity:.6}
+.tip{font-size:.85rem; opacity:.68; margin:8px 0 0; line-height:1.4}
+
+/* home */
+.hero{text-align:center; margin:6px auto 18px; max-width:820px}
+.hero h1{font-family:var(--head); font-size:clamp(2.1rem,5.4vw,3.4rem);
+  line-height:1.02; margin:0 0 8px; letter-spacing:.5px}
+.hero h1 em{font-style:normal; color:var(--orange)}
+.hero p{margin:0; font-size:1.05rem; opacity:.82}
+.wordstrip{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
+  margin:16px auto 24px; max-width:880px}
+.word-pill{background:#fff; border:2.5px solid var(--ink); border-radius:999px;
+  padding:6px 14px; font-weight:800; box-shadow:0 3px 0 rgba(43,42,76,.14);
+  white-space:nowrap}
+.home-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(258px,1fr));
+  gap:16px}
+.home-card{display:flex; flex-direction:column; align-items:flex-start; gap:8px;
+  text-align:left; width:100%; background:#fff; border:3px solid var(--ink);
+  border-radius:26px; padding:22px; box-shadow:var(--shadow);
+  transition:transform .15s ease}
+.home-card:hover{transform:translateY(-5px) rotate(-.6deg)}
+.home-card:active{transform:translateY(0)}
+.home-card .badge{width:62px; height:62px; border-radius:18px;
+  border:3px solid var(--ink); display:grid; place-items:center;
+  font-size:2rem; background:var(--yellow); box-shadow:0 4px 0 rgba(43,42,76,.14)}
+.home-card .badge.b2{background:#BFE8FF}
+.home-card .badge.b3{background:#FFD1DC}
+.home-card .badge.b4{background:#CDEFC4}
+.home-card .badge.b5{background:#E0D4FF}
+.home-card .hc-title{font-family:var(--head); font-weight:800; font-size:1.35rem;
+  line-height:1.15}
+.home-card .hc-text{font-size:.95rem; opacity:.86}
+.home-card .go{font-weight:800; color:var(--teal); margin-top:4px}
+.teacher{margin-top:22px; background:#fff; border:3px dashed rgba(43,42,76,.35);
+  border-radius:22px; padding:16px 20px}
+.teacher h2{font-family:var(--head); font-size:1.1rem; margin:0 0 6px}
+.teacher ul{margin:0; padding-left:20px}
+.teacher li{margin:3px 0; font-size:.93rem}
+
+/* game heads & buttons */
+.game-head{display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px;
+  margin-bottom:12px}
+.game-head h1{font-family:var(--head); margin:0; font-size:clamp(1.5rem,3.4vw,2.15rem);
+  line-height:1.1}
+.pill{background:#fff; border:2.5px solid var(--ink); border-radius:999px;
+  padding:6px 14px; font-weight:800; font-size:.9rem;
+  box-shadow:0 3px 0 rgba(43,42,76,.12); white-space:nowrap}
+.pill.teal{background:var(--teal); color:#fff}
+.pill.orange{background:var(--orange); color:#fff}
+.pill.pink{background:var(--pink); color:#fff}
+.pill.low{background:var(--pink); color:#fff; animation:pulse .6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)} 50%{transform:scale(1.08)}}
+.btn{border:3px solid var(--ink); border-radius:999px; padding:10px 20px;
+  font-weight:800; font-size:1rem; background:#fff;
+  box-shadow:0 5px 0 rgba(43,42,76,.18);
+  transition:transform .1s, box-shadow .1s;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(3px); box-shadow:0 2px 0 rgba(43,42,76,.18)}
+.btn.primary{background:var(--orange); color:#fff}
+.btn.teal{background:var(--teal); color:#fff}
+.btn.small{padding:6px 12px; font-size:.85rem; border-width:2.5px;
+  box-shadow:0 3px 0 rgba(43,42,76,.18)}
+.btn:disabled{opacity:.45; cursor:not-allowed; transform:none;
+  box-shadow:0 5px 0 rgba(43,42,76,.18)}
+.btn-row{display:flex; flex-wrap:wrap; gap:10px; margin:10px 0}
+.lead{margin:-2px 0 14px; font-size:.98rem; opacity:.82; max-width:80ch}
+.lead.new-rule{opacity:1; display:inline-block; background:var(--yellow);
+  border:2.5px solid var(--ink); border-radius:14px; padding:8px 14px;
+  font-weight:700; box-shadow:0 4px 0 rgba(43,42,76,.12)}
+
+/* images & reveal */
+.imgbox{position:relative}
+.imgbox.noimg img{visibility:hidden}
+.imgbox.noimg::after{content:"🖼️"; position:absolute; inset:0; display:grid;
+  place-items:center; font-size:56px; background:#E6F3FB}
+.g1-layout{display:grid; grid-template-columns:minmax(0,1.15fr) minmax(240px,.85fr);
+  gap:18px; align-items:start}
+@media (max-width:820px){.g1-layout{grid-template-columns:1fr}}
+.reveal-stage{position:relative; aspect-ratio:1/1; border-radius:20px;
+  overflow:hidden; border:3px solid var(--ink); background:#E6F3FB}
+.reveal-stage img{width:100%; height:100%; object-fit:cover}
+.reveal-stage.boarding img{visibility:hidden}
+.tile-grid.instant .tile{transition:none !important}
+.tile-grid{position:absolute; inset:0; display:grid;
+  grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(6,1fr)}
+.tile{border-right:2px solid rgba(43,42,76,.2);
+  border-bottom:2px solid rgba(43,42,76,.2);
+  transition:opacity .45s ease, transform .45s ease; will-change:opacity, transform}
+.tile.c0{background:#F7B267}
+.tile.c1{background:#F4845F}
+.tile.c2{background:#F25F5C}
+.tile.c3{background:#FFE066}
+.tile.gone{opacity:0; transform:scale(.55) rotate(12deg);
+  pointer-events:none; border-color:transparent}
+.controls{display:flex; flex-direction:column; gap:2px}
+.answer-box{text-align:center; border:3px dashed rgba(43,42,76,.25);
+  border-radius:18px; padding:14px; margin-bottom:8px;
+  font-family:var(--head); font-size:1.55rem; font-weight:900; background:#FFF9EC;
+  transition:background .2s, border-color .2s}
+.answer-box.revealed{border-style:solid; border-color:var(--ink); background:var(--yellow)}
+.speed{display:flex; align-items:center; justify-content:space-between; gap:10px;
+  font-weight:800; font-size:.9rem; margin:8px 0 2px}
+.speed select{font:inherit; font-weight:700; border:2.5px solid var(--ink);
+  border-radius:12px; padding:6px 10px; background:#fff;
+  box-shadow:0 3px 0 rgba(43,42,76,.14); cursor:pointer}
+
+/* game 2 */
+.habitat-grid{display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px; margin-bottom:16px}
+@media (max-width:860px){.habitat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.habitat{position:relative; background:#fff; border:3px solid var(--ink);
+  border-radius:24px; padding:8px 8px 10px; box-shadow:var(--shadow);
+  cursor:pointer; transition:transform .15s, box-shadow .15s}
+.habitat:hover{transform:translateY(-3px)}
+.habitat.over{transform:translateY(-4px) scale(1.03);
+  box-shadow:0 0 0 6px rgba(23,163,152,.35), var(--shadow)}
+.habitat.good{animation:goodPulse .5s ease}
+@keyframes goodPulse{0%{box-shadow:0 0 0 0 rgba(87,200,77,.75)}
+  100%{box-shadow:0 0 0 18px rgba(87,200,77,0)}}
+.habitat.bad{animation:shake .35s}
+.habitat-img{aspect-ratio:4/3; border-radius:16px; overflow:hidden;
+  border:2.5px solid var(--ink); background:#E6F3FB}
+.habitat-img img{width:100%; height:100%; object-fit:cover}
+.habitat-name{font-family:var(--head); font-size:1.1rem; font-weight:800;
+  display:block; text-align:center; margin-top:8px; padding-bottom:2px}
+.residents{position:absolute; left:6px; right:6px; bottom:6px; display:flex;
+  gap:4px; flex-wrap:wrap; pointer-events:none}
+.residents img{width:42px; height:42px; border-radius:12px;
+  border:2.5px solid var(--ink); background:#fff; object-fit:cover;
+  box-shadow:0 3px 0 rgba(0,0,0,.2);
+  animation:stickerIn .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stickerIn{from{transform:scale(.2) rotate(-14deg); opacity:0}
+  to{transform:scale(1) rotate(0); opacity:1}}
+.habitat-grid.hop .habitat{animation:hop .4s ease}
+@keyframes hop{0%{transform:translateY(0) rotate(0)}
+  40%{transform:translateY(-12px) rotate(-2deg)}
+  100%{transform:translateY(0) rotate(0)}}
+.tray{padding:14px 16px}
+.tray-title{display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  margin-bottom:10px; font-family:var(--head); font-weight:800; font-size:1.05rem}
+
+/* chips & dragging */
+.chips{display:flex; flex-wrap:wrap; gap:8px}
+.chip{display:inline-flex; align-items:center; gap:8px; margin:0;
+  background:#fff; border:3px solid var(--ink); border-radius:18px;
+  padding:6px 14px 6px 6px; font-weight:800; font-size:1rem;
+  box-shadow:0 4px 0 rgba(43,42,76,.15);
+  touch-action:none; user-select:none; -webkit-user-select:none;
+  transition:transform .12s, box-shadow .12s, opacity .2s, background .12s}
+.chip:hover{transform:translateY(-2px)}
+.chip img{width:46px; height:46px; border-radius:12px; border:2.5px solid var(--ink);
+  object-fit:cover; background:#fff; pointer-events:none; -webkit-user-drag:none}
+.chip.selected{background:var(--yellow); transform:translateY(-3px);
+  box-shadow:0 0 0 4px rgba(255,211,77,.65), 0 4px 0 rgba(43,42,76,.15)}
+.chip.dragging{opacity:.3}
+.chip.used{display:none}
+.chip.word{padding:8px 15px; font-size:1rem; border-radius:14px;
+  border-width:2.5px; box-shadow:0 3px 0 rgba(43,42,76,.16)}
+.drag-ghost{position:fixed; z-index:1000; margin:0; pointer-events:none;
+  opacity:.95; transform:rotate(-3deg) scale(1.05);
+  box-shadow:0 14px 26px rgba(0,0,0,.28)}
+
+/* games 3 & 4 */
+.g3-layout,.g4-layout{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+  gap:18px; align-items:start}
+@media (max-width:820px){.g3-layout,.g4-layout{grid-template-columns:1fr}}
+.g3-imgbox,.g4-imgbox{aspect-ratio:1/1; border-radius:20px; overflow:hidden;
+  border:3px solid var(--ink); background:#E6F3FB}
+.g3-imgbox img,.g4-imgbox img{width:100%; height:100%; object-fit:contain; background:#E6F3FB}
+.slot{position:relative; display:flex; align-items:center; gap:10px;
+  min-height:64px; border:3px dashed rgba(43,42,76,.38); border-radius:18px;
+  background:#FFF9EC; padding:8px 12px; margin-bottom:10px; cursor:pointer;
+  transition:border-color .15s, background .15s, transform .15s}
+.slot .slot-tag{font-family:var(--head); font-size:.78rem; font-weight:800;
+  letter-spacing:.4px; text-transform:uppercase; opacity:.55;
+  flex:0 0 auto; max-width:92px; line-height:1.15}
+.slot .slot-content{flex:1; display:flex; align-items:center; justify-content:center;
+  min-height:42px; font-weight:700; opacity:.45; text-align:center}
+.slot.over{border-color:var(--teal); background:var(--teal-soft); transform:scale(1.02)}
+.slot.good{border-style:solid; border-color:var(--ink); background:#E9FBE5}
+.slot.good .slot-content{opacity:1}
+.slot.bad{animation:shake .35s; border-color:var(--pink)}
+.slot.locked{opacity:.55; pointer-events:none}
+@keyframes shake{0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px) rotate(-1deg)} 75%{transform:translateX(6px) rotate(1deg)}}
+.slot .chip{box-shadow:none; background:var(--yellow)}
+.sentence{min-height:44px; display:flex; flex-wrap:wrap; align-items:center;
+  gap:10px; font-family:var(--head); font-size:1.2rem; font-weight:800;
+  margin:4px 0 10px}
+.g3-reveal{display:flex; align-items:center; gap:12px; border:3px solid var(--ink);
+  border-radius:18px; padding:8px 12px; background:#E9FBE5; margin-bottom:12px;
+  animation:pop .25s ease}
+.g3-reveal img{width:76px; height:76px; object-fit:cover; border-radius:14px;
+  border:2.5px solid var(--ink); background:#fff}
+.g3-reveal span{font-family:var(--head); font-weight:800; font-size:1.05rem}
+.bank{margin-bottom:12px}
+.bank-label{font-family:var(--head); font-size:.8rem; font-weight:800;
+  text-transform:uppercase; letter-spacing:.6px; opacity:.55; margin-bottom:6px}
+.frame{display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  background:#FFF9EC; border:3px solid var(--ink); border-radius:20px;
+  padding:14px 16px; margin-bottom:10px; font-family:var(--head);
+  font-size:clamp(1.1rem,2.6vw,1.45rem); font-weight:800}
+.slot.inline{display:inline-flex; margin:0; padding:6px 10px; min-height:54px;
+  min-width:112px; border-radius:14px; justify-content:center}
+.slot.inline .slot-content{min-height:36px; flex:none; opacity:.4; font-size:.95rem}
+.slot.inline.good .chip.word{font-size:1.05rem}
+
+/* game 5 */
+.g5-layout{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);
+  gap:18px; align-items:start}
+@media (max-width:860px){.g5-layout{grid-template-columns:1fr}}
+.riddle-head{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+.riddle-badge{width:52px; height:52px; border-radius:16px; border:3px solid var(--ink);
+  background:var(--yellow); display:grid; place-items:center; font-size:1.6rem;
+  box-shadow:0 4px 0 rgba(43,42,76,.14); flex:0 0 auto}
+.riddle-title{font-family:var(--head); font-weight:900; font-size:1.45rem; line-height:1.1}
+.clue-list{display:flex; flex-direction:column; gap:8px; min-height:236px;
+  margin-bottom:10px}
+@media (max-width:860px){.clue-list{min-height:0}}
+.clue{display:flex; align-items:flex-start; gap:10px; border:2.5px solid var(--ink);
+  border-radius:16px; padding:10px 14px; background:#FFF9EC;
+  box-shadow:0 3px 0 rgba(43,42,76,.1)}
+.clue .num{flex:0 0 auto; width:28px; height:28px; border-radius:50%;
+  background:var(--teal); color:#fff; display:grid; place-items:center;
+  font-family:var(--head); font-weight:900; font-size:.9rem; margin-top:1px}
+.clue .txt{font-weight:700; font-size:1.02rem; line-height:1.4}
+.clue.pending{border-style:dashed; border-color:rgba(43,42,76,.32);
+  background:transparent; box-shadow:none}
+.clue.pending .num{background:rgba(43,42,76,.22)}
+.clue.pending .txt{opacity:.45; font-weight:600; letter-spacing:2px}
+.clue.pop{animation:cluePop .38s cubic-bezier(.2,1.55,.4,1)}
+@keyframes cluePop{from{transform:scale(.82) translateY(6px); opacity:0}
+  to{transform:none; opacity:1}}
+.g5-result{display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+  border:3px solid var(--ink); background:#E9FBE5; border-radius:18px;
+  padding:10px 14px; margin-bottom:10px; font-family:var(--head);
+  animation:pop .25s ease}
+.g5-result img{width:72px; height:72px; border-radius:16px; border:3px solid var(--ink);
+  object-fit:cover; background:#fff}
+.g5-result .res-text{flex:1; min-width:150px}
+.g5-result .res-title{font-weight:900; font-size:1.15rem; line-height:1.15}
+.g5-result .res-sub{font-family:var(--body); font-weight:600; font-size:.82rem;
+  opacity:.7; margin-top:2px}
+.g5-choosetitle{font-family:var(--head); font-weight:900; font-size:1.15rem;
+  margin:2px 0 10px}
+.g5-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(98px,1fr));
+  gap:10px}
+.choice{position:relative; display:flex; flex-direction:column; align-items:center;
+  gap:5px; background:#fff; border:3px solid var(--ink); border-radius:18px;
+  padding:6px 6px 8px; box-shadow:0 4px 0 rgba(43,42,76,.14);
+  transition:transform .12s, opacity .2s, background .2s, box-shadow .2s}
+.choice:hover{transform:translateY(-3px)}
+.choice:active{transform:translateY(1px)}
+.choice:disabled{cursor:default}
+.choice img{width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:12px;
+  border:2.5px solid var(--ink); background:#E6F3FB; pointer-events:none}
+.choice .cname{font-family:var(--head); font-weight:800; font-size:.92rem;
+  line-height:1.05; white-space:nowrap}
+.choice.correct{background:#DFF7D8; transform:scale(1.04);
+  box-shadow:0 0 0 5px rgba(87,200,77,.4), 0 4px 0 rgba(43,42,76,.14)}
+.choice.wrong{opacity:.32; filter:grayscale(.5)}
+.choice.dim{opacity:.3; filter:grayscale(.35)}
+.choice.shake{animation:shake .35s}
+
+/* overlay, toast */
+.overlay{position:fixed; inset:0; z-index:200; background:rgba(43,42,76,.55);
+  display:none; place-items:center; padding:18px}
+.overlay.show{display:grid; animation:pop .2s ease}
+.modal{background:#fff; border:3px solid var(--ink); border-radius:28px;
+  padding:26px; max-width:460px; width:100%; text-align:center;
+  box-shadow:0 12px 0 rgba(0,0,0,.25)}
+.modal .big{font-size:3rem; line-height:1}
+.modal h2{font-family:var(--head); margin:8px 0 6px; font-size:1.7rem}
+.modal p{margin:0 0 16px; opacity:.85}
+.modal .btn-row{justify-content:center; margin:0}
+.toast{position:fixed; left:50%; bottom:24px; z-index:300;
+  transform:translate(-50%, 20px); background:var(--ink); color:#fff;
+  padding:10px 20px; border-radius:999px; font-weight:800; font-size:.95rem;
+  opacity:0; pointer-events:none; transition:opacity .25s, transform .25s;
+  max-width:90vw; text-align:center}
+.toast.show{opacity:1; transform:translate(-50%, 0)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="paw">🐾</span> Wild Words</div>
+  <nav class="tabs" aria-label="Games">
+    <button class="tab active" data-game="home" type="button">Home</button>
+    <button class="tab" data-game="g1" type="button">1 · Peek-a-Boo</button>
+    <button class="tab" data-game="g2" type="button">2 · Habitats</button>
+    <button class="tab" data-game="g3" type="button">3 · Body Parts</button>
+    <button class="tab" data-game="g4" type="button">4 · Silly Animals</button>
+    <button class="tab" data-game="g5" type="button">5 · Riddles</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <h1>Wild <em>Words</em></h1>
+      <p>Eight animal words, five games to play with them.</p>
+    </div>
+    <div class="wordstrip">
+      <span class="word-pill">🐊 Crocodile</span>
+      <span class="word-pill">🦒 Giraffe</span>
+      <span class="word-pill">🐘 Elephant</span>
+      <span class="word-pill">🐻 Bear</span>
+      <span class="word-pill">🐍 Snake</span>
+      <span class="word-pill">🐵 Monkey</span>
+      <span class="word-pill">🦛 Hippo</span>
+      <span class="word-pill">🐯 Tiger</span>
+    </div>
+    <div class="home-grid">
+      <button class="home-card" data-go="g1" type="button">
+        <span class="badge">🐊</span>
+        <span class="hc-title">1 · Peek-a-Boo</span>
+        <span class="hc-text">Squares vanish one by one. Guess the animal before it is fully revealed. Play, pause, and slow it down if you need to.</span>
+        <span class="go">Play →</span>
+      </button>
+      <button class="home-card" data-go="g2" type="button">
+        <span class="badge b2">🗺️</span>
+        <span class="hc-title">2 · Where do I live?</span>
+        <span class="hc-text">Drag every animal to its home. Each round adds a new challenge: more animals, a timer, then jumping habitats!</span>
+        <span class="go">Play →</span>
+      </button>
+      <button class="home-card" data-go="g3" type="button">
+        <span class="badge b3">🐒</span>
+        <span class="hc-title">3 · Whose body part is this?</span>
+        <span class="hc-text">Look at the close-up. Drag the body-part word, then the animal word. Say the sentence out loud.</span>
+        <span class="go">Play →</span>
+      </button>
+      <button class="home-card" data-go="g4" type="button">
+        <span class="badge b4">✨</span>
+        <span class="hc-title">4 · Silly Animals: “It has got…”</span>
+        <span class="hc-text">These animals have extra body parts! Find the problem and build the sentence: “It has got three tails.”</span>
+        <span class="go">Play →</span>
+      </button>
+      <button class="home-card" data-go="g5" type="button">
+        <span class="badge b5">🧩</span>
+        <span class="hc-title">5 · Riddle Me This</span>
+        <span class="hc-text">Clues pop up one by one: “It’s got two legs, two arms and a long curly tail.” Tap the animal that matches.</span>
+        <span class="go">Play →</span>
+      </button>
+    </div>
+    <div class="teacher">
+      <h2>For the teacher</h2>
+      <ul>
+        <li><strong>Peek-a-Boo:</strong> pause the reveal as soon as someone guesses and ask “What is it? Why do you think so?”</li>
+        <li><strong>Where do I live?</strong> Round 1 is untimed (one animal per home). Round 2 adds all 8 animals and 60 seconds. Round 3 gives 40 seconds and reshuffles the homes after every correct placement.</li>
+        <li><strong>Body parts:</strong> students solve the body-part box first, then the animal box. Ask them to say “It’s a monkey’s arm.” before clicking Next.</li>
+        <li><strong>Silly animals:</strong> do not click the slots straight away — ask “What’s the problem?” and let the class say the full sentence first. “🔊 Say it” reads the sentence aloud.</li>
+        <li><strong>Riddle Me This:</strong> clues use “It’s got …” and only the body parts we practised (plus face parts). Pause whenever you like and ask students to repeat the clue before someone taps an animal.</li>
+        <li>All pictures live in the <code>images/</code> folder. If a picture is missing you will see a 🖼️ placeholder, and the game still works.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- GAME 1 -->
+  <section id="screen-g1" class="screen">
+    <div class="game-head">
+      <h1>Peek-a-Boo!</h1>
+      <span class="pill teal" id="g1-progress">Picture 1 of 8</span>
+      <span class="spacer"></span>
+      <span class="pill" id="g1-left">36 squares left</span>
+    </div>
+    <p class="lead">Squares are disappearing one by one. Watch carefully and guess the animal before it is completely revealed!</p>
+    <div class="g1-layout">
+      <div class="panel">
+        <div class="reveal-stage imgbox">
+          <img id="g1-img" src="images/crocodile.jpg" alt="Hidden animal">
+          <div class="tile-grid" id="g1-grid" aria-hidden="true"></div>
+        </div>
+      </div>
+      <aside class="panel controls">
+        <div class="answer-box" id="g1-answer">???</div>
+        <div class="btn-row">
+          <button class="btn primary" id="g1-play" type="button">▶ Play</button>
+          <button class="btn teal" id="g1-next" type="button">Next picture →</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="g1-reset" type="button">↺ Reset</button>
+          <button class="btn" id="g1-reveal" type="button">👁 Reveal all</button>
+        </div>
+        <button class="btn" id="g1-namebtn" type="button">👀 Show the name</button>
+        <label class="speed">Reveal speed
+          <select id="g1-speed">
+            <option value="1500">Slow</option>
+            <option value="800" selected>Normal</option>
+            <option value="400">Fast</option>
+          </select>
+        </label>
+        <p class="tip">Teacher tip: pause when someone guesses, then ask “What is it? Why do you think so?”</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GAME 2 -->
+  <section id="screen-g2" class="screen">
+    <div class="game-head">
+      <h1>Where do I live?</h1>
+      <span class="pill teal" id="g2-round">Round 1 of 3</span>
+      <span class="pill orange" id="g2-timer" hidden>⏱ 60s</span>
+      <span class="spacer"></span>
+      <span class="pill" id="g2-left">0 animals left</span>
+    </div>
+    <p class="lead" id="g2-rule">Drag each animal to the right home.</p>
+    <div class="habitat-grid" id="g2-habitats"></div>
+    <div class="panel tray">
+      <div class="tray-title">
+        <span>Animals</span>
+        <span class="muted">Drag me — or tap me, then tap a home.</span>
+        <span class="spacer"></span>
+        <button class="btn small" id="g2-restart" type="button">↺ Restart round</button>
+      </div>
+      <div class="chips" id="g2-animals"></div>
+    </div>
+  </section>
+
+  <!-- GAME 3 -->
+  <section id="screen-g3" class="screen">
+    <div class="game-head">
+      <h1>Whose body part is this?</h1>
+      <span class="pill teal" id="g3-progress">Picture 1 of 8</span>
+      <span class="spacer"></span>
+      <span class="pill" id="g3-step">Step 1 · body part</span>
+    </div>
+    <p class="lead">Look at the close-up. First drag the correct body-part word. Then tell us which animal it belongs to!</p>
+    <div class="g3-layout">
+      <div class="panel">
+        <div class="imgbox g3-imgbox">
+          <img id="g3-img" src="images/part-tail-tiger.jpg" alt="Close-up of an animal body part">
+        </div>
+      </div>
+      <div class="panel">
+        <div class="slot" id="g3-slot-part" data-drop data-accept="part">
+          <span class="slot-tag">1 · Body part</span>
+          <span class="slot-content">Drop the body part</span>
+        </div>
+        <div class="slot locked" id="g3-slot-animal" data-drop data-accept="animal">
+          <span class="slot-tag">2 · Animal</span>
+          <span class="slot-content">Drop the animal</span>
+        </div>
+        <div class="sentence" id="g3-sentence"></div>
+        <div class="g3-reveal" id="g3-reveal" hidden>
+          <img id="g3-reveal-img" alt="">
+          <span id="g3-reveal-text"></span>
+        </div>
+        <div class="bank">
+          <div class="bank-label">Body parts</div>
+          <div class="chips" id="g3-bank-part"></div>
+        </div>
+        <div class="bank">
+          <div class="bank-label">Animals</div>
+          <div class="chips" id="g3-bank-animal"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="g3-clear" type="button">↺ Clear</button>
+          <button class="btn primary" id="g3-next" type="button" disabled>Next picture →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME 4 -->
+  <section id="screen-g4" class="screen">
+    <div class="game-head">
+      <h1>Silly Animals: “It has got…”</h1>
+      <span class="pill teal" id="g4-progress">Picture 1 of 8</span>
+      <span class="spacer"></span>
+      <span class="pill" id="g4-step">Look closely!</span>
+    </div>
+    <p class="lead">Something is wrong with these animals! Look at the picture. What has it got? Complete the sentence together.</p>
+    <div class="g4-layout">
+      <div class="panel">
+        <div class="imgbox g4-imgbox">
+          <img id="g4-img" src="images/silly-crocodile.jpg" alt="Silly animal with an extra body part">
+        </div>
+      </div>
+      <div class="panel">
+        <div class="frame">
+          <span>It has got</span>
+          <div class="slot inline" id="g4-slot-num" data-drop data-accept="num"><span class="slot-content">number</span></div>
+          <div class="slot inline" id="g4-slot-part" data-drop data-accept="part"><span class="slot-content">part</span></div>
+          <span>.</span>
+        </div>
+        <div class="sentence" id="g4-sentence"></div>
+        <div class="bank">
+          <div class="bank-label">Numbers</div>
+          <div class="chips" id="g4-bank-num"></div>
+        </div>
+        <div class="bank">
+          <div class="bank-label">Body parts</div>
+          <div class="chips" id="g4-bank-part"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="g4-clear" type="button">↺ Clear</button>
+          <button class="btn primary" id="g4-next" type="button" disabled>Next picture →</button>
+        </div>
+        <p class="tip">Talk first! Ask “What’s the problem?” and let the class say the full sentence before you drag the words.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME 5 -->
+  <section id="screen-g5" class="screen">
+    <div class="game-head">
+      <h1>Riddle Me This</h1>
+      <span class="pill teal" id="g5-progress">Riddle 1 of 8</span>
+      <span class="spacer"></span>
+      <span class="pill" id="g5-cluecount">Clue 1 of 4</span>
+    </div>
+    <p class="lead">Listen to the clues as they pop up. When you know the animal, tap its picture!</p>
+    <div class="g5-layout">
+      <div class="panel">
+        <div class="riddle-head">
+          <span class="riddle-badge">💬</span>
+          <div>
+            <div class="riddle-title">What is it?</div>
+            <div class="muted">Clues pop up one by one.</div>
+          </div>
+        </div>
+        <div class="clue-list" id="g5-clues" aria-live="polite"></div>
+        <div class="g5-result" id="g5-result" hidden></div>
+        <div class="btn-row">
+          <button class="btn primary" id="g5-play" type="button">▶ Play clues</button>
+          <button class="btn teal" id="g5-more" type="button">＋ Next clue</button>
+          <button class="btn" id="g5-read" type="button">🔊 Read clues</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn" id="g5-reveal" type="button">👁 Show answer</button>
+          <button class="btn primary" id="g5-next" type="button" disabled>Next riddle →</button>
+        </div>
+        <label class="speed">Clue speed
+          <select id="g5-speed">
+            <option value="6000">Slow</option>
+            <option value="4000" selected>Normal</option>
+            <option value="2500">Fast</option>
+          </select>
+        </label>
+      </div>
+      <div class="panel">
+        <div class="g5-choosetitle">Tap the animal!</div>
+        <div class="g5-grid" id="g5-grid"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="overlay" id="overlay"><div class="modal"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================================================================
+   ANSWER KEYS + PICTURE FILES  (edit here if a picture differs)
+   ================================================================ */
+
+/* Game 1 order + Game 2 homes. habitat: jungle | savanna | river | snow */
+const ANIMALS = [
+  { id:'crocodile', name:'Crocodile', img:'images/crocodile.jpg', habitat:'river'   },
+  { id:'giraffe',   name:'Giraffe',   img:'images/giraffe.jpg',   habitat:'savanna' },
+  { id:'elephant',  name:'Elephant',  img:'images/elephant.jpg',  habitat:'savanna' },
+  { id:'bear',      name:'Bear',      img:'images/bear.jpg',      habitat:'snow'    },
+  { id:'snake',     name:'Snake',     img:'images/snake.jpg',     habitat:'jungle'  },
+  { id:'monkey',    name:'Monkey',    img:'images/monkey.jpg',    habitat:'jungle'  },
+  { id:'hippo',     name:'Hippo',     img:'images/hippo.jpg',     habitat:'river'   },
+  { id:'tiger',     name:'Tiger',     img:'images/tiger.jpg',     habitat:'jungle'  }
+];
+
+const HABITATS = [
+  { id:'jungle',  name:'Jungle',       img:'images/habitat-jungle.jpg'  },
+  { id:'savanna', name:'Savanna',      img:'images/habitat-savanna.jpg' },
+  { id:'river',   name:'River',        img:'images/habitat-river.jpg'   },
+  { id:'snow',    name:'Snowy forest', img:'images/habitat-snow.jpg'    }
+];
+
+/* Game 2 rounds: animals:null = all 8; time:0 = no timer */
+const G2_ROUNDS = [
+  { animals:['crocodile','giraffe','monkey','bear'], time:0,  shuffle:false,
+    rule:'Round 1 · Drag each animal to its home. One animal for each place!' },
+  { animals:null, time:60, shuffle:false,
+    rule:'Round 2 · NEW RULE: all 8 animals and a 60-second timer. Ready?' },
+  { animals:null, time:40, shuffle:true,
+    rule:'Round 3 · NEW RULE: 40 seconds — and the homes jump around after every correct answer!' }
+];
+
+/* Game 3: part = body-part word the slot accepts; animal = animal word */
+const G3_ITEMS = [
+  { img:'images/part-tail-tiger.jpg',      part:'tail', animal:'Tiger'     },
+  { img:'images/part-head-giraffe.jpg',    part:'head', animal:'Giraffe'   },
+  { img:'images/part-hand-monkey.jpg',     part:'hand', animal:'Monkey'    },
+  { img:'images/part-foot-elephant.jpg',   part:'foot', animal:'Elephant'  },
+  { img:'images/part-leg-bear.jpg',        part:'leg',  animal:'Bear'      },
+  { img:'images/part-tail-crocodile.jpg',  part:'tail', animal:'Crocodile' },
+  { img:'images/part-arm-monkey.jpg',      part:'arm',  animal:'Monkey'    },
+  { img:'images/part-foot-hippo.jpg',      part:'foot', animal:'Hippo'     }
+];
+const G3_PARTS = ['arm','hand','leg','foot','tail','head'];
+
+/* Game 4: num and part are the two words of "It has got ___ ___." */
+const G4_ITEMS = [
+  { img:'images/silly-crocodile.jpg', animal:'Crocodile', num:'three', part:'tails'  },
+  { img:'images/silly-giraffe.jpg',   animal:'Giraffe',   num:'two',   part:'heads'  },
+  { img:'images/silly-elephant.jpg',  animal:'Elephant',  num:'two',   part:'trunks' },
+  { img:'images/silly-bear.jpg',      animal:'Bear',      num:'six',   part:'legs'   },
+  { img:'images/silly-hippo.jpg',     animal:'Hippo',     num:'four',  part:'ears'   },
+  { img:'images/silly-tiger.jpg',     animal:'Tiger',     num:'three', part:'noses'  },
+  { img:'images/silly-snake.jpg',     animal:'Snake',     num:'four',  part:'legs'   },
+  { img:'images/silly-monkey.jpg',    animal:'Monkey',    num:'five',  part:'arms'   }
+];
+const G4_NUMS   = ['two','three','four','five','six'];
+const G4_PARTS  = ['arms','ears','heads','legs','noses','tails','trunks'];
+
+/* Game 5: riddles. "It's got ..." + body parts + face parts only. */
+const G5_ITEMS = [
+  { animal:'elephant', clues:[
+      "It's got four legs and a big head.",
+      "It's got two very big ears.",
+      "It's got a long nose and a big mouth.",
+      "It's got a small tail. It's grey and it lives in the savanna."
+  ]},
+  { animal:'monkey', clues:[
+      "It's got two legs and two arms.",
+      "It's got two hands and two feet.",
+      "It's got a long curly tail.",
+      "It's brown and it climbs trees in the jungle."
+  ]},
+  { animal:'tiger', clues:[
+      "It's got four legs and a long tail.",
+      "It's got two ears and two eyes.",
+      "It's got a big mouth and a pink nose.",
+      "It's orange and black, and it lives in the jungle."
+  ]},
+  { animal:'crocodile', clues:[
+      "It's got four short legs.",
+      "It's got a long tail and a big mouth.",
+      "It's got two eyes on top of its head.",
+      "It's green and it lives in the river."
+  ]},
+  { animal:'giraffe', clues:[
+      "It's got four long legs and a small head.",
+      "It's got two small ears and two big eyes.",
+      "It's got a small mouth and a long tail.",
+      "It's yellow with brown spots and it lives in the savanna."
+  ]},
+  { animal:'bear', clues:[
+      "It's got four strong legs.",
+      "It's got two round ears and a small tail.",
+      "It's got a big head and a big nose.",
+      "It's brown and it lives in a snowy forest."
+  ]},
+  { animal:'snake', clues:[
+      "It's got no legs and no arms.",
+      "It's got no hands and no feet.",
+      "It's got no ears, but it's got two eyes.",
+      "It's green and it lives in the jungle."
+  ]},
+  { animal:'hippo', clues:[
+      "It's got four short legs and a big head.",
+      "It's got a big mouth and two small ears.",
+      "It's got a small tail and two eyes on top of its head.",
+      "It's purple-grey and it lives in the river."
+  ]}
+];
+
+/* ================================================================
+   HELPERS
+   ================================================================ */
+const $  = function(sel, root){ return (root || document).querySelector(sel); };
+const $$ = function(sel, root){ return Array.from((root || document).querySelectorAll(sel)); };
+const VOWEL = /^[aeiou]/i;
+
+function shuffle(arr){
+  for (let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+
+let toastTimer = null;
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 1700);
+}
+
+function speak(text){
+  if (!('speechSynthesis' in window)){ toast('Audio is not supported in this browser.'); return; }
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.88;
+    u.pitch = 1.05;
+    window.speechSynthesis.speak(u);
+  } catch (err) { /* ignore */ }
+}
+function makeSpeakBtn(text){
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn small';
+  b.textContent = '🔊 Say it';
+  b.addEventListener('click', function(){ speak(text); });
+  return b;
+}
+function makePlain(text){
+  const s = document.createElement('span');
+  s.textContent = text;
+  return s;
+}
+
+function showOverlay(opts){
+  const ov = $('#overlay');
+  const modal = $('.modal', ov);
+  modal.replaceChildren();
+  const e = document.createElement('div'); e.className = 'big'; e.textContent = opts.emoji;
+  const h = document.createElement('h2'); h.textContent = opts.title;
+  const p = document.createElement('p'); p.textContent = opts.text;
+  const row = document.createElement('div'); row.className = 'btn-row';
+  opts.buttons.forEach(function(b){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn ' + (b.kind || '');
+    btn.textContent = b.label;
+    btn.addEventListener('click', function(){ hideOverlay(); b.action(); });
+    row.appendChild(btn);
+  });
+  modal.appendChild(e); modal.appendChild(h); modal.appendChild(p); modal.appendChild(row);
+  ov.classList.add('show');
+}
+function hideOverlay(){ $('#overlay').classList.remove('show'); }
+
+function nudge(slot, msg){
+  slot.classList.remove('bad');
+  void slot.offsetWidth;
+  slot.classList.add('bad');
+  setTimeout(function(){ slot.classList.remove('bad'); }, 420);
+  toast(msg);
+}
+
+function makeChip(opts){
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip' + (opts.img ? ' animal-chip' : ' word');
+  if (opts.type) chip.dataset.type = opts.type;
+  if (opts.word) chip.dataset.word = opts.word;
+  if (opts.animalId) chip.dataset.animal = opts.animalId;
+  chip.draggable = false;
+  if (opts.img){
+    const im = document.createElement('img');
+    im.src = opts.img; im.alt = ''; im.draggable = false;
+    chip.appendChild(im);
+  }
+  const span = document.createElement('span');
+  span.textContent = opts.label;
+  chip.appendChild(span);
+  return chip;
+}
+
+/* drag with mouse, touch or pen; a short tap calls onTap instead */
+function enableDrag(el, opts){
+  el.addEventListener('pointerdown', function(e){
+    if (e.button && e.button !== 0) return;
+    if (el.classList.contains('locked') || el.classList.contains('used')) return;
+    e.preventDefault();
+    const startX = e.clientX, startY = e.clientY;
+    const rect = el.getBoundingClientRect();
+    let ghost = null, moved = false, over = null;
+
+    function clearOver(){ if (over){ over.classList.remove('over'); over = null; } }
+    function zoneAt(x, y){
+      const t = document.elementFromPoint(x, y);
+      return t ? t.closest(opts.selector) : null;
+    }
+    function onMove(ev){
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (!moved && Math.hypot(dx, dy) > 8){
+        moved = true;
+        ghost = el.cloneNode(true);
+        ghost.classList.add('drag-ghost');
+        ghost.classList.remove('selected');
+        ghost.style.width = rect.width + 'px';
+        document.body.appendChild(ghost);
+        el.classList.add('dragging');
+      }
+      if (ghost){
+        ghost.style.left = (rect.left + dx) + 'px';
+        ghost.style.top  = (rect.top  + dy) + 'px';
+        const z = zoneAt(ev.clientX, ev.clientY);
+        if (z !== over){ clearOver(); over = z; if (over) over.classList.add('over'); }
+      }
+    }
+    function onEnd(ev){
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onEnd);
+      el.removeEventListener('pointercancel', onEnd);
+      clearOver();
+      if (ghost){ ghost.remove(); ghost = null; }
+      el.classList.remove('dragging');
+      if (moved){
+        const z = (ev.type === 'pointercancel') ? null : zoneAt(ev.clientX, ev.clientY);
+        if (z && opts.onDrop) opts.onDrop(el, z);
+      } else if (opts.onTap){
+        opts.onTap(el);
+      }
+    }
+
+    try { el.setPointerCapture(e.pointerId); } catch (err) {}
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onEnd);
+    el.addEventListener('pointercancel', onEnd);
+  });
+}
+
+function clearSelected(scope){
+  $$(scope + ' .chip.selected').forEach(function(c){ c.classList.remove('selected'); });
+}
+function tapSelect(chip, scope){
+  if (chip.classList.contains('locked')) return;
+  const was = chip.classList.contains('selected');
+  clearSelected(scope);
+  if (!was) chip.classList.add('selected');
+}
+function placeInSlot(chip, slot){
+  chip.classList.remove('selected');
+  chip.classList.add('locked');
+  const content = slot.querySelector('.slot-content');
+  content.textContent = '';
+  content.appendChild(chip);
+  slot.classList.remove('over', 'bad', 'locked');
+  slot.classList.add('good', 'filled');
+}
+
+/* missing-picture fallback */
+document.addEventListener('error', function(e){
+  const img = e.target;
+  if (img && img.tagName === 'IMG' && !img.closest('.residents')){
+    const box = img.closest('.imgbox');
+    if (box) box.classList.add('noimg');
+  }
+}, true);
+
+/* ================================================================
+   GAME 1 · PEEK-A-BOO
+   ================================================================ */
+const G1_TILES = 36;
+const G1 = { idx:0, tiles:[], order:[], ptr:0, timer:null, playing:false,
+             interval:800, nameShown:false, started:false };
+
+function g1BuildTiles(){
+  const grid = $('#g1-grid');
+  grid.replaceChildren();
+  G1.tiles = [];
+  for (let i = 0; i < G1_TILES; i++){
+    const t = document.createElement('div');
+    t.className = 'tile c' + (i % 4);
+    grid.appendChild(t);
+    G1.tiles.push(t);
+  }
+}
+/* put every square back at once, with no fade, so the picture stays hidden */
+function g1ResetTilesInstant(){
+  const grid = $('#g1-grid');
+  grid.classList.add('instant');
+  G1.tiles.forEach(function(t){ t.classList.remove('gone'); });
+  void grid.offsetWidth;
+  grid.classList.remove('instant');
+}
+function g1ShuffleOrder(){
+  G1.order = G1.tiles.map(function(_, i){ return i; });
+  shuffle(G1.order);
+  G1.ptr = 0;
+}
+function g1UpdateLeft(){
+  const left = G1_TILES - G1.ptr;
+  $('#g1-left').textContent = left > 0 ? left + ' squares left' : 'Fully revealed! 🎉';
+}
+function g1UpdatePlay(){
+  const btn = $('#g1-play');
+  if (G1.playing) btn.textContent = '⏸ Pause';
+  else if (G1.ptr >= G1_TILES) btn.textContent = '↻ Play again';
+  else btn.textContent = '▶ Play';
+}
+function g1ShowName(){
+  const a = ANIMALS[G1.idx];
+  const ans = $('#g1-answer');
+  ans.textContent = a.name + '!';
+  ans.classList.add('revealed');
+  G1.nameShown = true;
+  $('#g1-namebtn').textContent = '🙈 Hide the name';
+}
+function g1HideName(){
+  const ans = $('#g1-answer');
+  ans.textContent = '???';
+  ans.classList.remove('revealed');
+  G1.nameShown = false;
+  $('#g1-namebtn').textContent = '👀 Show the name';
+}
+function g1SetPicture(i, autoplay){
+  G1.idx = (i + ANIMALS.length) % ANIMALS.length;
+  const a = ANIMALS[G1.idx];
+  const img = $('#g1-img');
+  const stage = img.closest('.reveal-stage');
+
+  stage.classList.add('boarding');
+  img.src = a.img;
+  img.alt = 'Hidden animal picture ' + (G1.idx + 1);
+  img.closest('.imgbox').classList.remove('noimg');
+
+  g1Pause();
+  g1ResetTilesInstant();
+  g1ShuffleOrder();
+  g1HideName();
+  $('#g1-progress').textContent = 'Picture ' + (G1.idx + 1) + ' of ' + ANIMALS.length;
+  g1UpdateLeft();
+  g1UpdatePlay();
+
+  requestAnimationFrame(function(){ stage.classList.remove('boarding'); });
+
+  if (autoplay) g1Play();
+}
+function g1RevealOne(){
+  if (G1.ptr >= G1_TILES){ g1Finish(); return; }
+  G1.tiles[G1.order[G1.ptr]].classList.add('gone');
+  G1.ptr++;
+  g1UpdateLeft();
+  if (G1.ptr >= G1_TILES) g1Finish();
+}
+function g1Play(){
+  if (G1.ptr >= G1_TILES) return;
+  G1.playing = true;
+  clearInterval(G1.timer);
+  G1.timer = setInterval(g1RevealOne, G1.interval);
+  g1UpdatePlay();
+}
+function g1Pause(){
+  G1.playing = false;
+  if (G1.timer){ clearInterval(G1.timer); G1.timer = null; }
+  g1UpdatePlay();
+}
+function g1Finish(){
+  G1.playing = false;
+  if (G1.timer){ clearInterval(G1.timer); G1.timer = null; }
+  g1UpdatePlay();
+  g1ShowName();
+}
+function g1Toggle(){
+  if (G1.playing){ g1Pause(); return; }
+  if (G1.ptr >= G1_TILES){
+    g1ResetTilesInstant();
+    g1ShuffleOrder();
+    g1HideName();
+    g1UpdateLeft();
+  }
+  g1Play();
+}
+function g1Reset(){
+  g1Pause();
+  g1ResetTilesInstant();
+  g1ShuffleOrder();
+  g1HideName();
+  g1UpdateLeft();
+  g1UpdatePlay();
+}
+function g1RevealAll(){
+  g1Pause();
+  G1.tiles.forEach(function(t){ t.classList.add('gone'); });
+  G1.ptr = G1_TILES;
+  g1UpdateLeft();
+  g1Finish();
+}
+
+/* ================================================================
+   GAME 2 · WHERE DO I LIVE?
+   ================================================================ */
+const G2 = { round:0, total:0, left:0, timerId:null, timeLeft:0,
+             selected:null, active:false, busy:false, token:0, started:false };
+
+function g2ClearSelection(){
+  if (G2.selected){ G2.selected.classList.remove('selected'); G2.selected = null; }
+}
+function g2UpdateLeft(){
+  const el = $('#g2-left');
+  el.textContent = G2.left > 0
+    ? G2.left + ' animal' + (G2.left === 1 ? '' : 's') + ' left'
+    : 'All home! 🎉';
+}
+function g2ShowTime(){
+  const tp = $('#g2-timer');
+  tp.textContent = '⏱ ' + Math.max(0, G2.timeLeft) + 's';
+  tp.classList.toggle('low', G2.timeLeft <= 10);
+}
+function g2StopTimer(){
+  if (G2.timerId){ clearInterval(G2.timerId); G2.timerId = null; }
+}
+function g2StartTimer(){
+  g2StopTimer();
+  const cfg = G2_ROUNDS[G2.round];
+  if (current !== 'g2' || !G2.active || cfg.time <= 0 || G2.left <= 0) return;
+  G2.timerId = setInterval(g2Tick, 1000);
+}
+function g2Tick(){
+  if (!G2.active) return;
+  G2.timeLeft--;
+  g2ShowTime();
+  if (G2.timeLeft <= 0) g2TimeUp();
+}
+function g2RenderHabitats(){
+  const grid = $('#g2-habitats');
+  grid.replaceChildren();
+  grid.classList.remove('hop');
+  const list = HABITATS.slice();
+  shuffle(list);
+  list.forEach(function(h){
+    const card = document.createElement('div');
+    card.className = 'habitat';
+    card.dataset.habitat = h.id;
+    card.innerHTML =
+      '<div class="habitat-img imgbox">' +
+        '<img src="' + h.img + '" alt="' + h.name + ' habitat">' +
+        '<div class="residents"></div>' +
+      '</div>' +
+      '<span class="habitat-name">' + h.name + '</span>';
+    card.addEventListener('click', function(){
+      if (G2.selected) g2TryPlace(G2.selected, card);
+    });
+    grid.appendChild(card);
+  });
+}
+function g2ShuffleHabitats(){
+  const grid = $('#g2-habitats');
+  const cards = Array.from(grid.children);
+  shuffle(cards);
+  cards.forEach(function(c){ grid.appendChild(c); });
+  grid.classList.remove('hop');
+  void grid.offsetWidth;
+  grid.classList.add('hop');
+}
+function g2RenderAnimals(){
+  const tray = $('#g2-animals');
+  tray.replaceChildren();
+  const cfg = G2_ROUNDS[G2.round];
+  const ids = cfg.animals ? cfg.animals.slice() : ANIMALS.map(function(a){ return a.id; });
+  shuffle(ids);
+  ids.forEach(function(id){
+    const a = ANIMALS.find(function(x){ return x.id === id; });
+    if (!a) return;
+    const chip = makeChip({ label:a.name, img:a.img, animalId:a.id });
+    enableDrag(chip, {
+      selector: '.habitat',
+      onDrop: function(el, zone){ g2TryPlace(el, zone); },
+      onTap: function(el){ g2Select(el); }
+    });
+    tray.appendChild(chip);
+  });
+  G2.total = ids.length;
+  G2.left = ids.length;
+  g2UpdateLeft();
+}
+function g2Select(chip){
+  if (chip.classList.contains('used')) return;
+  if (G2.selected === chip){ g2ClearSelection(); return; }
+  g2ClearSelection();
+  G2.selected = chip;
+  chip.classList.add('selected');
+}
+function g2StartRound(r){
+  hideOverlay();
+  g2ClearSelection();
+  g2StopTimer();
+  G2.round = r;
+  G2.token++;
+  G2.busy = false;
+  G2.active = true;
+  const cfg = G2_ROUNDS[r];
+
+  $('#g2-round').textContent = 'Round ' + (r + 1) + ' of ' + G2_ROUNDS.length;
+  const rule = $('#g2-rule');
+  rule.textContent = cfg.rule;
+  rule.classList.toggle('new-rule', r > 0);
+
+  const tp = $('#g2-timer');
+  if (cfg.time > 0){
+    G2.timeLeft = cfg.time;
+    tp.hidden = false;
+    tp.classList.remove('low');
+    g2ShowTime();
+  } else {
+    G2.timeLeft = 0;
+    tp.hidden = true;
+  }
+
+  g2RenderHabitats();
+  g2RenderAnimals();
+  g2StartTimer();
+}
+function g2TryPlace(chip, card){
+  if (!G2.active || G2.busy) return;
+  if (chip.classList.contains('used')) return;
+  const animal = ANIMALS.find(function(a){ return a.id === chip.dataset.animal; });
+  if (!animal) return;
+  g2ClearSelection();
+
+  if (animal.habitat === card.dataset.habitat){
+    G2.busy = true;
+    const sticker = document.createElement('img');
+    sticker.src = animal.img;
+    sticker.alt = animal.name;
+    card.querySelector('.residents').appendChild(sticker);
+    chip.classList.add('used');
+    card.classList.remove('good');
+    void card.offsetWidth;
+    card.classList.add('good');
+    G2.left--;
+    g2UpdateLeft();
+
+    const token = G2.token;
+    setTimeout(function(){
+      if (token !== G2.token) return;
+      G2.busy = false;
+      card.classList.remove('good');
+      if (G2.left <= 0) g2RoundComplete();
+      else if (G2_ROUNDS[G2.round].shuffle) g2ShuffleHabitats();
+    }, 480);
+  } else {
+    card.classList.remove('bad');
+    void card.offsetWidth;
+    card.classList.add('bad');
+    setTimeout(function(){ card.classList.remove('bad'); }, 420);
+    toast('Not this home — try again!');
+  }
+}
+function g2RoundComplete(){
+  G2.active = false;
+  G2.token++;
+  g2StopTimer();
+  const isLast = G2.round === G2_ROUNDS.length - 1;
+  const bonus = G2_ROUNDS[G2.round].time > 0
+    ? ' with ' + Math.max(0, G2.timeLeft) + ' seconds to spare' : '';
+  if (isLast){
+    showOverlay({
+      emoji:'🏆',
+      title:'You did all three rounds!',
+      text:'Amazing! All ' + G2.total + ' animals are home' + bonus + '.',
+      buttons:[{ label:'Play all again ↺', kind:'primary', action:function(){ g2StartRound(0); } }]
+    });
+  } else {
+    const next = G2_ROUNDS[G2.round + 1];
+    showOverlay({
+      emoji:'🎉',
+      title:'Round ' + (G2.round + 1) + ' complete!',
+      text:'All ' + G2.total + ' animals are home' + bonus + '. Next: ' + next.rule,
+      buttons:[
+        { label:'Next round →', kind:'primary', action:function(){ g2StartRound(G2.round + 1); } },
+        { label:'Play again', action:function(){ g2StartRound(G2.round); } }
+      ]
+    });
+  }
+}
+function g2TimeUp(){
+  if (!G2.active) return;
+  G2.active = false;
+  G2.token++;
+  g2StopTimer();
+  showOverlay({
+    emoji:'⏰',
+    title:"Time's up!",
+    text:'You put ' + (G2.total - G2.left) + ' of ' + G2.total + ' animals in their homes. Want to try again?',
+    buttons:[
+      { label:'Try again', kind:'primary', action:function(){ g2StartRound(G2.round); } },
+      { label:'Start from Round 1', action:function(){ g2StartRound(0); } }
+    ]
+  });
+}
+
+/* ================================================================
+   GAME 3 · WHOSE BODY PART IS THIS?
+   ================================================================ */
+const G3 = { idx:0, part:false, animal:false, started:false };
+
+function g3ResetSlot(id, locked, placeholder){
+  const slot = $('#' + id);
+  slot.className = 'slot' + (locked ? ' locked' : '');
+  slot.querySelector('.slot-content').textContent = placeholder;
+}
+function g3Chip(label, type){
+  const chip = makeChip({ label:label, type:type, word:label });
+  enableDrag(chip, {
+    selector: '.slot',
+    onDrop: function(el, slot){ g3TryDrop(el, slot); },
+    onTap: function(el){ tapSelect(el, '#screen-g3'); }
+  });
+  return chip;
+}
+function g3RenderBanks(){
+  const parts = $('#g3-bank-part');
+  const animals = $('#g3-bank-animal');
+  parts.replaceChildren();
+  animals.replaceChildren();
+  const pw = G3_PARTS.slice();
+  shuffle(pw);
+  pw.forEach(function(w){ parts.appendChild(g3Chip(w, 'part')); });
+  const names = ANIMALS.map(function(a){ return a.name; });
+  shuffle(names);
+  names.forEach(function(n){ animals.appendChild(g3Chip(n, 'animal')); });
+}
+function g3SetPicture(i){
+  G3.idx = (i + G3_ITEMS.length) % G3_ITEMS.length;
+  G3.part = false;
+  G3.animal = false;
+  const item = G3_ITEMS[G3.idx];
+  const img = $('#g3-img');
+  img.src = item.img;
+  img.alt = 'Close-up of an animal body part';
+  img.closest('.imgbox').classList.remove('noimg');
+
+  $('#g3-progress').textContent = 'Picture ' + (G3.idx + 1) + ' of ' + G3_ITEMS.length;
+  const step = $('#g3-step');
+  step.textContent = 'Step 1 · body part';
+  step.className = 'pill teal';
+
+  g3ResetSlot('g3-slot-part', false, 'Drop the body part');
+  g3ResetSlot('g3-slot-animal', true, 'Drop the animal');
+  $('#g3-sentence').replaceChildren();
+  $('#g3-reveal').hidden = true;
+
+  const next = $('#g3-next');
+  next.disabled = true;
+  next.textContent = G3.idx === G3_ITEMS.length - 1 ? 'Start again ↺' : 'Next picture →';
+  g3RenderBanks();
+}
+function g3TryDrop(chip, slot){
+  if (chip.classList.contains('locked')) return;
+  if (slot.classList.contains('locked') || slot.classList.contains('good')) return;
+  const item = G3_ITEMS[G3.idx];
+  const kind = slot.dataset.accept;
+
+  if (chip.dataset.type !== kind){
+    nudge(slot, kind === 'part' ? 'That box needs a body-part word.' : 'That box needs an animal word.');
+    return;
+  }
+  const ok = kind === 'part' ? chip.dataset.word === item.part : chip.dataset.word === item.animal;
+  if (!ok){
+    nudge(slot, kind === 'part' ? 'Not that body part — look again!' : 'Not that animal — look again!');
+    return;
+  }
+
+  clearSelected('#screen-g3');
+  placeInSlot(chip, slot);
+
+  if (kind === 'part'){
+    G3.part = true;
+    $('#g3-slot-animal').classList.remove('locked');
+    const step = $('#g3-step');
+    step.textContent = 'Step 2 · the animal';
+    step.className = 'pill orange';
+    $('#g3-sentence').replaceChildren(makePlain('Yes! Now — which animal is it?'));
+  } else {
+    G3.animal = true;
+    g3Solve();
+  }
+}
+function g3Solve(){
+  const item = G3_ITEMS[G3.idx];
+  const art = VOWEL.test(item.animal) ? 'an' : 'a';
+  const sentence = "It's " + art + ' ' + item.animal.toLowerCase() + "'s " + item.part + '.';
+  $('#g3-sentence').replaceChildren(makePlain('🎉 ' + sentence), makeSpeakBtn(sentence));
+  const step = $('#g3-step');
+  step.textContent = 'Solved! 🎉';
+  step.className = 'pill teal';
+
+  const a = ANIMALS.find(function(x){ return x.name === item.animal; });
+  if (a){
+    const ri = $('#g3-reveal-img');
+    ri.src = a.img;
+    ri.alt = a.name;
+    $('#g3-reveal-text').textContent = "It's " + art + ' ' + a.name.toLowerCase() + '!';
+    $('#g3-reveal').hidden = false;
+  }
+  $('#g3-next').disabled = false;
+}
+
+/* ================================================================
+   GAME 4 · SILLY ANIMALS ("IT HAS GOT ...")
+   ================================================================ */
+const G4 = { idx:0, num:false, part:false, started:false };
+
+function g4ResetSlot(id, placeholder){
+  const slot = $('#' + id);
+  slot.className = 'slot inline';
+  slot.querySelector('.slot-content').textContent = placeholder;
+}
+function g4Chip(label, type){
+  const chip = makeChip({ label:label, type:type, word:label });
+  enableDrag(chip, {
+    selector: '.slot',
+    onDrop: function(el, slot){ g4TryDrop(el, slot); },
+    onTap: function(el){ tapSelect(el, '#screen-g4'); }
+  });
+  return chip;
+}
+function g4RenderBanks(){
+  const nums = $('#g4-bank-num');
+  const parts = $('#g4-bank-part');
+  nums.replaceChildren();
+  parts.replaceChildren();
+  const nw = G4_NUMS.slice();
+  shuffle(nw);
+  nw.forEach(function(w){ nums.appendChild(g4Chip(w, 'num')); });
+  const pw = G4_PARTS.slice();
+  shuffle(pw);
+  pw.forEach(function(w){ parts.appendChild(g4Chip(w, 'part')); });
+}
+function g4SetPicture(i){
+  G4.idx = (i + G4_ITEMS.length) % G4_ITEMS.length;
+  G4.num = false;
+  G4.part = false;
+  const item = G4_ITEMS[G4.idx];
+  const img = $('#g4-img');
+  img.src = item.img;
+  img.alt = 'Silly animal with an extra body part';
+  img.closest('.imgbox').classList.remove('noimg');
+
+  $('#g4-progress').textContent = 'Picture ' + (G4.idx + 1) + ' of ' + G4_ITEMS.length;
+  const step = $('#g4-step');
+  step.textContent = 'Look closely!';
+  step.className = 'pill teal';
+
+  g4ResetSlot('g4-slot-num', 'number');
+  g4ResetSlot('g4-slot-part', 'part');
+  $('#g4-sentence').replaceChildren();
+
+  const next = $('#g4-next');
+  next.disabled = true;
+  next.textContent = G4.idx === G4_ITEMS.length - 1 ? 'Start again ↺' : 'Next picture →';
+  g4RenderBanks();
+}
+function g4TryDrop(chip, slot){
+  if (chip.classList.contains('locked')) return;
+  if (slot.classList.contains('good')) return;
+  const item = G4_ITEMS[G4.idx];
+  const kind = slot.dataset.accept;
+
+  if (chip.dataset.type !== kind){
+    nudge(slot, kind === 'num' ? 'That box needs a number.' : 'That box needs a body part.');
+    return;
+  }
+  const ok = kind === 'num' ? chip.dataset.word === item.num : chip.dataset.word === item.part;
+  if (!ok){
+    nudge(slot, kind === 'num' ? 'Count again — how many?' : 'Look again — what has it got?');
+    return;
+  }
+
+  clearSelected('#screen-g4');
+  placeInSlot(chip, slot);
+  if (kind === 'num') G4.num = true; else G4.part = true;
+  if (G4.num && G4.part) g4Solve();
+}
+function g4Solve(){
+  const item = G4_ITEMS[G4.idx];
+  const sentence = 'It has got ' + item.num + ' ' + item.part + '.';
+  $('#g4-sentence').replaceChildren(makePlain('😲 ' + sentence), makeSpeakBtn(sentence));
+  const step = $('#g4-step');
+  step.textContent = 'Problem found! 🎉';
+  step.className = 'pill orange';
+  $('#g4-next').disabled = false;
+}
+
+/* ================================================================
+   GAME 5 · RIDDLE ME THIS
+   ================================================================ */
+const G5 = { idx:0, shown:0, solved:false, playing:false, timer:null,
+             interval:4000, started:false };
+
+function g5Current(){ return G5_ITEMS[G5.idx]; }
+function g5ClueCount(){ return G5_ITEMS[G5.idx].clues.length; }
+
+function g5BuildClues(){
+  const list = $('#g5-clues');
+  list.replaceChildren();
+  g5Current().clues.forEach(function(_, i){
+    const row = document.createElement('div');
+    row.className = 'clue pending';
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = String(i + 1);
+    const txt = document.createElement('span');
+    txt.className = 'txt';
+    txt.textContent = '• • •';
+    row.appendChild(num);
+    row.appendChild(txt);
+    list.appendChild(row);
+  });
+}
+function g5BuildChoices(){
+  const grid = $('#g5-grid');
+  grid.replaceChildren();
+  const list = ANIMALS.slice();
+  shuffle(list);
+  list.forEach(function(a){
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'choice';
+    btn.dataset.animal = a.id;
+    const im = document.createElement('img');
+    im.src = a.img;
+    im.alt = '';
+    const nm = document.createElement('span');
+    nm.className = 'cname';
+    nm.textContent = a.name;
+    btn.appendChild(im);
+    btn.appendChild(nm);
+    btn.addEventListener('click', function(){ g5Choose(a.id); });
+    grid.appendChild(btn);
+  });
+}
+function g5UpdateClueCount(){
+  $('#g5-cluecount').textContent = 'Clue ' + G5.shown + ' of ' + g5ClueCount();
+}
+function g5UpdateControl(){
+  const play = $('#g5-play');
+  const more = $('#g5-more');
+  const reveal = $('#g5-reveal');
+  if (G5.solved){
+    play.disabled = true;
+    play.textContent = '✔ Solved';
+    more.disabled = true;
+    reveal.disabled = true;
+    return;
+  }
+  reveal.disabled = false;
+  if (G5.shown >= g5ClueCount()){
+    play.disabled = true;
+    play.textContent = 'All clues shown';
+    more.disabled = true;
+    return;
+  }
+  play.disabled = false;
+  play.textContent = G5.playing ? '⏸ Pause clues' : '▶ Play clues';
+  more.disabled = false;
+}
+function g5Schedule(){
+  if (G5.timer) clearInterval(G5.timer);
+  G5.timer = setInterval(function(){
+    if (!g5RevealNext()) g5Stop();
+  }, G5.interval);
+}
+function g5StartPlaying(){
+  if (G5.solved) return;
+  if (G5.shown >= g5ClueCount()){ g5Stop(); return; }
+  G5.playing = true;
+  g5Schedule();
+  g5UpdateControl();
+}
+function g5Stop(){
+  if (G5.timer){ clearInterval(G5.timer); G5.timer = null; }
+  G5.playing = false;
+  g5UpdateControl();
+}
+function g5RevealNext(){
+  if (G5.solved) return false;
+  const rows = $$('#g5-clues .clue');
+  if (G5.shown >= rows.length) return false;
+  const row = rows[G5.shown];
+  const text = g5Current().clues[G5.shown];
+  row.classList.remove('pending');
+  row.classList.add('pop');
+  $('.txt', row).textContent = text;
+  G5.shown++;
+  g5UpdateClueCount();
+  if (G5.shown >= rows.length){
+    if (G5.playing) g5Stop();
+    else g5UpdateControl();
+  } else if (G5.playing){
+    g5Schedule();
+  }
+  g5UpdateControl();
+  return true;
+}
+function g5ReadClues(){
+  const shown = $$('#g5-clues .clue:not(.pending) .txt').map(function(el){
+    return el.textContent;
+  });
+  if (!shown.length){ toast('No clues on the screen yet — press Play clues.'); return; }
+  speak('What is it? ' + shown.join(' '));
+}
+function g5ShowResult(revealed){
+  const item = g5Current();
+  const a = ANIMALS.find(function(x){ return x.id === item.animal; });
+  const art = VOWEL.test(a.name) ? 'an' : 'a';
+  const lower = a.name.toLowerCase();
+  const said = "It's " + art + ' ' + lower + '!';
+
+  const res = $('#g5-result');
+  res.replaceChildren();
+  res.hidden = false;
+
+  const im = document.createElement('img');
+  im.src = a.img;
+  im.alt = a.name;
+  const box = document.createElement('div');
+  box.className = 'res-text';
+  const t = document.createElement('div');
+  t.className = 'res-title';
+  const s = document.createElement('div');
+  s.className = 'res-sub';
+  if (revealed){
+    t.textContent = 'The answer is ' + art + ' ' + lower + '!';
+    s.textContent = 'Listen to the clues again — then try the next riddle.';
+  } else {
+    t.textContent = 'Yes! ' + said;
+    const used = G5.shown;
+    s.textContent = used === 1
+      ? 'Solved with only 1 clue!'
+      : 'Solved after ' + used + ' of ' + item.clues.length + ' clues.';
+  }
+  box.appendChild(t);
+  box.appendChild(s);
+  res.appendChild(im);
+  res.appendChild(box);
+  res.appendChild(makeSpeakBtn(said));
+  $('#g5-next').disabled = false;
+}
+function g5Choose(id){
+  if (G5.solved) return;
+  const item = g5Current();
+  const card = $('#g5-grid .choice[data-animal="' + id + '"]');
+  if (!card || card.disabled) return;
+  if (id === item.animal){
+    G5.solved = true;
+    g5Stop();
+    $$('#g5-grid .choice').forEach(function(c){
+      c.disabled = true;
+      if (c === card) c.classList.add('correct');
+      else c.classList.add('dim');
+    });
+    g5ShowResult(false);
+  } else {
+    card.disabled = true;
+    card.classList.add('wrong');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+    toast('Not this animal — listen to the next clue!');
+  }
+}
+function g5RevealAnswer(){
+  if (G5.solved) return;
+  const item = g5Current();
+  G5.solved = true;
+  g5Stop();
+  $$('#g5-grid .choice').forEach(function(c){
+    c.disabled = true;
+    if (c.dataset.animal === item.animal) c.classList.add('correct');
+    else c.classList.add('dim');
+  });
+  const rows = $$('#g5-clues .clue');
+  while (G5.shown < rows.length){
+    const row = rows[G5.shown];
+    row.classList.remove('pending');
+    row.classList.add('pop');
+    $('.txt', row).textContent = item.clues[G5.shown];
+    G5.shown++;
+  }
+  g5UpdateClueCount();
+  g5UpdateControl();
+  g5ShowResult(true);
+}
+function g5SetRiddle(i){
+  if (G5.timer){ clearInterval(G5.timer); G5.timer = null; }
+  G5.playing = false;
+  G5.solved = false;
+  G5.shown = 0;
+  G5.idx = (i + G5_ITEMS.length) % G5_ITEMS.length;
+
+  const res = $('#g5-result');
+  res.hidden = true;
+  res.replaceChildren();
+  $('#g5-next').disabled = true;
+  $('#g5-next').textContent =
+    G5.idx === G5_ITEMS.length - 1 ? 'Start again ↺' : 'Next riddle →';
+  $('#g5-progress').textContent = 'Riddle ' + (G5.idx + 1) + ' of ' + G5_ITEMS.length;
+
+  g5BuildClues();
+  g5BuildChoices();
+  g5UpdateClueCount();
+  g5UpdateControl();
+  g5RevealNext();      /* clue 1 pops straight away */
+  g5StartPlaying();    /* the rest follow automatically */
+}
+
+/* ================================================================
+   NAVIGATION + WIRING
+   ================================================================ */
+let current = 'home';
+
+function showScreen(id){
+  if (!document.getElementById('screen-' + id)) return;
+  if (current === 'g1' && id !== 'g1') g1Pause();
+  if (current === 'g2' && id !== 'g2') g2StopTimer();
+  if (current === 'g5' && id !== 'g5') g5Stop();
+  current = id;
+  $$('.screen').forEach(function(s){
+    s.classList.toggle('active', s.id === 'screen-' + id);
+  });
+  $$('.tab').forEach(function(t){
+    t.classList.toggle('active', t.dataset.game === id);
+  });
+  window.scrollTo(0, 0);
+
+  if (id === 'g1' && !G1.started){
+    G1.started = true;
+    g1SetPicture(0, true);
+  } else if (id === 'g2'){
+    if (!G2.started){
+      G2.started = true;
+      g2StartRound(0);
+    } else if (G2.active && G2.left > 0 && G2_ROUNDS[G2.round].time > 0 && !G2.timerId){
+      g2StartTimer();
+    }
+  } else if (id === 'g3' && !G3.started){
+    G3.started = true;
+    g3SetPicture(0);
+  } else if (id === 'g4' && !G4.started){
+    G4.started = true;
+    g4SetPicture(0);
+  } else if (id === 'g5' && !G5.started){
+    G5.started = true;
+    g5SetRiddle(0);
+  }
+}
+
+function bind(){
+  $$('.tab').forEach(function(t){
+    t.addEventListener('click', function(){ showScreen(t.dataset.game); });
+  });
+  $$('.home-card').forEach(function(c){
+    c.addEventListener('click', function(){ showScreen(c.dataset.go); });
+  });
+
+  /* game 1 */
+  $('#g1-play').addEventListener('click', g1Toggle);
+  $('#g1-next').addEventListener('click', function(){ g1SetPicture(G1.idx + 1, true); });
+  $('#g1-reset').addEventListener('click', g1Reset);
+  $('#g1-reveal').addEventListener('click', g1RevealAll);
+  $('#g1-namebtn').addEventListener('click', function(){
+    if (G1.nameShown) g1HideName(); else g1ShowName();
+  });
+  $('#g1-speed').addEventListener('change', function(e){
+    G1.interval = Number(e.target.value);
+    if (G1.playing){
+      clearInterval(G1.timer);
+      G1.timer = setInterval(g1RevealOne, G1.interval);
+    }
+  });
+
+  /* game 2 */
+  $('#g2-restart').addEventListener('click', function(){ g2StartRound(G2.round); });
+
+  /* game 3 */
+  $('#g3-clear').addEventListener('click', function(){ g3SetPicture(G3.idx); });
+  $('#g3-next').addEventListener('click', function(){
+    const wasLast = G3.idx === G3_ITEMS.length - 1;
+    g3SetPicture(G3.idx + 1);
+    if (wasLast) toast('🏆 All 8 body parts solved! Starting again.');
+  });
+  $$('#screen-g3 .slot').forEach(function(slot){
+    slot.addEventListener('click', function(){
+      const sel = $('#screen-g3 .chip.selected');
+      if (sel) g3TryDrop(sel, slot);
+    });
+  });
+
+  /* game 4 */
+  $('#g4-clear').addEventListener('click', function(){ g4SetPicture(G4.idx); });
+  $('#g4-next').addEventListener('click', function(){
+    const wasLast = G4.idx === G4_ITEMS.length - 1;
+    g4SetPicture(G4.idx + 1);
+    if (wasLast) toast('🏆 All 8 silly animals solved! Starting again.');
+  });
+  $$('#screen-g4 .slot').forEach(function(slot){
+    slot.addEventListener('click', function(){
+      const sel = $('#screen-g4 .chip.selected');
+      if (sel) g4TryDrop(sel, slot);
+    });
+  });
+
+  /* game 5 */
+  $('#g5-play').addEventListener('click', function(){
+    if (G5.playing) g5Stop(); else g5StartPlaying();
+  });
+  $('#g5-more').addEventListener('click', function(){ g5RevealNext(); });
+  $('#g5-reveal').addEventListener('click', g5RevealAnswer);
+  $('#g5-read').addEventListener('click', g5ReadClues);
+  $('#g5-next').addEventListener('click', function(){
+    const wasLast = G5.idx === G5_ITEMS.length - 1;
+    g5SetRiddle(G5.idx + 1);
+    if (wasLast) toast('🏆 All 8 riddles solved! Starting again.');
+  });
+  $('#g5-speed').addEventListener('change', function(e){
+    G5.interval = Number(e.target.value);
+    if (G5.playing) g5Schedule();
+  });
+}
+
+/* ---------- start ---------- */
+g1BuildTiles();
+g1UpdateLeft();
+g1UpdatePlay();
+bind();
+
+})();
+</script>
+</body>
+</html>
