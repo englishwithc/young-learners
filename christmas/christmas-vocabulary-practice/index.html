@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Vocabulary · One-to-one lesson</title>
+<style>
+:root{
+  --green:#14532d;
+  --green-dark:#0f3f22;
+  --red:#b91c1c;
+  --cream:#faf5eb;
+  --gold:#d4a017;
+  --sky:#bae6fd;
+  --ink:#1f2937;
+  --paper:#fffaf0;
+  --panel:#f5ecd9;
+  --line:rgba(31,41,55,.2);
+  --muted:#726958;
+  --serif:Georgia,'Palatino Linotype','Book Antiqua','Times New Roman',serif;
+  --sans:'Trebuchet MS','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; overflow:hidden; background:var(--cream); color:var(--ink);
+  font-family:var(--sans); font-size:15px; line-height:1.35;
+  -webkit-font-smoothing:antialiased;
+}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+h1,h2,h3{margin:0;font-family:var(--serif);color:var(--ink)}
+p{margin-top:0}
+[hidden]{display:none !important}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+kbd{
+  display:inline-flex;align-items:center;justify-content:center;flex:none;
+  min-width:1.55em;height:1.55em;padding:0 .35em;
+  border:1.5px solid currentColor;border-radius:4px;
+  font:700 .82em/1 var(--sans);letter-spacing:.02em;white-space:nowrap;
+  background:rgba(255,255,255,.28);vertical-align:middle;
+}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.ic{width:1.08em;height:1.08em;display:inline-block;flex:none;vertical-align:middle}
+
+/* ---------- App shell ---------- */
+.app{height:100vh;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.topbar{
+  height:58px;display:flex;align-items:stretch;gap:14px;padding:0 20px;
+  background:#fbf6ec;border-bottom:3px solid var(--green);position:relative;z-index:20;
+}
+.brand{
+  display:flex;align-items:center;gap:10px;text-decoration:none;flex:none;
+  padding-right:14px;border-right:1.5px solid var(--line);
+}
+.brand-mark{width:36px;height:36px;flex:none;display:block}
+.brand-text{display:flex;flex-direction:column;justify-content:center;line-height:1}
+.brand-title{font:700 20px/1.05 var(--serif);color:var(--green);letter-spacing:.1px;white-space:nowrap}
+.brand-sub{font:700 9px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red);margin-top:4px;white-space:nowrap}
+.tabs{flex:1;min-width:0;display:flex;align-items:stretch;justify-content:center;gap:2px}
+.tab-link{
+  display:flex;align-items:center;gap:6px;padding:3px 10px 0;margin-bottom:-3px;
+  text-decoration:none;border-bottom:4px solid transparent;white-space:nowrap;
+  font:700 13.5px/1 var(--sans);color:var(--ink);
+  transition:color .15s ease,border-color .15s ease;
+}
+.tab-link:hover{color:var(--red)}
+.tab-link.active{color:var(--green);border-bottom-color:var(--red)}
+.tab-num{
+  display:inline-flex;align-items:center;justify-content:center;width:19px;height:19px;
+  border-radius:50%;border:1.5px solid currentColor;font:700 11px/1 var(--serif);flex:none;
+}
+.tab-link.active .tab-num{background:var(--green);border-color:var(--green);color:var(--cream)}
+.top-actions{display:flex;align-items:center;gap:8px;flex:none}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;
+  border:1.5px solid var(--ink);border-radius:5px;background:transparent;
+  font:700 11.5px/1 var(--sans);white-space:nowrap;
+  transition:background .15s ease,color .15s ease,border-color .15s ease;
+}
+.top-btn:hover{background:var(--green);color:var(--cream);border-color:var(--green)}
+.top-btn[aria-pressed="true"],.top-btn[aria-expanded="true"]{background:var(--green);color:var(--cream);border-color:var(--green)}
+.top-btn .ic{width:15px;height:15px}
+.top-btn kbd{font-size:.8em;height:1.55em}
+
+.stage{position:relative;min-height:0;overflow:hidden;background:var(--cream)}
+.tab{
+  display:none;position:relative;height:100%;min-height:0;overflow:hidden;
+  padding:12px 24px 10px;
+}
+.tab.active{display:flex;flex-direction:column}
+
+.eyebrow{margin:0 0 2px;font:700 10px/1.2 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--red)}
+h1{font-size:28px;line-height:1.05;letter-spacing:.1px}
+.round-kicker{font:700 11px/1.25 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin-bottom:7px}
+.round-kicker span{color:var(--ink)}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:38px;padding:7px 14px;border:2px solid var(--ink);border-radius:6px;
+  background:var(--paper);color:var(--ink);font:700 13.5px/1.15 var(--sans);
+  text-align:center;text-decoration:none;
+  transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease,opacity .15s ease;
+}
+.btn:hover{background:#f2e7d1}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.42;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--green);border-color:var(--green);color:var(--cream)}
+.btn-primary:hover{background:var(--green-dark);border-color:var(--green-dark)}
+.btn-gold{background:var(--gold);border-color:var(--ink);color:var(--ink)}
+.btn-gold:hover{background:#c49314}
+.btn-gold.ready{background:var(--gold);border-color:var(--ink);box-shadow:3px 3px 0 var(--green)}
+.btn-red{background:var(--red);border-color:var(--red);color:var(--cream)}
+.btn-red:hover{background:#9c1717}
+.btn-quiet{background:transparent}
+.btn-big{min-height:54px;padding:10px 20px;font-size:17px;gap:10px}
+.btn-big .ic{width:21px;height:21px}
+.btn kbd{background:rgba(255,255,255,.26)}
+.btn:not(.btn-primary):not(.btn-gold):not(.btn-red) kbd{background:rgba(31,41,55,.07)}
+.btn-primary kbd,.btn-red kbd{background:rgba(250,245,235,.14)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini{margin:0;font-size:11.5px;line-height:1.4;color:var(--muted)}
+.side-tip{margin:auto 0 0;padding-top:10px;border-top:1.5px solid var(--line);font-size:11.5px;line-height:1.45;color:var(--muted)}
+.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.step{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--ink);background:transparent;flex:none}
+.step.done{background:var(--green);border-color:var(--green)}
+.step.current{background:var(--gold);border-color:var(--ink);transform:scale(1.28)}
+
+/* ---------- Shared end card ---------- */
+.end-layer{
+  position:absolute;inset:0;z-index:40;display:grid;place-items:center;padding:24px;
+  background:rgba(250,245,235,.95);
+}
+.end-card{
+  width:min(540px,92%);padding:28px 34px 26px;text-align:center;position:relative;
+  background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;box-shadow:7px 7px 0 var(--green);
+}
+.end-card::before{content:"";display:block;width:54px;height:6px;border-radius:3px;background:var(--red);margin:0 auto 16px}
+.end-card .eyebrow{margin-bottom:6px}
+.end-card h2{font-size:34px;line-height:1.1;color:var(--green);margin-bottom:8px}
+.end-card p{font-size:15px;line-height:1.5;color:#463f33;margin:0 0 20px}
+.end-card .btn{min-width:200px}
+
+/* ---------- Tab 1: Flashcards ---------- */
+.tab-head{display:flex;align-items:center;gap:18px;flex:none;min-height:44px;margin-bottom:8px}
+.head-titles{display:flex;flex-direction:column;flex:none}
+.head-note{flex:1;margin:0;max-width:520px;font-size:13px;line-height:1.35;color:#5c5446}
+.tab-tools{display:flex;align-items:center;gap:8px;flex:none}
+.seen-count{font:700 12px/1 var(--sans);color:var(--green);letter-spacing:.02em;padding-right:4px;white-space:nowrap}
+.flash-grid{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+  gap:12px 14px;
+}
+.flashcard{
+  position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;
+  padding:12px 12px 6px;background:var(--paper);border:2px solid var(--ink);border-radius:6px;
+  transition:background .15s ease,border-color .15s ease;
+}
+.flashcard::before{content:"";position:absolute;left:-2px;right:-2px;top:-2px;height:6px;border-radius:5px 5px 0 0;background:var(--green)}
+.flashcard:nth-child(3n+2)::before{background:var(--red)}
+.flashcard:nth-child(3n)::before{background:var(--gold)}
+.flashcard-key{
+  position:absolute;left:9px;top:10px;z-index:3;width:23px;height:23px;display:grid;place-items:center;
+  border-radius:50%;background:var(--ink);color:var(--cream);font:700 12px/1 var(--serif);
+}
+.seen-tag{
+  position:absolute;right:10px;top:10px;z-index:3;font:700 9px/1 var(--sans);letter-spacing:.1em;
+  text-transform:uppercase;color:var(--red);opacity:0;transition:opacity .15s ease;
+}
+.flashcard.seen .seen-tag{opacity:1}
+.flash-main{
+  position:relative;flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:0;padding:4px 0 0;border:0;border-radius:4px;background:none;
+}
+.flash-art{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;padding-top:3px}
+.flash-art .art{display:block;width:168px;max-width:84%;height:auto;aspect-ratio:1/1;flex:none}
+.flash-main:hover .flash-art .art{transform:translateY(-2px)}
+.flash-art .art{transition:transform .16s ease,filter .18s ease,opacity .18s ease}
+.word{
+  flex:none;display:block;min-height:31px;padding-top:1px;text-align:center;
+  font:700 25px/1.2 var(--serif);color:var(--green);
+  visibility:hidden;opacity:0;transform:translateY(3px);
+  transition:opacity .16s ease,transform .16s ease;
+}
+.flashcard.seen .word,.flashcard.reveal-sil .word{visibility:visible;opacity:1;transform:none}
+.flash-grid.silhouette .flashcard .word{visibility:hidden;opacity:0;transform:translateY(3px)}
+.flash-grid.silhouette .flashcard.reveal-sil .word{visibility:visible;opacity:1;transform:none}
+.flash-grid.silhouette .flash-art .art,.flashcard.reveal-sil .flash-art .art{
+  filter:brightness(0) saturate(100%);opacity:.88;
+}
+.flash-grid.silhouette .flashcard .ladder{visibility:hidden;pointer-events:none}
+.ladder{
+  flex:none;width:100%;height:34px;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding-top:3px;border-top:1.5px solid var(--line);
+}
+.star-btn{
+  width:30px;height:30px;padding:0;border:0;border-radius:50%;background:transparent;
+  display:inline-flex;align-items:center;justify-content:center;color:#d9ceb8;
+  transition:color .15s ease,transform .15s ease;
+}
+.star-btn .ic{width:23px;height:23px}
+.star-btn.lit{color:var(--gold)}
+.star-btn:not(.locked):hover{transform:scale(1.12);color:var(--gold)}
+.star-btn.locked{cursor:default;color:#e3d9c6}
+.star-btn.locked:hover{transform:none;color:#e3d9c6}
+.ladder-label{font:700 9px/1 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-left:2px;white-space:nowrap}
+
+/* ---------- Tab 2: Listening ---------- */
+.listen-wrap{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;gap:9px;padding-top:1px}
+.listen-top{flex:none;display:flex;align-items:center;justify-content:center;gap:16px;min-height:22px}
+.listen-top .round-kicker{margin:0}
+.listen-prompt{flex:none;display:flex;align-items:center;justify-content:center;gap:12px}
+.listen-play{min-width:260px;height:56px;font-size:19px}
+.listen-play.is-playing .ic{animation:iconPulse .32s ease}
+.listen-feedback{
+  flex:none;min-height:34px;display:flex;align-items:center;justify-content:center;gap:12px;
+  text-align:center;
+}
+.listen-feedback .sentence{font:700 25px/1.15 var(--serif);color:var(--green)}
+.correct-tag{
+  display:inline-flex;align-items:center;gap:5px;font:700 10.5px/1 var(--sans);
+  letter-spacing:.1em;text-transform:uppercase;color:var(--red);
+}
+.correct-tag .ic{width:16px;height:16px;color:var(--green)}
+.listen-options{
+  flex:1;min-height:0;width:100%;display:flex;align-items:stretch;justify-content:center;gap:18px;
+  padding:6px 8px 2px;
+}
+.listen-options.count-3 .listen-option{max-width:282px}
+.listen-option{
+  position:relative;flex:1 1 0;min-width:0;max-width:256px;display:flex;align-items:center;justify-content:center;
+  padding:12px;background:var(--paper);border:2.5px solid var(--ink);border-radius:8px;
+  transition:transform .2s ease,opacity .2s ease,border-color .2s ease,background .2s ease,box-shadow .2s ease;
+}
+.listen-option:hover:not(:disabled){transform:translateY(-4px);border-color:var(--green)}
+.listen-option .art{display:block;width:100%;height:100%;max-height:280px;aspect-ratio:1/1}
+.listen-options.silhouette .listen-option .art{filter:brightness(0) saturate(100%);opacity:.88}
+.listen-option .option-check{
+  position:absolute;right:12px;top:12px;width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;background:var(--gold);border:2px solid var(--ink);color:var(--ink);
+  opacity:0;transform:scale(.6);transition:opacity .18s ease,transform .18s ease;
+}
+.listen-option .option-check .ic{width:17px;height:17px}
+.listen-option.correct{
+  max-width:282px;transform:translateY(-8px) scale(1.025);border-color:var(--gold);
+  background:#fff6dd;box-shadow:0 0 0 3px var(--gold);opacity:1;
+}
+.listen-option.correct .option-check{opacity:1;transform:scale(1)}
+.listen-option.wrong{opacity:.32;background:#eee6d7;border-color:#a59d8e}
+.listen-option.wrong:hover{transform:none;border-color:#a59d8e;background:#eee6d7}
+.listen-option.wrong-pulse{animation:wrongPulse .25s ease}
+
+/* ---------- Tab 3: Maze ---------- */
+.maze-layout{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:20px}
+.maze-board{
+  flex:0 1 996px;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;background:#fbf6ea;border:2px solid var(--ink);border-radius:8px;
+}
+.maze-svg{display:block;width:100%;height:auto;max-height:100%;aspect-ratio:996/600}
+.maze-svg text{font-family:var(--serif);font-weight:700;user-select:none}
+.maze-walls{fill:none;stroke:var(--green);stroke-width:10;stroke-linecap:square;stroke-linejoin:miter}
+.maze-token{pointer-events:none}
+.maze-token-disc{fill:#fffaf0;stroke:var(--ink);stroke-width:3.5}
+.maze-token-ring{fill:none;stroke:var(--gold);stroke-width:3}
+.maze-solution{opacity:0;transition:opacity .15s ease;pointer-events:none}
+.maze-svg.show-solution .maze-solution{opacity:1}
+.maze-solution-under{fill:none;stroke:var(--ink);stroke-width:10;stroke-linecap:round;stroke-linejoin:round;opacity:.35}
+.maze-solution-line{
+  fill:none;stroke:var(--gold);stroke-width:5.5;stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:11 9;animation:dashWalk 1s linear infinite;
+}
+.maze-sign{cursor:pointer}
+.maze-sign .hit{fill:transparent}
+.maze-sign .tag{fill:#fffaf0;stroke:var(--ink);stroke-width:2.5;transition:fill .18s ease,stroke .18s ease,opacity .18s ease}
+.maze-sign .tag-accent{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;transition:stroke .18s ease}
+.maze-sign text{fill:var(--ink);pointer-events:none;transition:fill .18s ease}
+.maze-sign:hover .tag{fill:#fff1cc;stroke:var(--green)}
+.maze-sign .sign-star{opacity:0;color:var(--green);transition:opacity .18s ease;pointer-events:none}
+.maze-sign.correct{cursor:default}
+.maze-sign.correct .tag{fill:var(--gold);stroke:var(--green);stroke-width:3.5}
+.maze-sign.correct .tag-accent{stroke:var(--green)}
+.maze-sign.correct .sign-star{opacity:1}
+.maze-sign.wrong .tag{fill:#dcd5c8;stroke:#9a9386;opacity:.62}
+.maze-sign.wrong text{fill:#7b7468}
+.maze-sign.wrong .tag-accent{stroke:#9a9386}
+.maze-sign.wrong-flash .tag{animation:wrongPulse .25s ease}
+.maze-side,.mystery-side,.bingo-side,.draw-side{
+  min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;
+}
+.maze-side{flex:0 0 280px;padding:16px 18px 12px;border-top:8px solid var(--green)}
+.maze-side h2{font-size:27px;line-height:1.08;color:var(--green);margin:2px 0 8px}
+.maze-copy{font-size:13.5px;line-height:1.45;color:#463f33;margin:0 0 12px}
+.maze-target{
+  flex:none;display:flex;align-items:center;gap:12px;margin:0 0 11px;padding:8px 11px;
+  background:#f6efdf;border:1.5px solid var(--line);border-radius:6px;
+}
+.maze-target-art{flex:none;width:72px;height:72px;display:flex;align-items:center;justify-content:center;background:var(--paper);border:1.5px solid var(--ink);border-radius:6px;padding:2px}
+.maze-target-art .art{display:block;width:100%;height:100%}
+.maze-target strong{display:block;font:700 19px/1.1 var(--serif);color:var(--green);margin-bottom:2px}
+.maze-target span{display:block;font-size:11.5px;line-height:1.35;color:var(--muted)}
+.maze-reveal{background:#fff3cf;border:1.5px solid var(--gold);border-radius:6px;padding:9px 12px 10px;margin-bottom:10px;flex:none}
+.maze-reveal .eyebrow{margin-bottom:1px}
+.maze-sentence{margin:0;font:700 23px/1.15 var(--serif);color:var(--ink)}
+.maze-hint{
+  flex:none;background:#edf4ea;border-left:4px solid var(--green);border-radius:0 4px 4px 0;
+  padding:8px 10px;margin-bottom:10px;font-size:13px;line-height:1.4;color:var(--ink);
+}
+.maze-actions{display:flex;flex-direction:column;gap:8px;flex:none;margin-top:2px}
+.maze-actions .btn,.mystery-actions .btn{width:100%;justify-content:center}
+
+/* ---------- Tab 4: Mystery ---------- */
+.mystery-layout{flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:24px}
+.mystery-visual{flex:1 1 auto;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center}
+.mystery-frame{
+  position:relative;height:100%;max-height:100%;max-width:100%;aspect-ratio:720/480;flex:none;
+  overflow:hidden;border:3px solid var(--ink);border-radius:12px;background:#0b1016;cursor:crosshair;
+  box-shadow:0 0 0 4px var(--gold);
+}
+.mystery-svg{display:block;width:100%;height:100%}
+.mystery-cover-group{transform:translateY(0);opacity:1;transition:transform .28s ease,opacity .28s ease}
+.mystery-frame.revealed .mystery-cover-group{transform:translateY(-520px);opacity:0}
+.mystery-rim{transition:opacity .16s ease;pointer-events:none}
+.mystery-frame.revealed .mystery-rim{opacity:0}
+.mystery-no{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;
+  font:700 92px/1 var(--serif);color:var(--red);letter-spacing:.02em;opacity:0;
+  text-shadow:0 3px 0 var(--cream);
+}
+.mystery-frame.no-flash .mystery-no{animation:noFlash .45s ease}
+.mystery-side{flex:0 0 300px;padding:16px 20px 12px;border-top:8px solid var(--red)}
+.mystery-side h2{font-size:30px;line-height:1.05;color:var(--green);margin:2px 0 7px}
+.mystery-copy{font-size:13.5px;line-height:1.45;color:#463f33;margin:0 0 8px}
+.guess-box{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 0;margin:2px 0 11px;border-top:1.5px solid var(--line);border-bottom:1.5px solid var(--line);
+}
+.guess-box span{font:700 10px/1.25 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.guess-box strong{font:700 34px/1 var(--serif);color:var(--red)}
+.mystery-reveal{flex:none;background:#fff3cf;border:1.5px solid var(--gold);border-radius:6px;padding:9px 12px 10px;margin-bottom:10px}
+.mystery-reveal .eyebrow{margin-bottom:1px}
+.mystery-actions{display:flex;flex-direction:column;gap:8px;flex:none;margin-top:2px}
+
+/* ---------- Tab 5: Bingo ---------- */
+.bingo-layout{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:26px}
+.bingo-board{
+  --board-inset:17px;position:relative;flex:none;height:100%;max-height:100%;aspect-ratio:1/1;max-width:60vw;
+  padding:9px;background:var(--green);border:2.5px solid var(--ink);border-radius:8px;
+}
+.bingo-grid{
+  width:100%;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:6px;padding:6px;background:var(--cream);border:2px solid var(--ink);
+}
+.bingo-cell{
+  min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background:var(--paper);border:1.5px solid rgba(31,41,55,.3);border-radius:5px;
+}
+.bingo-cell .art{display:block;width:82%;height:82%;max-height:172px;aspect-ratio:1/1}
+.bingo-line-svg{
+  position:absolute;left:var(--board-inset);top:var(--board-inset);
+  width:calc(100% - (var(--board-inset) * 2));height:calc(100% - (var(--board-inset) * 2));
+  z-index:4;pointer-events:none;overflow:visible;
+}
+.bingo-line-svg .under{stroke:#fffaf0;stroke-width:16;stroke-linecap:round}
+.bingo-line-svg .over{stroke:var(--red);stroke-width:8;stroke-linecap:round;stroke-dasharray:330;stroke-dashoffset:330;animation:drawLine .3s ease-out forwards}
+.bingo-chip{
+  position:absolute;right:18px;top:18px;z-index:6;max-width:235px;padding:7px 15px 9px;
+  background:var(--gold);border:2.5px solid var(--ink);border-radius:6px;text-align:center;
+  font:700 27px/1.05 var(--serif);color:var(--ink);box-shadow:3px 3px 0 var(--ink);transform:rotate(1.5deg);
+}
+.bingo-chip small{display:block;margin-bottom:3px;font:700 9px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.bingo-side{flex:0 0 322px;padding:16px 20px 13px;border-top:8px solid var(--red)}
+.bingo-side h2{font-size:29px;line-height:1.05;color:var(--green);margin:1px 0 4px}
+.bingo-status{min-height:39px;margin:0 0 9px;font-size:13px;line-height:1.4;color:#463f33}
+.bingo-call-row{margin-top:8px}
+.bingo-confirm{display:flex;align-items:center;gap:10px;margin-top:10px;flex:none}
+.bingo-confirm .btn{flex:none;min-width:170px}
+.bingo-confirm .mini{flex:1}
+.bingo-history-wrap{flex:none;margin-top:10px}
+.hist-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;font:700 10px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.bingo-history{display:flex;flex-wrap:wrap;align-content:flex-start;gap:5px;min-height:31px;max-height:140px;overflow:hidden}
+.history-empty{font-size:11.5px;color:var(--muted);padding:6px 0}
+.call-chip{
+  display:inline-flex;align-items:center;gap:4px;min-height:29px;padding:4px 7px;
+  border:1.5px solid var(--ink);border-radius:5px;background:var(--paper);
+  font:700 10px/1 var(--sans);color:var(--ink);
+  transition:background .15s ease,color .15s ease,border-color .15s ease,transform .12s ease;
+}
+.call-chip:hover{background:var(--green);border-color:var(--green);color:var(--cream)}
+.call-chip.current{background:var(--gold);border-color:var(--ink)}
+.call-chip.current:hover{background:#c49314;color:var(--ink);border-color:var(--ink)}
+.call-chip .ic{width:15px;height:15px}
+.call-chip .chip-num{font-size:9px;opacity:.64;min-width:9px;text-align:center}
+.call-chip .chip-word{font:700 12px/1 var(--serif)}
+.bingo-new{margin-top:9px;flex:none;align-self:flex-start}
+.bingo-win{
+  flex:none;display:flex;align-items:center;gap:10px;margin-top:8px;padding:7px 11px;
+  background:#fff3cf;border:2px solid var(--gold);border-radius:6px;
+}
+.win-stamp{font:700 25px/1 var(--serif);color:var(--red);transform:rotate(-3deg);white-space:nowrap}
+.bingo-win p{margin:0;font-size:11.5px;line-height:1.35;color:#463f33}
+
+/* ---------- Tab 6: Draw it ---------- */
+.draw-layout{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.42fr) minmax(300px,.78fr);gap:22px}
+.draw-paper{
+  position:relative;min-width:0;min-height:0;overflow:hidden;
+  background:#fffaf1;border:2px solid var(--ink);border-radius:8px;
+}
+.paper-dots{position:absolute;inset:0;display:block;width:100%;height:100%;opacity:1;transition:opacity .2s ease;pointer-events:none}
+.draw-layout.revealed .paper-dots{opacity:0}
+.draw-layout.revealed .draw-paper{background:var(--cream)}
+.draw-side{flex:1;padding:20px 26px 14px;border-top:8px solid var(--green);background:var(--panel)}
+.draw-side h2{font-size:33px;line-height:1.05;color:var(--green);margin:2px 0 8px}
+.draw-lead{margin:0 0 14px;font-size:14px;line-height:1.5;color:#463f33;max-width:36ch}
+.draw-picker{margin:0 0 13px;padding:10px 0 0;border-top:1.5px solid var(--line)}
+.draw-picker label{display:block;margin-bottom:5px;font:700 10px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.select{
+  width:100%;height:40px;padding:0 34px 0 11px;border:2px solid var(--ink);border-radius:6px;background:var(--paper);
+  font:700 13.5px/1 var(--sans);color:var(--ink);
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath d='M2 5l5 5 5-5' fill='none' stroke='%231f2937' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.draw-actions{display:flex;flex-direction:column;gap:8px;margin-top:10px;max-width:330px}
+.draw-actions .btn{width:100%}
+.draw-picker-details{margin-top:12px;max-width:330px}
+.draw-picker-details summary{cursor:pointer;font:700 12px/1.3 var(--sans);color:var(--green);text-decoration:underline;text-underline-offset:2px}
+.draw-picker-details .select{margin-top:7px}
+.draw-reveal-art{
+  flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;margin:4px 0 12px;padding:8px;
+}
+.draw-reveal-art .art{width:100%;height:100%;max-height:300px;aspect-ratio:1/1}
+.draw-sentence{margin:0 0 12px;font:700 29px/1.15 var(--serif);color:var(--ink)}
+.draw-listen-mark{
+  flex:none;display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;margin:2px 0 12px;padding:10px 16px;
+  background:var(--paper);border:2px dashed var(--ink);border-radius:8px;color:var(--green);
+}
+.draw-listen-mark .ic{width:34px;height:34px}
+.draw-listen-mark span{font:700 15px/1.25 var(--serif);color:var(--ink)}
+
+/* ---------- Teacher bar ---------- */
+.teacher-bar{
+  height:38px;min-height:38px;display:flex;align-items:center;gap:14px;padding:0 16px;overflow:hidden;
+  background:var(--ink);color:var(--cream);font-size:11.5px;line-height:1.2;white-space:nowrap;
+}
+.tb-left{flex:none;display:flex;align-items:center;gap:8px;max-width:235px;overflow:hidden}
+.tb-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.tb-tab{font:700 13px/1 var(--serif);color:#fff7e6;overflow:hidden;text-overflow:ellipsis}
+.tb-round{flex:none;padding-left:8px;border-left:1px solid rgba(250,245,235,.28);font-size:10.5px;color:var(--sky);letter-spacing:.02em}
+.tb-next{flex:1;min-width:0;display:flex;align-items:center;gap:8px;overflow:hidden}
+.tb-label{flex:none;font:700 9px/1 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold)}
+.tb-next-text{overflow:hidden;text-overflow:ellipsis;color:#f3ebdf}
+.tb-keys{flex:none;display:flex;align-items:center;gap:10px;color:#e9e0d2}
+.tb-key{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;white-space:nowrap}
+.tb-key kbd{min-width:1.65em;height:1.65em;font-size:9.5px;border-color:rgba(250,245,235,.55);background:rgba(250,245,235,.1);color:#fff7e6}
+body.teacher-off .teacher-bar{display:none}
+
+/* ---------- Settings, fallback ---------- */
+.settings-panel{
+  position:fixed;top:64px;right:14px;z-index:60;width:318px;padding:14px 16px 14px;
+  background:var(--paper);border:2px solid var(--ink);border-radius:8px;box-shadow:6px 6px 0 var(--green);
+}
+.settings-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding-bottom:8px;border-bottom:1.5px solid var(--line)}
+.settings-head strong{font:700 19px/1 var(--serif);color:var(--green)}
+.settings-close{width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;background:transparent;font:700 17px/1 var(--serif);display:grid;place-items:center;padding:0}
+.settings-close:hover{background:var(--red);border-color:var(--red);color:var(--cream)}
+.settings-field{display:block;margin:0 0 11px;font:700 10.5px/1.2 var(--sans);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.settings-field .select{display:block;margin-top:5px;text-transform:none;letter-spacing:0}
+.settings-field .range-line{display:flex;align-items:center;justify-content:space-between;margin-top:5px;font-size:12px;letter-spacing:0;text-transform:none;color:var(--ink)}
+input[type="range"]{width:100%;accent-color:var(--green);cursor:pointer}
+.settings-panel .btn{width:100%;margin-top:2px}
+#voiceNote{margin-top:8px}
+.fallback{
+  position:fixed;left:50%;bottom:48px;transform:translateX(-50%);z-index:80;width:max-content;max-width:min(900px,92vw);
+  padding:13px 26px 11px;border:2px solid var(--gold);border-radius:8px;background:var(--ink);color:var(--cream);
+  text-align:center;box-shadow:0 0 0 4px rgba(250,245,235,.92);
+}
+body.teacher-off .fallback{bottom:16px}
+.fallback-text{font:700 27px/1.2 var(--serif);color:#fff8ea}
+.fallback-note{margin-top:5px;font:700 10px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+
+/* ---------- Keyframes ---------- */
+@keyframes iconPulse{0%{transform:scale(1)}50%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes wrongPulse{0%{transform:translateX(0)}35%{transform:translateX(-5px)}70%{transform:translateX(4px)}100%{transform:translateX(0)}}
+@keyframes noFlash{0%{opacity:0;transform:scale(1.15)}25%{opacity:.92;transform:scale(1)}70%{opacity:.82}100%{opacity:0}}
+@keyframes dashWalk{to{stroke-dashoffset:-40}}
+@keyframes drawLine{to{stroke-dashoffset:0}}
+
+@media (max-width:1280px){
+  .topbar{gap:10px;padding:0 12px}
+  .tab-link{padding-left:7px;padding-right:7px;font-size:12.5px}
+  .brand-title{font-size:18px}
+  .brand{padding-right:10px}
+  .top-btn{padding:0 8px;font-size:11px}
+  .tab{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+  .bingo-line-svg .over{stroke-dashoffset:0}
+}
+</style>
+</head>
+<body>
+<!-- All artwork lives here once, as inline SVG symbols, and is reused with <use>. -->
+<svg class="svg-defs" aria-hidden="true" focusable="false" width="0" height="0">
+<defs>
+  <pattern id="candyStripes" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+    <rect width="14" height="28" fill="#b91c1c"/>
+    <rect x="14" width="14" height="28" fill="#faf5eb"/>
+  </pattern>
+  <pattern id="paperDots" width="24" height="24" patternUnits="userSpaceOnUse">
+    <circle cx="2" cy="2" r="1.15" fill="#1f2937" opacity=".16"/>
+  </pattern>
+  <mask id="wreathHole" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="200">
+    <rect width="200" height="200" fill="#fff"/>
+    <circle cx="100" cy="100" r="34" fill="#000"/>
+  </mask>
+  <g id="snowArm">
+    <path d="M100 100 V34 M100 58 L84 42 M100 58 L116 42 M100 46 L90 36 M100 46 L110 36"/>
+  </g>
+
+  <!-- ============ CORE EIGHT ============ -->
+  <symbol id="art-santa" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M40 200 C42 170 66 154 100 154 C134 154 158 170 160 200 Z" fill="#b91c1c"/>
+      <path d="M86 158 L100 174 L114 158" fill="none" stroke="#faf5eb" stroke-width="7"/>
+      <circle cx="100" cy="186" r="4.5" fill="#d4a017" stroke-width="3"/>
+      <ellipse cx="100" cy="92" rx="28" ry="27" fill="#f3d3b5"/>
+      <path d="M67 96 C58 114 66 132 78 138 C80 150 90 160 100 168 C110 160 120 150 122 138 C134 132 142 114 133 96 C125 104 116 108 100 108 C84 108 75 104 67 96 Z" fill="#faf5eb"/>
+      <circle cx="88" cy="88" r="3.3" fill="#1f2937" stroke="none"/>
+      <circle cx="112" cy="88" r="3.3" fill="#1f2937" stroke="none"/>
+      <ellipse cx="100" cy="100" rx="6.5" ry="5" fill="#e8a58d" stroke-width="3"/>
+      <path d="M100 108 C92 101 80 102 76 110 C84 116 94 114 100 111 C106 114 116 116 124 110 C120 102 108 101 100 108 Z" fill="#faf5eb" stroke-width="3.5"/>
+      <path d="M60 60 C64 38 88 16 120 13 C138 11 149 22 146 37 C134 31 116 34 100 40 C84 46 72 54 66 65 Z" fill="#b91c1c"/>
+      <rect x="48" y="55" width="96" height="20" rx="10" fill="#faf5eb"/>
+      <circle cx="143" cy="22" r="14" fill="#faf5eb"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-tree" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="88" y="128" width="24" height="32" rx="3" fill="#8a5a2b"/>
+      <path d="M100 104 L168 158 Q100 146 32 158 Z" fill="#14532d"/>
+      <path d="M100 78 L152 130 Q100 118 48 130 Z" fill="#14532d"/>
+      <path d="M100 48 L136 92 Q100 84 64 92 Z" fill="#14532d"/>
+      <path d="M100 16 L105.7 29.4 L120.2 30.6 L109.2 40 L112.6 54.2 L100 46.8 L87.4 54.2 L90.8 40 L79.8 30.6 L94.3 29.4 Z" fill="#d4a017" stroke-width="3.5"/>
+      <path d="M88 76 Q100 86 112 76" fill="none" stroke="#d4a017" stroke-width="4"/>
+      <path d="M78 108 Q100 122 122 108" fill="none" stroke="#d4a017" stroke-width="4"/>
+      <path d="M66 134 Q100 151 134 134" fill="none" stroke="#d4a017" stroke-width="4"/>
+      <circle cx="90" cy="68" r="5" fill="#b91c1c" stroke-width="3"/>
+      <circle cx="116" cy="88" r="5" fill="#b91c1c" stroke-width="3"/>
+      <circle cx="82" cy="118" r="5.5" fill="#faf5eb" stroke-width="3"/>
+      <circle cx="122" cy="114" r="5.5" fill="#b91c1c" stroke-width="3"/>
+      <circle cx="62" cy="144" r="5" fill="#d4a017" stroke-width="3"/>
+      <circle cx="140" cy="142" r="5" fill="#faf5eb" stroke-width="3"/>
+      <rect x="66" y="150" width="68" height="15" rx="4" fill="#d4a017"/>
+      <path d="M73 165 H127 L121 189 Q100 195 79 189 Z" fill="#b91c1c"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-star" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M100 28 L119.7 76.9 L172.3 80.5 L131.9 114.3 L144.7 165.5 L100 137.5 L55.3 165.5 L68.1 114.3 L27.7 80.5 L80.3 76.9 Z" fill="#d4a017"/>
+      <path d="M85 66 Q79 76 74 88" fill="none" stroke="#faf5eb" stroke-width="5" opacity=".62"/>
+      <path d="M38 42 l2.2 5.2 5.2 2.2 -5.2 2.2 -2.2 5.2 -2.2 -5.2 -5.2 -2.2 5.2 -2.2z" fill="#faf5eb" stroke-width="2.2"/>
+      <path d="M160 130 l2 4.8 4.8 2 -4.8 2 -2 4.8 -2 -4.8 -4.8 -2 4.8 -2z" fill="#faf5eb" stroke-width="2.2"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-present" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="48" y="84" width="104" height="92" rx="5" fill="#b91c1c"/>
+      <rect x="40" y="64" width="120" height="28" rx="5" fill="#14532d"/>
+      <rect x="88" y="64" width="24" height="112" fill="#d4a017"/>
+      <rect x="48" y="112" width="104" height="20" fill="#d4a017"/>
+      <circle cx="64" cy="148" r="4" fill="#faf5eb" stroke="none"/>
+      <circle cx="136" cy="148" r="4" fill="#faf5eb" stroke="none"/>
+      <path d="M97 65 C68 40 50 50 61 66 C70 78 88 73 97 65 Z" fill="#d4a017"/>
+      <path d="M103 65 C132 40 150 50 139 66 C130 78 112 73 103 65 Z" fill="#d4a017"/>
+      <circle cx="100" cy="65" r="9.5" fill="#d4a017"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-snowman" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M75 109 L46 92 M58 101 L48 82 M49 94 L34 99" fill="none" stroke-width="5"/>
+      <path d="M125 109 L154 92 M142 101 L152 82 M151 94 L166 99" fill="none" stroke-width="5"/>
+      <circle cx="100" cy="150" r="38" fill="#fffdf7"/>
+      <circle cx="100" cy="104" r="30" fill="#fffdf7"/>
+      <circle cx="100" cy="63" r="26" fill="#fffdf7"/>
+      <circle cx="100" cy="102" r="5" fill="#1f2937" stroke="none"/>
+      <circle cx="100" cy="122" r="5" fill="#1f2937" stroke="none"/>
+      <circle cx="100" cy="144" r="5" fill="#1f2937" stroke="none"/>
+      <path d="M75 82 Q100 96 125 82 L127 95 Q100 109 73 95 Z" fill="#bae6fd"/>
+      <path d="M117 96 L134 96 L139 131 L121 131 Z" fill="#bae6fd"/>
+      <path d="M122 122 L137 122" fill="none" stroke-width="3"/>
+      <circle cx="90" cy="60" r="3.7" fill="#1f2937" stroke="none"/>
+      <circle cx="110" cy="60" r="3.7" fill="#1f2937" stroke="none"/>
+      <path d="M100 65 L121 70 L100 74 Z" fill="#d4a017" stroke-width="3.5"/>
+      <path d="M89 79 Q100 86 111 79" fill="none" stroke-width="3"/>
+      <rect x="61" y="34" width="78" height="11" rx="5.5" fill="#1f2937"/>
+      <rect x="73" y="8" width="54" height="30" rx="4" fill="#1f2937"/>
+      <rect x="73" y="24" width="54" height="11" fill="#b91c1c" stroke="none"/>
+      <path d="M73 24 H127" fill="none" stroke-width="3"/>
+      <path d="M47 185 Q100 194 153 185" fill="none" stroke="#bae6fd" stroke-width="5" opacity=".85"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-reindeer" viewBox="0 0 200 200">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#1f2937" stroke-width="11">
+        <path d="M82 86 C78 68 72 52 68 28 M76 66 C62 64 56 54 52 42 M70 50 C60 48 54 44 48 36 M78 76 C64 78 56 72 48 68"/>
+        <path d="M118 86 C122 68 128 52 132 28 M124 66 C138 64 144 54 148 42 M130 50 C140 48 146 44 152 36 M122 76 C136 78 144 72 152 68"/>
+      </g>
+      <g stroke="#d4a017" stroke-width="5.5">
+        <path d="M82 86 C78 68 72 52 68 28 M76 66 C62 64 56 54 52 42 M70 50 C60 48 54 44 48 36 M78 76 C64 78 56 72 48 68"/>
+        <path d="M118 86 C122 68 128 52 132 28 M124 66 C138 64 144 54 148 42 M130 50 C140 48 146 44 152 36 M122 76 C136 78 144 72 152 68"/>
+      </g>
+    </g>
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M75 142 Q100 180 125 142 L132 186 Q100 198 68 186 Z" fill="#a16207"/>
+      <ellipse cx="67" cy="89" rx="19" ry="10" transform="rotate(-28 67 89)" fill="#a16207"/>
+      <ellipse cx="133" cy="89" rx="19" ry="10" transform="rotate(28 133 89)" fill="#a16207"/>
+      <path d="M58 91 Q64 86 72 84" fill="none" stroke="#faf5eb" stroke-width="3.5"/>
+      <path d="M142 91 Q136 86 128 84" fill="none" stroke="#faf5eb" stroke-width="3.5"/>
+      <ellipse cx="100" cy="112" rx="33" ry="37" fill="#a16207"/>
+      <ellipse cx="100" cy="135" rx="23" ry="18" fill="#faf5eb"/>
+      <circle cx="88" cy="104" r="4" fill="#1f2937" stroke="none"/>
+      <circle cx="112" cy="104" r="4" fill="#1f2937" stroke="none"/>
+      <ellipse cx="100" cy="129" rx="11" ry="8.5" fill="#b91c1c" stroke-width="3.5"/>
+      <circle cx="96.5" cy="127" r="2.2" fill="#faf5eb" stroke="none"/>
+      <path d="M100 138 Q100 145 90 143 M100 138 Q100 145 110 143" fill="none" stroke-width="3"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-candy-cane" viewBox="0 0 200 200">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M82 173 L82 88 C82 44 136 44 136 88 L136 108" stroke="#1f2937" stroke-width="37"/>
+      <path d="M82 173 L82 88 C82 44 136 44 136 88 L136 108" stroke="#faf5eb" stroke-width="29"/>
+      <path d="M82 173 L82 88 C82 44 136 44 136 88 L136 108" stroke="url(#candyStripes)" stroke-width="29"/>
+      <path d="M70 158 V92 C70 70 80 56 96 52" stroke="#faf5eb" stroke-width="3.5" opacity=".55"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-bell" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="100" cy="25" r="11" fill="none" stroke-width="7"/>
+      <path d="M100 40 C76 40 66 62 64 88 C62 114 52 132 38 144 C58 154 74 158 100 158 C126 158 142 154 162 144 C148 132 138 114 136 88 C134 62 124 40 100 40 Z" fill="#d4a017"/>
+      <path d="M78 58 C70 72 68 88 68 98" fill="none" stroke="#faf5eb" stroke-width="5" opacity=".65"/>
+      <circle cx="100" cy="166" r="10.5" fill="#b91c1c"/>
+      <path d="M97 35 C70 14 54 25 64 41 C71 51 88 45 97 35 Z" fill="#b91c1c"/>
+      <path d="M103 35 C130 14 146 25 136 41 C129 51 112 45 103 35 Z" fill="#b91c1c"/>
+      <circle cx="100" cy="35" r="8.5" fill="#b91c1c"/>
+    </g>
+  </symbol>
+
+  <!-- ============ SUPPORT ITEMS ============ -->
+  <symbol id="art-snowflake" viewBox="0 0 200 200">
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#1f2937" stroke-width="12">
+        <use href="#snowArm"/>
+        <use href="#snowArm" transform="rotate(60 100 100)"/>
+        <use href="#snowArm" transform="rotate(120 100 100)"/>
+        <use href="#snowArm" transform="rotate(180 100 100)"/>
+        <use href="#snowArm" transform="rotate(240 100 100)"/>
+        <use href="#snowArm" transform="rotate(300 100 100)"/>
+      </g>
+      <g stroke="#7dd3fc" stroke-width="5.5">
+        <use href="#snowArm"/>
+        <use href="#snowArm" transform="rotate(60 100 100)"/>
+        <use href="#snowArm" transform="rotate(120 100 100)"/>
+        <use href="#snowArm" transform="rotate(180 100 100)"/>
+        <use href="#snowArm" transform="rotate(240 100 100)"/>
+        <use href="#snowArm" transform="rotate(300 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="13" fill="#d4a017" stroke="#1f2937" stroke-width="4"/>
+      <circle cx="100" cy="100" r="4" fill="#faf5eb" stroke="none"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-stocking" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M92 38 C90 18 110 18 108 38" fill="none" stroke-width="5"/>
+      <path d="M74 48 H126 V116 C126 128 138 134 148 144 C164 158 156 178 134 180 L86 180 C68 180 60 162 66 146 C70 136 74 128 74 116 Z" fill="#b91c1c"/>
+      <path d="M127 180 C146 178 156 168 154 158 C139 153 126 164 127 180 Z" fill="#faf5eb"/>
+      <path d="M66 164 C70 174 78 180 88 180 C86 168 78 160 66 164 Z" fill="#faf5eb"/>
+      <circle cx="96" cy="88" r="4.5" fill="#d4a017" stroke="none"/>
+      <circle cx="110" cy="104" r="4.5" fill="#d4a017" stroke="none"/>
+      <circle cx="90" cy="112" r="4.5" fill="#faf5eb" stroke="none"/>
+      <rect x="62" y="34" width="76" height="27" rx="6" fill="#faf5eb"/>
+      <path d="M72 48 H128" fill="none" stroke="#bae6fd" stroke-width="4" stroke-dasharray="2 8"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-lights" viewBox="0 0 200 200">
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 52 Q100 128 182 52" fill="none" stroke="#1f2937" stroke-width="5"/>
+      <g transform="translate(54 78)" stroke="#1f2937" stroke-width="4">
+        <rect x="-6" y="-5" width="12" height="11" rx="2.5" fill="#1f2937"/>
+        <path d="M-10 5 C-15 15 -15 26 -8 31 C-3 35 3 35 8 31 C15 26 15 15 10 5 Z" fill="#b91c1c"/>
+        <path d="M-5 14 C-7 20 -5 25 -2 27" fill="none" stroke="#faf5eb" stroke-width="2.5" opacity=".55"/>
+      </g>
+      <g transform="translate(84 89)" stroke="#1f2937" stroke-width="4">
+        <rect x="-6" y="-5" width="12" height="11" rx="2.5" fill="#1f2937"/>
+        <path d="M-10 5 C-15 15 -15 26 -8 31 C-3 35 3 35 8 31 C15 26 15 15 10 5 Z" fill="#d4a017"/>
+        <path d="M-5 14 C-7 20 -5 25 -2 27" fill="none" stroke="#faf5eb" stroke-width="2.5" opacity=".55"/>
+      </g>
+      <g transform="translate(116 89)" stroke="#1f2937" stroke-width="4">
+        <rect x="-6" y="-5" width="12" height="11" rx="2.5" fill="#1f2937"/>
+        <path d="M-10 5 C-15 15 -15 26 -8 31 C-3 35 3 35 8 31 C15 26 15 15 10 5 Z" fill="#7dd3fc"/>
+        <path d="M-5 14 C-7 20 -5 25 -2 27" fill="none" stroke="#faf5eb" stroke-width="2.5" opacity=".65"/>
+      </g>
+      <g transform="translate(146 78)" stroke="#1f2937" stroke-width="4">
+        <rect x="-6" y="-5" width="12" height="11" rx="2.5" fill="#1f2937"/>
+        <path d="M-10 5 C-15 15 -15 26 -8 31 C-3 35 3 35 8 31 C15 26 15 15 10 5 Z" fill="#14532d"/>
+        <path d="M-5 14 C-7 20 -5 25 -2 27" fill="none" stroke="#faf5eb" stroke-width="2.5" opacity=".5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <symbol id="art-candle" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="48" cy="176" r="8" fill="none" stroke-width="4"/>
+      <ellipse cx="100" cy="178" rx="49" ry="10" fill="#d4a017"/>
+      <rect x="76" y="80" width="48" height="94" rx="6" fill="#faf5eb"/>
+      <path d="M76 90 C84 90 82 106 90 106 C97 106 95 92 102 92 C109 92 107 102 115 102 C121 102 119 92 124 90" fill="none" stroke-width="3"/>
+      <ellipse cx="100" cy="81" rx="24" ry="7" fill="#faf5eb"/>
+      <path d="M100 80 V68" fill="none" stroke-width="4"/>
+      <path d="M100 32 C84 49 88 66 100 74 C112 66 116 49 100 32 Z" fill="#b91c1c"/>
+      <path d="M100 49 C93 57 95 65 100 69 C105 65 107 57 100 49 Z" fill="#d4a017" stroke="none"/>
+      <path d="M80 166 C64 154 44 154 34 162 C46 174 64 174 80 168 Z" fill="#14532d"/>
+      <path d="M120 166 C136 154 156 154 166 162 C154 174 136 174 120 168 Z" fill="#14532d"/>
+      <circle cx="89" cy="165" r="6" fill="#b91c1c" stroke-width="3.5"/>
+      <circle cx="101" cy="169" r="6" fill="#b91c1c" stroke-width="3.5"/>
+      <circle cx="113" cy="165" r="6" fill="#b91c1c" stroke-width="3.5"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-card" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="55" y="38" width="105" height="128" rx="6" fill="#14532d"/>
+      <rect x="40" y="48" width="108" height="130" rx="6" fill="#faf5eb"/>
+      <rect x="49" y="57" width="90" height="84" rx="4" fill="none" stroke="#b91c1c" stroke-width="3"/>
+      <circle cx="61" cy="71" r="3" fill="#7dd3fc" stroke="none"/>
+      <circle cx="128" cy="78" r="3" fill="#7dd3fc" stroke="none"/>
+      <circle cx="73" cy="88" r="2.5" fill="#7dd3fc" stroke="none"/>
+      <rect x="90" y="124" width="12" height="13" rx="2" fill="#8a5a2b"/>
+      <path d="M96 104 L112 123 H80 Z" fill="#14532d"/>
+      <path d="M96 90 L119 111 H73 Z" fill="#14532d"/>
+      <path d="M96 79 L112 96 H80 Z" fill="#14532d"/>
+      <path d="M96 68 L98.4 73.6 L104.5 74.2 L99.8 78.4 L101.2 84.3 L96 81.3 L90.8 84.3 L92.2 78.4 L87.5 74.2 L93.6 73.6 Z" fill="#d4a017" stroke-width="2.4"/>
+      <circle cx="89" cy="109" r="3" fill="#b91c1c" stroke="none"/>
+      <circle cx="106" cy="115" r="3" fill="#d4a017" stroke="none"/>
+      <circle cx="104" cy="101" r="2.6" fill="#faf5eb" stroke="none"/>
+      <path d="M93 155 Q100 159 107 155" fill="none" stroke="#b91c1c" stroke-width="3.5"/>
+      <path d="M99 168 Q105 161 111 168" fill="none" stroke="#d4a017" stroke-width="4"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-wreath" viewBox="0 0 200 200">
+    <g mask="url(#wreathHole)" stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <g fill="#14532d" stroke-width="3">
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(0 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(30 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(90 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(120 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(150 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(180 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(210 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(240 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(270 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(300 100 100)"/>
+        <ellipse cx="100" cy="36" rx="16" ry="9" transform="rotate(330 100 100)"/>
+      </g>
+      <circle cx="100" cy="100" r="62" fill="#14532d"/>
+      <circle cx="100" cy="100" r="36" fill="none" stroke-width="4"/>
+      <g stroke-width="2.5">
+        <circle cx="116.4" cy="54.9" r="6" fill="#b91c1c"/>
+        <circle cx="143.5" cy="79.7" r="6" fill="#d4a017"/>
+        <circle cx="145.1" cy="116.4" r="6" fill="#b91c1c"/>
+        <circle cx="120.3" cy="143.5" r="6" fill="#d4a017"/>
+        <circle cx="79.7" cy="143.5" r="6" fill="#b91c1c"/>
+        <circle cx="54.9" cy="116.4" r="6" fill="#d4a017"/>
+        <circle cx="54.9" cy="79.7" r="6" fill="#b91c1c"/>
+        <circle cx="79.7" cy="54.9" r="6" fill="#d4a017"/>
+      </g>
+      <g fill="#b91c1c" stroke-width="4">
+        <path d="M96 168 C84 180 72 184 62 190 C76 188 88 180 98 173 Z"/>
+        <path d="M104 168 C116 180 128 184 138 190 C124 188 112 180 102 173 Z"/>
+        <path d="M100 164 C78 146 56 152 62 167 C67 180 88 175 100 164 Z"/>
+        <path d="M100 164 C122 146 144 152 138 167 C133 180 112 175 100 164 Z"/>
+        <circle cx="100" cy="165" r="8.5"/>
+      </g>
+    </g>
+  </symbol>
+
+  <!-- ============ NEAR-MISS PICTURES (decoys only) ============ -->
+  <symbol id="art-ball" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M92 30 C92 13 108 13 108 30" fill="none" stroke-width="5"/>
+      <rect x="85" y="30" width="30" height="19" rx="4" fill="#d4a017"/>
+      <circle cx="100" cy="113" r="62" fill="#b91c1c"/>
+      <path d="M53 128 Q100 148 147 128 L142 150 Q100 169 58 150 Z" fill="#d4a017"/>
+      <path d="M100 82 L106.1 96.6 L121.9 97.6 L109.7 108 L113.5 123.4 L100 115.2 L86.5 123.4 L90.3 108 L78.1 97.6 L93.9 96.6 Z" fill="#faf5eb" stroke-width="3"/>
+      <path d="M60 92 C64 76 76 65 92 62" fill="none" stroke="#faf5eb" stroke-width="5" opacity=".48"/>
+    </g>
+  </symbol>
+
+  <symbol id="art-parcel" viewBox="0 0 200 200">
+    <g stroke="#1f2937" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="38" y="74" width="124" height="102" rx="4" fill="#d4a017"/>
+      <rect x="32" y="56" width="136" height="28" rx="4" fill="#f0d27a"/>
+      <rect x="88" y="56" width="24" height="120" fill="#faf5eb"/>
+      <rect x="50" y="108" width="31" height="40" rx="2" fill="#faf5eb" stroke-width="3"/>
+      <path d="M57 117 H74 M57 126 H74 M57 135 H68" fill="none" stroke-width="3"/>
+      <path d="M40 76 H160" fill="none" stroke-width="3" opacity=".35"/>
+      <path d="M124 110 L140 110 M132 102 V118" fill="none" stroke="#b91c1c" stroke-width="4"/>
+      <path d="M120 142 H148 M124 152 H144" fill="none" stroke="#1f2937" stroke-width="3" opacity=".45"/>
+    </g>
+  </symbol>
+
+  <!-- ============ SMALL INTERFACE ICONS ============ -->
+  <symbol id="icon-star" viewBox="0 0 24 24">
+    <path d="M12 2.5 L15 8.5 L21.6 9.5 L16.8 14.1 L18 20.7 L12 17.5 L6 20.7 L7.2 14.1 L2.4 9.5 L9 8.5 Z" fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-play" viewBox="0 0 24 24">
+    <path d="M8 5.1 V18.9 L19.2 12 Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-next" viewBox="0 0 24 24">
+    <path d="M4 12 H19 M13 5.5 L19.5 12 L13 18.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-replay" viewBox="0 0 24 24">
+    <path d="M5.2 9.2 A8 8 0 1 1 4.6 14.8 M4.4 4.2 V9.2 H9.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-speaker" viewBox="0 0 24 24">
+    <path d="M3.5 9.2 H7.6 L12.8 5 V19 L7.6 14.8 H3.5 Z" fill="currentColor"/>
+    <path d="M15.8 8.5 A5 5 0 0 1 15.8 15.5 M18.4 6 A8.5 8.5 0 0 1 18.4 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24">
+    <path d="M4.5 12.7 L9.5 17.4 L19.5 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="icon-eye" viewBox="0 0 24 24">
+    <path d="M2.5 12 C5.2 7 8.4 5 12 5 C15.6 5 18.8 7 21.5 12 C18.8 17 15.6 19 12 19 C8.4 19 5.2 17 2.5 12 Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+    <circle cx="12" cy="12" r="3.2" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-voice" viewBox="0 0 24 24">
+    <rect x="8.8" y="2.8" width="6.4" height="11.2" rx="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M5.2 11.2 A6.8 6.8 0 0 0 18.8 11.2 M12 18 V21.2 M8.5 21.2 H15.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="icon-pen" viewBox="0 0 24 24">
+    <path d="M4 20 L5.2 15 L15.8 4.4 L19.6 8.2 L9 18.8 Z M13.8 6.4 L17.6 10.2 M5.2 15 L9 18.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+</defs>
+</svg>
+<div class="app" id="app">
+  <header class="topbar">
+    <a class="brand" href="#flashcards" data-tab="flashcards" aria-label="Christmas Vocabulary">
+      <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="21.5" fill="#14532d" stroke="#1f2937" stroke-width="2.5"/>
+        <use href="#icon-star" x="10" y="10" width="28" height="28" style="color:#d4a017"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-title">Christmas Vocabulary</span>
+        <span class="brand-sub">One-to-one · Let’s Go 1</span>
+      </span>
+    </a>
+    <nav class="tabs" aria-label="Lesson activities">
+      <a class="tab-link" href="#flashcards" data-tab="flashcards"><span class="tab-num">1</span>Flashcards</a>
+      <a class="tab-link" href="#listening" data-tab="listening"><span class="tab-num">2</span>Listening</a>
+      <a class="tab-link" href="#maze" data-tab="maze"><span class="tab-num">3</span>Maze</a>
+      <a class="tab-link" href="#mystery" data-tab="mystery"><span class="tab-num">4</span>Mystery</a>
+      <a class="tab-link" href="#bingo" data-tab="bingo"><span class="tab-num">5</span>Bingo</a>
+      <a class="tab-link" href="#draw" data-tab="draw"><span class="tab-num">6</span>Draw it</a>
+    </nav>
+    <div class="top-actions">
+      <button id="settingsToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="settingsPanel" title="Kokoro voice and speed">
+        <span class="tts-dot checking" id="ttsDot" aria-hidden="true"></span>
+        <svg class="ic" aria-hidden="true"><use href="#icon-voice"></use></svg> Voice
+      </button>
+      <button id="teacherToggle" class="top-btn" type="button" aria-pressed="true" title="Toggle the teacher bar (T)">
+        <svg class="ic" aria-hidden="true"><use href="#icon-eye"></use></svg> Teacher bar <kbd>T</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <!-- ================= TAB 1 · FLASHCARDS ================= -->
+    <section class="tab" id="tab-flashcards" data-tab="flashcards" aria-label="Flashcards">
+      <div class="tab-head">
+        <div class="head-titles">
+          <p class="eyebrow">Tab 1 · Recall</p>
+          <h1>Flashcards</h1>
+        </div>
+        <p class="head-note">Click a card or press <kbd>1</kbd>–<kbd>8</kbd> to hear the word. Use the three stars to grow the answer.</p>
+        <div class="tab-tools">
+          <span class="seen-count" id="flashSeen">0 / 8 seen</span>
+          <button id="flashSil" class="btn" type="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#icon-eye"></use></svg> Silhouette <kbd>S</kbd></button>
+          <button id="flashRevealAll" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-star"></use></svg> Reveal all names <kbd>A</kbd></button>
+        </div>
+      </div>
+      <div id="flashGrid" class="flash-grid" aria-label="Eight Christmas flashcards"></div>
+    </section>
+
+    <!-- ================= TAB 2 · LISTENING ================= -->
+    <section class="tab" id="tab-listening" data-tab="listening" aria-label="Listening">
+      <div class="tab-head">
+        <div class="head-titles">
+          <p class="eyebrow">Tab 2 · Listen</p>
+          <h1>Listening</h1>
+        </div>
+        <p class="head-note">Play the sentence, then click the picture she chooses. A right answer lifts and is spoken again.</p>
+        <div class="tab-tools"></div>
+      </div>
+      <div class="listen-wrap">
+        <div class="listen-top">
+          <span class="round-kicker">Round <span id="listenRoundNo">1</span> of 8</span>
+          <div class="steps" id="listenSteps"></div>
+        </div>
+        <div class="listen-prompt">
+          <button id="listenPlay" class="btn btn-primary btn-big listen-play" type="button" data-tts>
+            <svg class="ic" aria-hidden="true"><use href="#icon-play"></use></svg>
+            <span id="listenPlayLabel">Play the sentence</span>
+            <kbd>Space</kbd>
+          </button>
+          <button id="listenReplay" class="btn" type="button" data-tts>
+            <svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Replay <kbd>R</kbd>
+          </button>
+        </div>
+        <div class="listen-feedback" id="listenFeedback"></div>
+        <div class="listen-options" id="listenOptions"></div>
+      </div>
+      <div class="end-layer" id="listenEnd" hidden>
+        <div class="end-card">
+          <p class="eyebrow">Listening complete</p>
+          <h2 id="listenEndScore">8 / 8 on the first try</h2>
+          <p id="listenEndSub">All eight pictures found.</p>
+          <button id="listenAgain" class="btn btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Play again <kbd>Space</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 3 · MAZE ================= -->
+    <section class="tab" id="tab-maze" data-tab="maze" aria-label="Maze">
+      <div class="maze-layout">
+        <div class="maze-board">
+          <svg id="mazeSvg" class="maze-svg" viewBox="0 0 996 600" role="img" aria-label="Word maze with picture token at the entrance"></svg>
+        </div>
+        <aside class="maze-side">
+          <div class="round-kicker">Maze · Round <span id="mazeRoundNum">1</span> / 8</div>
+          <div class="steps" id="mazeSteps"></div>
+          <h2 id="mazeHeadline">Trace to the word</h2>
+          <p class="maze-copy" id="mazeCopy">Start at the picture token. Follow the corridor with your pen to the matching word sign.</p>
+          <div class="maze-target" id="mazeTarget">
+            <div class="maze-target-art" id="mazeTargetArt"></div>
+            <div><strong>Find this picture</strong><span>Take the token to its word.</span></div>
+          </div>
+          <div class="maze-reveal" id="mazeReveal" hidden>
+            <span class="eyebrow">Found it</span>
+            <p class="maze-sentence" id="mazeSentence"></p>
+          </div>
+          <div class="maze-hint" id="mazeHint" hidden></div>
+          <div class="maze-actions">
+            <button id="mazeNext" class="btn btn-primary" type="button" hidden>
+              <svg class="ic" aria-hidden="true"><use href="#icon-next"></use></svg>
+              <span id="mazeNextLabel">Next round</span> <kbd>Space</kbd>
+            </button>
+            <button id="mazeNew" class="btn" type="button">
+              <svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> New maze <kbd>N</kbd>
+            </button>
+            <button id="mazeHintBtn" class="btn btn-quiet" type="button" data-tts disabled>
+              <svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg> <span id="mazeHintBtnLabel">Hear hint</span> <kbd>R</kbd>
+            </button>
+          </div>
+          <p class="side-tip">Teacher: hold <kbd>H</kbd> to peek at the route. Click the sign where she stops.</p>
+        </aside>
+      </div>
+      <div class="end-layer" id="mazeEnd" hidden>
+        <div class="end-card">
+          <p class="eyebrow">Maze complete</p>
+          <h2 id="mazeEndScore">8 routes found</h2>
+          <p id="mazeEndSub">Every picture found its word.</p>
+          <button id="mazeAgain" class="btn btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Play again <kbd>Space</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 4 · MYSTERY WINDOW ================= -->
+    <section class="tab" id="tab-mystery" data-tab="mystery" aria-label="Mystery window">
+      <div class="mystery-layout">
+        <div class="mystery-visual" id="mysteryVisual">
+          <div class="mystery-frame" id="mysteryFrame">
+            <svg id="mysterySvg" class="mystery-svg" viewBox="0 0 720 480" role="img" aria-label="Picture hidden behind a circular window">
+              <defs>
+                <mask id="mysteryMask" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="480">
+                  <rect x="0" y="0" width="720" height="480" fill="#fff"/>
+                  <circle id="mysteryMaskHole" cx="360" cy="240" r="46" fill="#000"/>
+                </mask>
+              </defs>
+              <rect width="720" height="480" fill="#f1e7d3"/>
+              <rect x="34" y="26" width="652" height="428" rx="10" fill="#fffaf0" stroke="#14532d" stroke-width="4"/>
+              <use id="mysteryArt" href="#art-santa" x="150" y="30" width="420" height="420"></use>
+              <g id="mysteryCoverGroup" class="mystery-cover-group">
+                <rect x="-4" y="-4" width="728" height="488" fill="#0b1016" mask="url(#mysteryMask)"/>
+              </g>
+              <g id="mysteryRim" class="mystery-rim">
+                <circle id="mysteryRimOuter" cx="360" cy="240" r="50" fill="none" stroke="#1f2937" stroke-width="9"/>
+                <circle id="mysteryRimInner" cx="360" cy="240" r="50" fill="none" stroke="#d4a017" stroke-width="4.5"/>
+              </g>
+            </svg>
+            <div class="mystery-no" id="mysteryNo" aria-hidden="true">no</div>
+          </div>
+        </div>
+        <aside class="mystery-side">
+          <div class="round-kicker">Mystery window · Round <span id="mysteryRoundNum">1</span> / 8</div>
+          <div class="steps" id="mysterySteps"></div>
+          <h2>What’s this?</h2>
+          <p class="mystery-copy" id="mysteryCopy">Move the window over the picture. She guesses: “It’s a ___.”</p>
+          <div class="guess-box">
+            <span>Guesses for this picture</span>
+            <strong id="mysteryGuesses">0</strong>
+          </div>
+          <div class="mystery-reveal" id="mysteryRevealBox" hidden>
+            <span class="eyebrow">Revealed</span>
+            <p class="maze-sentence" id="mysterySentence"></p>
+          </div>
+          <div class="mystery-actions">
+            <button id="mysteryAskBtn" class="btn" type="button" data-tts>
+              <svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg>
+              <span id="mysteryAskLabel">Ask “What’s this?”</span> <kbd>R</kbd>
+            </button>
+            <button id="mysteryNoBtn" class="btn" type="button"><kbd>X</kbd> No, keep going</button>
+            <button id="mysteryRevealBtn" class="btn btn-primary" type="button"><span id="mysteryRevealLabel">Reveal picture</span> <kbd>Space</kbd></button>
+          </div>
+          <p class="side-tip">Mouse moves the window; arrow keys nudge it. Fewer guesses is better.</p>
+        </aside>
+      </div>
+      <div class="end-layer" id="mysteryEnd" hidden>
+        <div class="end-card">
+          <p class="eyebrow">Mystery complete</p>
+          <h2 id="mysteryEndScore">12 guesses</h2>
+          <p id="mysteryEndSub">for all eight pictures. Fewer guesses is better!</p>
+          <button id="mysteryAgain" class="btn btn-primary" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Play again <kbd>Space</kbd></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 5 · PEN BINGO ================= -->
+    <section class="tab" id="tab-bingo" data-tab="bingo" aria-label="Pen bingo">
+      <div class="bingo-layout">
+        <div class="bingo-board" id="bingoBoard">
+          <div class="bingo-grid" id="bingoGrid"></div>
+          <svg class="bingo-line-svg" id="bingoLineSvg" viewBox="0 0 300 300" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <div class="bingo-chip" id="bingoChip" hidden></div>
+        </div>
+        <aside class="bingo-side">
+          <div class="round-kicker">Pen bingo · Card <span id="bingoCardNo">1</span></div>
+          <h2 id="bingoHeadline">Listen &amp; ring</h2>
+          <p class="bingo-status" id="bingoStatus">Press C to call the first word. She rings its picture with the pen.</p>
+          <button id="bingoCall" class="btn btn-primary btn-big" type="button" data-tts>
+            <svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg> Call next word <kbd>C</kbd>
+          </button>
+          <div class="row bingo-call-row">
+            <button id="bingoReplay" class="btn" type="button" data-tts><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Replay <kbd>R</kbd></button>
+            <button id="bingoPeek" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-eye"></use></svg> Peek word <kbd>W</kbd></button>
+          </div>
+          <div class="bingo-confirm">
+            <button id="bingoConfirm" class="btn btn-gold" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-star"></use></svg> Confirm bingo <kbd>B</kbd></button>
+            <p class="mini" id="bingoLineNote">A line needs three called pictures in a row.</p>
+          </div>
+          <div class="bingo-history-wrap">
+            <div class="hist-head"><span>Called words</span><span id="bingoCount">0 / 10</span></div>
+            <div class="bingo-history" id="bingoHistory"></div>
+          </div>
+          <button id="bingoNew" class="btn btn-quiet bingo-new" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> New card <kbd>N</kbd></button>
+          <div class="bingo-win" id="bingoWin" hidden>
+            <span class="win-stamp">Bingo!</span>
+            <p id="bingoWinText"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= TAB 6 · DRAW IT FIRST ================= -->
+    <section class="tab" id="tab-draw" data-tab="draw" aria-label="Draw it first">
+      <div class="draw-layout" id="drawLayout">
+        <div class="draw-paper" id="drawPaper" aria-label="Blank drawing paper">
+          <svg class="paper-dots" aria-hidden="true"><rect width="100%" height="100%" fill="url(#paperDots)"></rect></svg>
+        </div>
+        <aside class="draw-side" id="drawSide"></aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="teacher-bar" id="teacherBar" aria-label="Teacher bar">
+    <div class="tb-left">
+      <span class="tb-dot"></span>
+      <span class="tb-tab" id="tbTab">Flashcards</span>
+      <span class="tb-round" id="tbRound">0 / 8 seen</span>
+    </div>
+    <div class="tb-next">
+      <span class="tb-label">Next</span>
+      <span class="tb-next-text" id="tbNext"></span>
+    </div>
+    <div class="tb-keys" id="tbKeys"></div>
+  </footer>
+</div>
+
+<div class="settings-panel" id="settingsPanel" hidden>
+  <div class="settings-head">
+    <strong>Voice settings</strong>
+    <button class="settings-close" id="settingsClose" type="button" aria-label="Close voice settings">×</button>
+  </div>
+  <label class="settings-field" for="voiceSelect">Voice
+    <select id="voiceSelect" class="select"></select>
+  </label>
+  <label class="settings-field" for="rateSlider">Speed
+    <span class="range-line"><span>Slower</span><span id="rateValue">0.85×</span><span>Faster</span></span>
+    <input id="rateSlider" type="range" min="0.65" max="1.05" step="0.05" value="0.85">
+  </label>
+  <button id="voiceTest" class="btn" type="button"><svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg> Test voice</button>
+  <p class="mini" id="voiceNote">Voices can take a second to load.</p>
+</div>
+
+<div class="fallback" id="fallback" role="status" aria-live="polite" hidden>
+  <div class="fallback-text" id="fallbackText"></div>
+  <div class="fallback-note" id="fallbackNote">No voice on this machine</div>
+</div>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   Core data, helpers, Kokoro TTS, generated tones
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const prefersReduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const CORE = [
+  { id:'santa',    word:'Santa',          art:'art-santa',      color:'red'   },
+  { id:'tree',     word:'Christmas tree', art:'art-tree',       color:'green' },
+  { id:'star',     word:'star',           art:'art-star',       color:'yellow'},
+  { id:'present',  word:'present',        art:'art-present',    color:'red'   },
+  { id:'snowman',  word:'snowman',        art:'art-snowman',    color:'white' },
+  { id:'reindeer', word:'reindeer',       art:'art-reindeer',   color:'gold'  },
+  { id:'candy',    word:'candy cane',     art:'art-candy-cane', color:'red'   },
+  { id:'bell',     word:'bell',           art:'art-bell',       color:'gold'  }
+];
+
+const SUPPORT = [
+  { id:'snowflake', word:'snowflake', art:'art-snowflake' },
+  { id:'stocking',  word:'stocking',  art:'art-stocking'  },
+  { id:'lights',    word:'lights',    art:'art-lights'    },
+  { id:'candle',    word:'candle',    art:'art-candle'    },
+  { id:'card',      word:'card',      art:'art-card'      },
+  { id:'wreath',    word:'wreath',    art:'art-wreath'    }
+];
+
+const DECOY = [
+  { id:'ball',   word:'ball',   art:'art-ball',   decoy:true },
+  { id:'parcel', word:'parcel', art:'art-parcel', decoy:true }
+];
+
+const ALL_BY_ID = Object.fromEntries([...CORE, ...SUPPORT, ...DECOY].map(i => [i.id, i]));
+const CORE_BY_ID = Object.fromEntries(CORE.map(i => [i.id, i]));
+const CORE_IDS = CORE.map(i => i.id);
+
+function aPhrase(item){ return item.id === 'santa' ? 'Santa' : 'a ' + item.word; }
+function sentence(item){ return 'It\'s ' + aPhrase(item) + '.'; }
+function drawPhrase(item){ return 'Draw ' + aPhrase(item) + '.'; }
+function grownPhrase(item, step){
+  if (step === 1) return cap(aPhrase(item));
+  if (step === 2) return sentence(item);
+  return item.id === 'santa' ? 'It\'s a red Santa.' : 'It\'s a ' + (item.color || 'red') + ' ' + item.word + '.';
+}
+function artSVG(item, extraClass){
+  return '<svg class="art' + (extraClass ? ' ' + extraClass : '') + '" viewBox="0 0 200 200" aria-hidden="true" focusable="false"><use href="#' + item.art + '"></use></svg>';
+}
+function dotsHTML(total, doneCount, currentIndex, currentDone){
+  let out = '';
+  for (let i = 0; i < total; i++) {
+    let cls = 'step';
+    if (i < doneCount || (i === currentIndex && currentDone)) cls += ' done';
+    else if (i === currentIndex) cls += ' current';
+    out += '<span class="' + cls + '"></span>';
+  }
+  return out;
+}
+
+/* ============================================================
+   Kokoro TTS — local server at http://127.0.0.1:8900
+   * one request in flight at a time; newest request is queued
+   * audio is stopped before new playback; object URLs are revoked
+   * voices and health come from the local server
+   ============================================================ */
+const KOKORO_API = 'http://127.0.0.1:8900';
+const KOKORO_VOICE_KEY = 'xmasVocab.kokoroVoice';
+const DEFAULT_KOKORO_VOICE = 'af_heart';
+const KOKORO_VOICE_ORDER = [
+  'af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_sky', 'af_aoede', 'af_kore',
+  'am_michael', 'am_fenrir', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_fable'
+];
+const KOKORO_VOICE_KINDS = { af:'American female', am:'American male', bf:'British female', bm:'British male' };
+
+function lsGet(key){ try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+function lsSet(key, val){ try { window.localStorage.setItem(key, val); } catch (e) {} }
+function voiceLabel(id){
+  const kind = KOKORO_VOICE_KINDS[String(id).slice(0, 2)];
+  return id + (kind ? ' · ' + kind : '') + (id === DEFAULT_KOKORO_VOICE ? ' (default)' : '');
+}
+
+const kokoro = {
+  online: null,          // null = checking, true = ready, false = offline
+  voices: [], voice: DEFAULT_KOKORO_VOICE, speed: 0.85,
+  inFlight: false, pending: null, seq: 0, busyUI: false,
+  voicesInFlight: false, currentUrl: null,
+  audio: new Audio()
+};
+(function restoreKokoroVoice(){
+  const saved = lsGet(KOKORO_VOICE_KEY);
+  if (saved) kokoro.voice = saved;
+})();
+
+async function fetchKokoro(path, options, timeoutMs){
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 8000);
+  try {
+    const opts = Object.assign({ signal: ctrl.signal }, options || {});
+    return await fetch(KOKORO_API + path, opts);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function sortKokoroVoices(list){
+  return list.map((id, idx) => ({ id, idx })).sort((a, b) => {
+    const ia = KOKORO_VOICE_ORDER.indexOf(a.id), ib = KOKORO_VOICE_ORDER.indexOf(b.id);
+    const ra = ia < 0 ? 999 : ia, rb = ib < 0 ? 999 : ib;
+    return ra - rb || a.idx - b.idx;
+  }).map(x => x.id);
+}
+
+function renderKokoroVoices(){
+  const sel = $('#voiceSelect');
+  if (!sel) return;
+  if (kokoro.voices.length) {
+    if (!kokoro.voices.includes(kokoro.voice)) kokoro.voice = kokoro.voices[0];
+    sel.disabled = false;
+    sel.innerHTML = kokoro.voices.map(v => '<option value="' + esc(v) + '">' + esc(voiceLabel(v)) + '</option>').join('');
+    sel.value = kokoro.voice;
+  } else {
+    sel.innerHTML = '<option value="' + esc(kokoro.voice) + '">' + esc(voiceLabel(kokoro.voice)) + '</option>';
+    sel.disabled = true;
+  }
+}
+
+function renderKokoroStatus(){
+  const mode = kokoro.inFlight ? 'loading' : (kokoro.online === true ? 'online' : (kokoro.online === false ? 'offline' : 'checking'));
+  ['#ttsDot', '#kokoroStatusDot'].forEach(sel => {
+    const dot = $(sel);
+    if (dot) dot.className = 'tts-dot ' + mode;
+  });
+  const settingsBtn = $('#settingsToggle');
+  if (settingsBtn) {
+    settingsBtn.classList.toggle('tts-loading', mode === 'loading');
+    settingsBtn.setAttribute('aria-busy', mode === 'loading' ? 'true' : 'false');
+  }
+  const statusEl = $('#kokoroStatusText');
+  if (statusEl) {
+    statusEl.textContent = mode === 'loading' ? 'Loading Kokoro voice…'
+      : mode === 'online' ? 'Kokoro TTS ready'
+      : mode === 'offline' ? 'Kokoro TTS offline'
+      : 'Checking Kokoro…';
+  }
+  const noteEl = $('#voiceNote');
+  if (noteEl) {
+    if (mode === 'loading') noteEl.textContent = 'Kokoro is fetching the audio. The first word can take 5–10 seconds.';
+    else if (mode === 'offline') noteEl.textContent = "Kokoro TTS isn't running. Start Kokoro from the Desktop, then try again.";
+    else if (mode === 'checking') noteEl.textContent = 'Checking the local Kokoro server at 127.0.0.1:8900.';
+    else noteEl.textContent = 'Local Kokoro on 127.0.0.1:8900. The first word may take a few seconds; later words are quicker.';
+  }
+}
+
+async function loadKokoroVoices(){
+  if (kokoro.voicesInFlight) return;
+  kokoro.voicesInFlight = true;
+  try {
+    const resp = await fetchKokoro('/v1/voices', { cache:'no-store' }, 5000);
+    if (!resp.ok) throw new Error('voices ' + resp.status);
+    const data = await resp.json();
+    const list = Array.isArray(data && data.voices) ? data.voices.filter(v => typeof v === 'string' && v) : [];
+    if (!list.length) throw new Error('no voices');
+    kokoro.voices = sortKokoroVoices(list);
+    if (kokoro.online !== true) kokoro.online = true;
+  } catch (err) {
+    kokoro.voices = [];
+  } finally {
+    kokoro.voicesInFlight = false;
+  }
+  renderKokoroVoices();
+  renderKokoroStatus();
+}
+
+async function refreshKokoroHealth(showChecking){
+  if (showChecking && !kokoro.inFlight) {
+    kokoro.online = null;
+    renderKokoroStatus();
+  }
+  try {
+    const resp = await fetchKokoro('/health', { cache:'no-store' }, 3500);
+    if (!resp.ok) throw new Error('health ' + resp.status);
+    const data = await resp.json();
+    kokoro.online = !!(data && data.ok);
+  } catch (err) {
+    kokoro.online = false;
+  }
+  renderKokoroStatus();
+  if (kokoro.online && !kokoro.voices.length) loadKokoroVoices();
+}
+
+function initKokoro(){
+  renderKokoroVoices();
+  renderKokoroStatus();
+  loadKokoroVoices();
+  refreshKokoroHealth(false);
+}
+
+function applyKokoroBusyUI(busy){
+  kokoro.busyUI = !!busy;
+  $$('[data-tts]').forEach(btn => {
+    if (busy) {
+      if (!btn.disabled && btn.dataset.ttsWasEnabled !== '1') {
+        btn.dataset.ttsWasEnabled = '1';
+        btn.disabled = true;
+      }
+      btn.classList.add('is-loading');
+    } else {
+      btn.classList.remove('is-loading');
+      if (btn.dataset.ttsWasEnabled === '1') {
+        delete btn.dataset.ttsWasEnabled;
+        btn.disabled = false;
+      }
+    }
+  });
+  renderKokoroStatus();
+}
+
+function stopCurrentAudio(){
+  const audio = kokoro.audio;
+  if (!audio) return;
+  try { audio.onended = null; audio.onerror = null; audio.pause(); audio.currentTime = 0; } catch (e) {}
+  if (kokoro.currentUrl) {
+    try { URL.revokeObjectURL(kokoro.currentUrl); } catch (e) {}
+    kokoro.currentUrl = null;
+  }
+  try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+}
+
+function showKokoroOffline(text){
+  showFallback(text, "Kokoro TTS isn't running. Start Kokoro from the Desktop, then try again.");
+}
+
+function say(text, rate){
+  const safeText = String(text);
+  const speed = clamp(typeof rate === 'number' ? rate : kokoro.speed, 0.5, 2);
+  lastSpeech = { text: safeText };
+  kokoro.seq += 1;
+  stopCurrentAudio();
+  // Latest request wins, but only one fetch is ever in flight.
+  kokoro.pending = { text: safeText, speed, seq: kokoro.seq };
+  applyKokoroBusyUI(true);
+  pumpKokoro();
+  return true;
+}
+
+async function pumpKokoro(){
+  if (kokoro.inFlight) return;
+  if (!kokoro.pending) { applyKokoroBusyUI(false); return; }
+  const job = kokoro.pending;
+  kokoro.pending = null;
+  kokoro.inFlight = true;
+  applyKokoroBusyUI(true);
+
+  try {
+    const resp = await fetchKokoro('/v1/audio/speech', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'kokoro',
+        input: job.text,
+        voice: kokoro.voice || DEFAULT_KOKORO_VOICE,
+        speed: job.speed,
+        response_format: 'wav'
+      })
+    }, 30000);
+    if (!resp.ok) throw new Error('speech ' + resp.status);
+    const blob = await resp.blob();
+    if (!blob || !blob.size) throw new Error('empty audio');
+
+    const stale = !!kokoro.pending || job.seq !== kokoro.seq;
+    if (!stale) {
+      hideFallback();
+      kokoro.online = true;
+      if (!kokoro.voices.length) loadKokoroVoices();
+      stopCurrentAudio();
+      const url = URL.createObjectURL(blob);
+      kokoro.currentUrl = url;
+      const audio = kokoro.audio;
+      const cleanup = () => {
+        if (kokoro.currentUrl === url) {
+          try { URL.revokeObjectURL(url); } catch (e) {}
+          kokoro.currentUrl = null;
+        }
+      };
+      const onPlayError = () => {
+        cleanup();
+        if (job.seq === kokoro.seq) showFallback(job.text, 'Audio was blocked by the browser. Click once on the page, then try again.');
+      };
+      audio.onended = cleanup;
+      audio.onerror = () => {
+        cleanup();
+        showFallback(job.text, 'Kokoro audio could not play. Check that the Kokoro server is running.');
+      };
+      audio.src = url;
+      try {
+        const playResult = audio.play();
+        if (playResult && typeof playResult.catch === 'function') playResult.catch(onPlayError);
+      } catch (err) {
+        onPlayError();
+      }
+    }
+  } catch (err) {
+    kokoro.online = false;
+    if (!kokoro.pending && job.seq === kokoro.seq) showKokoroOffline(job.text);
+  } finally {
+    kokoro.inFlight = false;
+    renderKokoroStatus();
+    if (kokoro.pending) pumpKokoro();
+    else applyKokoroBusyUI(false);
+  }
+}
+
+function stopSpeech(){
+  kokoro.seq += 1;
+  kokoro.pending = null;
+  stopCurrentAudio();
+  if (!kokoro.inFlight) applyKokoroBusyUI(false);
+}
+
+function hideFallback(){
+  const fb = $('#fallback');
+  if (fb) fb.hidden = true;
+}
+function showFallback(text, note){
+  const fb = $('#fallback');
+  if (!fb) return;
+  $('#fallbackText').textContent = text;
+  $('#fallbackNote').textContent = note || "Kokoro TTS isn't running.";
+  fb.hidden = false;
+}
+
+let lastSpeech = null;
+
+/* ---------- Soft chime / low tone via Web Audio (no files) ---------- */
+let audioCtx = null;
+function getAudio(){
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  try {
+    if (!audioCtx) audioCtx = new AC();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  } catch (e) { return null; }
+}
+function tone(freq, delay, dur, type, vol){
+  const ac = getAudio();
+  if (!ac) return;
+  try {
+    const t0 = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol || 0.055, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + 0.03);
+  } catch (e) {}
+}
+function chime(){
+  tone(523.25, 0, 0.16, 'sine', 0.065);
+  tone(659.25, 0.075, 0.18, 'sine', 0.058);
+  tone(783.99, 0.15, 0.28, 'sine', 0.058);
+}
+function lowTone(){
+  tone(155, 0, 0.22, 'triangle', 0.055);
+  tone(185, 0.02, 0.16, 'sine', 0.022);
+}
+
+let activeTab = 'flashcards';
+
+/* ============================================================
+   TAB 1 · FLASHCARDS
+   ============================================================ */
+const flashState = { silhouette:false, cards:{} };
+
+function initFlashcards(){
+  CORE.forEach(item => {
+    flashState.cards[item.id] = { seen:false, ladder:0, display:0, revealSil:false };
+  });
+  const grid = $('#flashGrid');
+  grid.innerHTML = CORE.map((item, idx) => (
+    '<article class="flashcard" data-id="' + item.id + '">' +
+      '<span class="flashcard-key">' + (idx + 1) + '</span>' +
+      '<span class="seen-tag">Seen</span>' +
+      '<button class="flash-main" type="button" data-flash-id="' + item.id + '" aria-label="Hear and reveal flashcard ' + (idx + 1) + '">' +
+        '<span class="flash-art">' + artSVG(item) + '</span>' +
+        '<span class="word">' + esc(item.word) + '</span>' +
+      '</button>' +
+      '<div class="ladder" role="group" aria-label="Grow the answer">' +
+        [1,2,3].map(step => '<button class="star-btn" type="button" data-star="' + step + '" aria-label="Answer step ' + step + '"><svg class="ic" aria-hidden="true"><use href="#icon-star"></use></svg></button>').join('') +
+        '<span class="ladder-label">Grow it</span>' +
+      '</div>' +
+    '</article>'
+  )).join('');
+
+  grid.addEventListener('click', ev => {
+    const star = ev.target.closest('.star-btn');
+    if (star) {
+      const card = star.closest('.flashcard');
+      if (card) flashStar(card.dataset.id, Number(star.dataset.star));
+      return;
+    }
+    const main = ev.target.closest('.flash-main');
+    if (main) {
+      const card = main.closest('.flashcard');
+      if (card) flashClickCard(card.dataset.id);
+    }
+  });
+  $('#flashSil').addEventListener('click', () => setFlashSilhouette(!flashState.silhouette));
+  $('#flashRevealAll').addEventListener('click', flashRevealAll);
+
+  renderAllFlashcards();
+}
+
+function updateFlashCard(id){
+  const item = CORE_BY_ID[id];
+  const st = flashState.cards[id];
+  const card = $('#flashGrid').querySelector('.flashcard[data-id="' + id + '"]');
+  if (!card) return;
+  card.classList.toggle('seen', st.seen);
+  card.classList.toggle('reveal-sil', flashState.silhouette && st.revealSil);
+  card.querySelector('.word').textContent = st.display ? grownPhrase(item, st.display) : item.word;
+  card.querySelectorAll('.star-btn').forEach(btn => {
+    const step = Number(btn.dataset.star);
+    btn.classList.toggle('lit', step <= st.ladder);
+    btn.classList.toggle('locked', step > st.ladder + 1);
+    btn.setAttribute('aria-pressed', step <= st.ladder ? 'true' : 'false');
+  });
+}
+function renderAllFlashcards(){
+  CORE.forEach(item => updateFlashCard(item.id));
+  updateFlashMeta();
+}
+function updateFlashMeta(){
+  const seen = CORE.filter(item => flashState.cards[item.id].seen).length;
+  const seenEl = $('#flashSeen');
+  if (seenEl) seenEl.textContent = seen + ' / 8 seen';
+  const silBtn = $('#flashSil');
+  if (silBtn) silBtn.setAttribute('aria-pressed', flashState.silhouette ? 'true' : 'false');
+  const grid = $('#flashGrid');
+  if (grid) grid.classList.toggle('silhouette', flashState.silhouette);
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+function flashClickCard(id){
+  const item = CORE_BY_ID[id];
+  const st = flashState.cards[id];
+  if (!item || !st) return;
+  st.seen = true;
+  st.display = 0;
+  if (flashState.silhouette) st.revealSil = true;
+  updateFlashCard(id);
+  updateFlashMeta();
+  say(item.word);
+}
+function flashStar(id, step){
+  const item = CORE_BY_ID[id];
+  const st = flashState.cards[id];
+  if (!item || !st) return;
+  if (step > st.ladder + 1) { lowTone(); return; }
+  if (step === st.ladder + 1) st.ladder = step;
+  st.seen = true;
+  st.display = step;
+  if (flashState.silhouette) st.revealSil = true;
+  updateFlashCard(id);
+  updateFlashMeta();
+  say(grownPhrase(item, step));
+}
+function flashGrow(id){
+  const st = flashState.cards[id];
+  if (!st) return;
+  flashStar(id, Math.min(3, st.ladder + 1));
+}
+function setFlashSilhouette(on){
+  flashState.silhouette = !!on;
+  Object.keys(flashState.cards).forEach(id => { flashState.cards[id].revealSil = false; });
+  renderAllFlashcards();
+}
+function flashRevealAll(){
+  flashState.silhouette = false;
+  Object.keys(flashState.cards).forEach(id => {
+    const st = flashState.cards[id];
+    st.seen = true;
+    st.display = 0;
+    st.revealSil = false;
+  });
+  renderAllFlashcards();
+}
+function flashReplayLast(){
+  if (lastSpeech) say(lastSpeech.text);
+}
+
+/* ============================================================
+   TAB 2 · LISTENING
+   ============================================================ */
+const NEAR_MISS = { bell:'ball', star:'card', snowman:'snowflake', present:'parcel' };
+const listenState = { rounds:[], round:0, solved:false, wrong:new Set(), score:0, end:false };
+
+function buildListeningRounds(){
+  // One target from each near-miss group goes into rounds 7–8, so both rounds
+  // together show all four pairs: bell/ball, star/card, snowman/snowflake, present/parcel.
+  const nearGroupA = shuffle(['bell', 'star'])[0];
+  const nearGroupB = shuffle(['snowman', 'present'])[0];
+  const nearTargets = shuffle([nearGroupA, nearGroupB]);
+  const rest = shuffle(CORE_IDS.filter(id => !nearTargets.includes(id)));
+  const targets = rest.concat(nearTargets);
+  const nearSets = {
+    bell:    ['bell', 'ball', 'star', 'card'],
+    star:    ['bell', 'ball', 'star', 'card'],
+    snowman: ['snowman', 'snowflake', 'present', 'parcel'],
+    present: ['snowman', 'snowflake', 'present', 'parcel']
+  };
+  return targets.map((tid, idx) => {
+    const target = CORE_BY_ID[tid];
+    if (idx < 3) {
+      const others = shuffle(CORE.filter(i => i.id !== tid)).slice(0, 2);
+      return { target, options: shuffle([target, ...others]), silhouette:false, near:false };
+    }
+    if (idx < 6) {
+      const others = shuffle(CORE.filter(i => i.id !== tid)).slice(0, 3);
+      return { target, options: shuffle([target, ...others]), silhouette:true, near:false };
+    }
+    const options = shuffle(nearSets[tid].map(id => ALL_BY_ID[id]));
+    return { target, options, silhouette:false, near:true };
+  });
+}
+
+function initListening(){
+  $('#listenPlay').addEventListener('click', listenPlay);
+  $('#listenReplay').addEventListener('click', listenReplay);
+  $('#listenAgain').addEventListener('click', startListening);
+  $('#listenOptions').addEventListener('click', ev => {
+    const btn = ev.target.closest('.listen-option');
+    if (btn) listenChoose(btn.dataset.listenId);
+  });
+  startListening();
+}
+
+function startListening(){
+  listenState.rounds = buildListeningRounds();
+  listenState.round = 0;
+  listenState.solved = false;
+  listenState.wrong = new Set();
+  listenState.score = 0;
+  listenState.end = false;
+  $('#listenEnd').hidden = true;
+  renderListening();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function listenCurrent(){
+  return listenState.rounds[listenState.round];
+}
+
+function renderListening(){
+  const st = listenState;
+  const cur = listenCurrent();
+  if (!cur) return;
+  $('#listenRoundNo').textContent = String(st.round + 1);
+  $('#listenSteps').innerHTML = dotsHTML(8, st.round, st.round, st.solved);
+
+  const playBtn = $('#listenPlay');
+  const playLabel = $('#listenPlayLabel');
+  playLabel.textContent = st.solved ? (st.round === 7 ? 'See results' : 'Next round') : 'Play the sentence';
+  playBtn.querySelector('use').setAttribute('href', st.solved ? '#icon-next' : '#icon-play');
+
+  const fb = $('#listenFeedback');
+  if (st.solved) {
+    fb.innerHTML = '<span class="correct-tag"><svg class="ic" aria-hidden="true"><use href="#icon-check"></use></svg> Correct</span>' +
+      '<span class="sentence">' + esc(sentence(cur.target)) + '</span>';
+  } else {
+    fb.innerHTML = '<span class="mini">' + (cur.silhouette ? 'Listen and choose the silhouette she says.' : 'Listen and choose the picture she says.') + '</span>';
+  }
+
+  const wrap = $('#listenOptions');
+  wrap.className = 'listen-options' + (cur.options.length === 3 ? ' count-3' : '') + (cur.silhouette ? ' silhouette' : '');
+  wrap.innerHTML = cur.options.map((item, i) => {
+    const cls = 'listen-option' + (st.solved && item.id === cur.target.id ? ' correct' : '') + (st.wrong.has(item.id) ? ' wrong' : '');
+    return '<button class="' + cls + '" type="button" data-listen-id="' + item.id + '" aria-label="Picture option ' + (i + 1) + '"' + (st.solved ? ' disabled' : '') + '>' +
+      artSVG(item) +
+      '<span class="option-check" aria-hidden="true"><svg class="ic"><use href="#icon-check"></use></svg></span>' +
+    '</button>';
+  }).join('');
+}
+
+function listenPlay(){
+  const st = listenState;
+  if (st.end) { startListening(); return; }
+  if (st.solved) { listenNext(); return; }
+  const cur = listenCurrent();
+  if (!cur) return;
+  const btn = $('#listenPlay');
+  btn.classList.remove('is-playing');
+  void btn.offsetWidth;
+  btn.classList.add('is-playing');
+  say(sentence(cur.target));
+}
+
+function listenReplay(){
+  const st = listenState;
+  if (st.end) return;
+  const cur = listenCurrent();
+  if (cur) say(sentence(cur.target));
+}
+
+function listenChoose(id){
+  const st = listenState;
+  const cur = listenCurrent();
+  if (!cur || st.solved || st.end) return;
+  if (id === cur.target.id) {
+    st.solved = true;
+    if (st.wrong.size === 0) st.score += 1;
+    chime();
+    renderListening();
+    say(sentence(cur.target));
+    if (typeof updateTeacherBar === 'function') updateTeacherBar();
+  } else {
+    st.wrong.add(id);
+    lowTone();
+    renderListening();
+    const el = $('#listenOptions').querySelector('.listen-option[data-listen-id="' + id + '"]');
+    if (el) { void el.offsetWidth; el.classList.add('wrong-pulse'); }
+  }
+}
+
+function listenNext(){
+  const st = listenState;
+  if (st.round >= 7) {
+    st.end = true;
+    $('#listenEndScore').textContent = st.score + ' / 8 on the first try';
+    $('#listenEndSub').textContent = st.score === 8
+      ? 'All eight pictures found first time. Excellent listening.'
+      : 'All eight pictures found. Play again for a fresh order.';
+    $('#listenEnd').hidden = false;
+    if (typeof updateTeacherBar === 'function') updateTeacherBar();
+    return;
+  }
+  st.round += 1;
+  st.solved = false;
+  st.wrong = new Set();
+  renderListening();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+/* ============================================================
+   TAB 3 · MAZE
+   ============================================================ */
+const MAZE = { cols:11, rows:7, cell:74, wall:10, x0:52, y0:18, w:996, h:600, totalRounds:8 };
+const MAZE_DIRS = [[1,0],[-1,0],[0,1],[0,-1]];
+const DIR_WORDS = { '1,0':'right', '-1,0':'left', '0,1':'down', '0,-1':'up' };
+
+function mKey(c, r){ return c + ',' + r; }
+function mParse(k){ const p = k.split(','); return { c:Number(p[0]), r:Number(p[1]) }; }
+function mEdge(a, b){ return a < b ? a + '|' + b : b + '|' + a; }
+function mBoundary(c, r, cols, rows){ return c === 0 || c === cols - 1 || r === 0 || r === rows - 1; }
+function mCorner(c, r, cols, rows){ return (c === 0 || c === cols - 1) && (r === 0 || r === rows - 1); }
+
+/* Randomised DFS spanning tree. Boundary cells are leaves (corners hang off them),
+   so every exit can sit on a genuine leaf and has exactly one route from the entrance. */
+function generateMaze(exitCount){
+  const cols = MAZE.cols, rows = MAZE.rows;
+  const count = clamp(Number(exitCount) || 4, 4, 8);
+  const start = { c:0, r:1 + Math.floor(Math.random() * (rows - 2)) };
+  const startKey = mKey(start.c, start.r);
+  const visited = new Set([startKey]);
+  const parent = new Map();
+  const children = new Map();
+  const adj = new Map();
+  adj.set(startKey, []);
+  const stack = [start];
+
+  while (stack.length) {
+    const cur = stack[stack.length - 1];
+    const ck = mKey(cur.c, cur.r);
+    let nbrs = [];
+    for (const [dc, dr] of MAZE_DIRS) {
+      const nc = cur.c + dc, nr = cur.r + dr;
+      if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
+      const nk = mKey(nc, nr);
+      if (visited.has(nk)) continue;
+      if (mBoundary(cur.c, cur.r, cols, rows)) {
+        // From a boundary cell, only step into the interior or into a corner leaf.
+        if (mBoundary(nc, nr, cols, rows) && !mCorner(nc, nr, cols, rows)) continue;
+      }
+      nbrs.push({ c:nc, r:nr, k:nk });
+    }
+    if (!nbrs.length) { stack.pop(); continue; }
+    const next = nbrs[Math.floor(Math.random() * nbrs.length)];
+    visited.add(next.k);
+    parent.set(next.k, ck);
+    if (!children.has(ck)) children.set(ck, []);
+    children.get(ck).push(next.k);
+    adj.set(next.k, []);
+    adj.get(ck).push(next.k);
+    adj.get(next.k).push(ck);
+    stack.push({ c:next.c, r:next.r });
+  }
+
+  const open = new Set();
+  parent.forEach((par, child) => open.add(mEdge(child, par)));
+
+  const leaves = [];
+  adj.forEach((list, k) => { if (k !== startKey && list.length === 1) leaves.push(k); });
+  const bottomLeaves = leaves.filter(k => { const p = mParse(k); return p.r === rows - 1; });
+  const rightLeaves = leaves.filter(k => { const p = mParse(k); return p.c === cols - 1; });
+
+  const kBottom = Math.ceil(count / 2);
+  const kRight = count - kBottom;
+  const evenPool = bottomLeaves.filter(k => mParse(k).c % 2 === 0);
+  const oddPool = bottomLeaves.filter(k => mParse(k).c % 2 === 1);
+  const bottomPool = evenPool.length >= kBottom ? evenPool : (oddPool.length >= kBottom ? oddPool : bottomLeaves);
+  const bottomChosen = shuffle(bottomPool).slice(0, kBottom).map(k => ({ side:'bottom', cell:mParse(k) }));
+  const bottomKeys = new Set(bottomChosen.map(e => mKey(e.cell.c, e.cell.r)));
+  const rightPool = rightLeaves.filter(k => !bottomKeys.has(k) || mParse(k).r !== rows - 1);
+  const rightChosen = shuffle(rightPool).slice(0, kRight).map(k => ({ side:'right', cell:mParse(k) }));
+
+  const exits = shuffle(bottomChosen.concat(rightChosen));
+  return { cols, rows, start, parent, children, adj, open, exits };
+}
+
+function mazeFindPath(adj, startKey, targetKey){
+  const prev = new Map();
+  const seen = new Set([startKey]);
+  const queue = [startKey];
+  while (queue.length) {
+    const cur = queue.shift();
+    if (cur === targetKey) {
+      const path = [cur];
+      let k = cur;
+      while (k !== startKey) { k = prev.get(k); path.push(k); }
+      path.reverse();
+      return path;
+    }
+    for (const n of (adj.get(cur) || [])) {
+      if (seen.has(n)) continue;
+      seen.add(n);
+      prev.set(n, cur);
+      queue.push(n);
+    }
+  }
+  return null;
+}
+function mazeCountPaths(adj, cur, targetKey, seen, limit){
+  if (cur === targetKey) return 1;
+  let total = 0;
+  for (const n of (adj.get(cur) || [])) {
+    if (seen.has(n)) continue;
+    seen.add(n);
+    total += mazeCountPaths(adj, n, targetKey, seen, limit);
+    seen.delete(n);
+    if (total >= limit) return limit;
+  }
+  return total;
+}
+/* Solver used by the app and exposed for the smoke test. Returns {ok, paths}. */
+function solveMaze(maze){
+  let ok = !!(maze && maze.adj && maze.exits && maze.start);
+  const paths = {};
+  if (!ok) return { ok:false, paths };
+  const startKey = mKey(maze.start.c, maze.start.r);
+  let degreeSum = 0;
+  maze.adj.forEach(list => { degreeSum += list.length; });
+  if (degreeSum / 2 !== maze.cols * maze.rows - 1) ok = false;
+  for (const exit of maze.exits) {
+    const tk = mKey(exit.cell.c, exit.cell.r);
+    const path = mazeFindPath(maze.adj, startKey, tk);
+    if (!path) { ok = false; paths[tk] = null; continue; }
+    const ways = mazeCountPaths(maze.adj, startKey, tk, new Set([startKey]), 2);
+    if (ways !== 1) ok = false;
+    paths[tk] = path;
+  }
+  return { ok, paths };
+}
+
+const mazeState = {
+  round:0, spec:null, maze:null, exits:[], target:null, solution:null,
+  solved:false, greyed:[], hinted:false, hintText:'', locked:false, end:false,
+  hintsTotal:0, lastTargetId:null, gen:0, animId:0, timer:null, token:{ x:0, y:0 }
+};
+
+function mazeExitCount(round){
+  if (round < 3) return 4;
+  if (round < 6) return 6;
+  return 8;
+}
+function mazeWordSpec(round){
+  let wordIds, targetPool;
+  if (round < 3) {
+    const picked = shuffle(CORE).slice(0, 4);
+    wordIds = picked.map(i => i.id);
+    targetPool = wordIds;
+  } else if (round < 6) {
+    const core = shuffle(CORE).slice(0, 3);
+    const support = shuffle(SUPPORT).slice(0, 3);
+    wordIds = shuffle(core.concat(support).map(i => i.id));
+    targetPool = core.map(i => i.id);
+  } else {
+    wordIds = ['bell', 'ball', 'star', 'card', 'snowman', 'snowflake', 'present', 'parcel'];
+    targetPool = ['bell', 'star', 'snowman', 'present'];
+  }
+  let pool = targetPool.filter(id => id !== mazeState.lastTargetId);
+  if (!pool.length) pool = targetPool.slice();
+  const targetId = pool[Math.floor(Math.random() * pool.length)];
+  return { wordIds: shuffle(wordIds), targetId };
+}
+
+function mazeCellCenter(cell){ return { x: MAZE.x0 + (cell.c + 0.5) * MAZE.cell, y: MAZE.y0 + (cell.r + 0.5) * MAZE.cell }; }
+function mazeHomePoint(){
+  return { x: MAZE.x0 - 26, y: MAZE.y0 + (mazeState.maze.start.r + 0.5) * MAZE.cell };
+}
+function mazeTokenPoints(path, side){
+  const pts = [mazeHomePoint()];
+  path.forEach(k => { pts.push(mazeCellCenter(mParse(k))); });
+  const last = mParse(path[path.length - 1]);
+  const inset = 22; // stop just inside the exit so the token never hides the sign
+  if (side === 'right') pts.push({ x: MAZE.x0 + MAZE.cols * MAZE.cell - inset, y: MAZE.y0 + (last.r + 0.5) * MAZE.cell });
+  else pts.push({ x: MAZE.x0 + (last.c + 0.5) * MAZE.cell, y: MAZE.y0 + MAZE.rows * MAZE.cell - inset });
+  return pts;
+}
+function mazePointsAttr(pts){ return pts.map(p => p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' '); }
+
+function buildMazeWalls(maze){
+  const cols = MAZE.cols, rows = MAZE.rows, cell = MAZE.cell, x0 = MAZE.x0, y0 = MAZE.y0;
+  let d = '';
+  for (let r = 0; r <= rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let open = false;
+      if (r === rows) open = maze.exits.some(e => e.side === 'bottom' && e.cell.r === rows - 1 && e.cell.c === c);
+      else if (r > 0) open = maze.open.has(mEdge(mKey(c, r - 1), mKey(c, r)));
+      if (!open) { const x = x0 + c * cell, y = y0 + r * cell; d += 'M' + x + ' ' + y + 'H' + (x + cell); }
+    }
+  }
+  for (let c = 0; c <= cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      let open = false;
+      if (c === 0) open = (r === maze.start.r);
+      else if (c === cols) open = maze.exits.some(e => e.side === 'right' && e.cell.c === cols - 1 && e.cell.r === r);
+      else open = maze.open.has(mEdge(mKey(c - 1, r), mKey(c, r)));
+      if (!open) { const x = x0 + c * cell, y = y0 + r * cell; d += 'M' + x + ' ' + y + 'V' + (y + cell); }
+    }
+  }
+  return d;
+}
+
+function mazeSignMarkup(ex, index){
+  const label = ex.item.word;
+  const fs = label.length >= 11 ? 11.4 : (label.length >= 9 ? 12.8 : 13.8);
+  const w = Math.max(58, Math.ceil(label.length * fs * 0.6) + 20);
+  let tx, ty, tagD, accent, textX, textY, starX, starY, hitX, hitY, hitW, hitH;
+  if (ex.side === 'right') {
+    tx = MAZE.x0 + MAZE.cols * MAZE.cell + 10;
+    ty = MAZE.y0 + (ex.cell.r + 0.5) * MAZE.cell;
+    tagD = 'M0 -15 H' + (w - 5) + ' Q' + w + ' -15 ' + w + ' -10 V10 Q' + w + ' 15 ' + (w - 5) + ' 15 H0 L-11 0 Z';
+    accent = { x1:6, y1:-10, x2:w - 10, y2:-10 };
+    textX = (w - 2) / 2; textY = 5.1; starX = w - 16; starY = -25;
+    hitX = -16; hitY = -18; hitW = w + 20; hitH = 36;
+  } else {
+    tx = MAZE.x0 + (ex.cell.c + 0.5) * MAZE.cell;
+    ty = MAZE.y0 + MAZE.rows * MAZE.cell + 15;
+    const hw = w / 2;
+    tagD = 'M' + (-hw) + ' 0 H-8 L0 -11 L8 0 H' + hw + ' Q' + (hw + 5) + ' 0 ' + (hw + 5) + ' 5 V23 Q' + (hw + 5) + ' 28 ' + hw + ' 28 H' + (-hw) + ' Q' + (-hw - 5) + ' 28 ' + (-hw - 5) + ' 23 V5 Q' + (-hw - 5) + ' 0 ' + (-hw) + ' 0 Z';
+    accent = { x1:-hw + 8, y1:6, x2:hw - 8, y2:6 };
+    textX = 0; textY = 21.4; starX = hw - 14; starY = -27;
+    hitX = -hw - 8; hitY = -15; hitW = w + 16; hitH = 44;
+  }
+  return '<g class="maze-sign" data-exit-index="' + index + '" transform="translate(' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' +
+    '<rect class="hit" x="' + hitX + '" y="' + hitY + '" width="' + hitW + '" height="' + hitH + '"/>' +
+    '<path class="tag" d="' + tagD + '"/>' +
+    '<line class="tag-accent" x1="' + accent.x1 + '" y1="' + accent.y1 + '" x2="' + accent.x2 + '" y2="' + accent.y2 + '"/>' +
+    '<text x="' + textX + '" y="' + textY + '" text-anchor="middle" font-size="' + fs + '">' + esc(label) + '</text>' +
+    '<use class="sign-star" href="#icon-star" x="' + starX + '" y="' + starY + '" width="15" height="15"></use>' +
+  '</g>';
+}
+
+function setMazeTokenPos(x, y){
+  mazeState.token.x = x; mazeState.token.y = y;
+  const token = $('#mazeToken');
+  if (token) token.setAttribute('transform', 'translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ')');
+}
+function cancelMazeAnimations(){
+  if (mazeState.animId) { cancelAnimationFrame(mazeState.animId); mazeState.animId = 0; }
+  if (mazeState.timer) { clearTimeout(mazeState.timer); mazeState.timer = null; }
+}
+
+function animateMazeToken(points, duration, onDone){
+  const gen = mazeState.gen;
+  const finish = () => {
+    if (mazeState.gen !== gen) return;
+    const last = points[points.length - 1];
+    setMazeTokenPos(last.x, last.y);
+    onDone();
+  };
+  if (prefersReduced() || !duration || points.length < 2) { finish(); return; }
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < points.length - 1; i++) {
+    const a = points[i], b = points[i + 1];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (len > 0.01) { segs.push({ a, b, len }); total += len; }
+  }
+  if (!segs.length) { finish(); return; }
+  const t0 = performance.now();
+  const frame = now => {
+    if (mazeState.gen !== gen) return;
+    const t = Math.min(1, (now - t0) / duration);
+    const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    let d = ease * total, idx = 0;
+    while (idx < segs.length - 1 && d > segs[idx].len) { d -= segs[idx].len; idx++; }
+    const seg = segs[idx];
+    const k = seg.len ? clamp(d / seg.len, 0, 1) : 1;
+    setMazeTokenPos(seg.a.x + (seg.b.x - seg.a.x) * k, seg.a.y + (seg.b.y - seg.a.y) * k);
+    if (t < 1) mazeState.animId = requestAnimationFrame(frame);
+    else { mazeState.animId = 0; onDone(); }
+  };
+  mazeState.animId = requestAnimationFrame(frame);
+}
+
+function renderMaze(){
+  const st = mazeState, maze = st.maze, svg = $('#mazeSvg');
+  const wallsD = buildMazeWalls(maze);
+  const targetExit = st.exits.find(e => e.item.id === st.target.id);
+  const targetPath = targetExit ? st.solution.paths[mKey(targetExit.cell.c, targetExit.cell.r)] : null;
+  const solPts = targetPath ? mazeTokenPoints(targetPath, targetExit.side) : [];
+  const endPt = solPts.length ? solPts[solPts.length - 1] : { x:0, y:0 };
+  const home = mazeHomePoint();
+  st.token = { x:home.x, y:home.y };
+
+  svg.innerHTML =
+    '<path class="maze-walls" d="' + wallsD + '"/>' +
+    '<g class="maze-solution" aria-hidden="true">' +
+      '<polyline class="maze-solution-under" points="' + mazePointsAttr(solPts) + '"/>' +
+      '<polyline class="maze-solution-line" points="' + mazePointsAttr(solPts) + '"/>' +
+      '<circle cx="' + endPt.x.toFixed(1) + '" cy="' + endPt.y.toFixed(1) + '" r="14" fill="#d4a017" stroke="#1f2937" stroke-width="3"/>' +
+    '</g>' +
+    '<g class="maze-signs">' + st.exits.map((ex, i) => mazeSignMarkup(ex, i)).join('') + '</g>' +
+    '<g class="maze-token" id="mazeToken" transform="translate(' + home.x + ' ' + home.y + ')">' +
+      '<circle class="maze-token-disc" r="23"/>' +
+      '<circle class="maze-token-ring" r="19.5"/>' +
+      '<use id="mazeTokenArt" href="#' + st.target.art + '" x="-16" y="-16" width="32" height="32"></use>' +
+    '</g>';
+  svg.classList.remove('show-solution');
+}
+
+function mazeHintText(){
+  const st = mazeState;
+  if (!st.maze || !st.target) return 'Hint. Go right.';
+  const exit = st.exits.find(e => e.item.id === st.target.id);
+  if (!exit) return 'Hint. Go right.';
+  const path = st.solution.paths[mKey(exit.cell.c, exit.cell.r)];
+  if (!path || path.length < 2) return 'Hint. Go right.';
+  const dirs = [];
+  for (let i = 1; i < path.length; i++) {
+    const a = mParse(path[i - 1]), b = mParse(path[i]);
+    const word = DIR_WORDS[(b.c - a.c) + ',' + (b.r - a.r)];
+    if (word) dirs.push(word);
+    const deg = (st.maze.adj.get(path[i]) || []).length;
+    if (deg !== 2 || dirs.length >= 5) break;
+  }
+  if (!dirs.length) return 'Hint. Go right.';
+  return 'Hint. Go ' + dirs.join(', then ') + '.';
+}
+
+function renderMazeSide(){
+  const st = mazeState;
+  $('#mazeRoundNum').textContent = String(st.round + 1);
+  $('#mazeSteps').innerHTML = dotsHTML(8, st.round, st.round, st.solved);
+  $('#mazeHeadline').textContent = st.solved ? 'Found it!' : 'Trace to the word';
+  $('#mazeCopy').textContent = st.solved
+    ? 'One route, one word. Press Space when you are ready for the next maze.'
+    : 'Start at the picture token. Follow the corridor with your pen to the matching word sign.';
+  const targetArt = $('#mazeTargetArt');
+  if (targetArt && st.target) targetArt.innerHTML = artSVG(st.target);
+  $('#mazeTarget').hidden = st.solved;
+  $('#mazeReveal').hidden = !st.solved;
+  if (st.solved && st.target) $('#mazeSentence').textContent = sentence(st.target);
+  $('#mazeHint').hidden = !st.hinted || st.solved;
+  if (st.hinted) $('#mazeHint').textContent = st.hintText;
+  $('#mazeNext').hidden = !st.solved;
+  $('#mazeNextLabel').textContent = st.round === MAZE.totalRounds - 1 ? 'See results' : 'Next round';
+  $('#mazeHintBtn').hidden = false;
+  $('#mazeHintBtn').disabled = !st.solved && !st.hinted;
+  $('#mazeHintBtnLabel').textContent = st.solved ? 'Hear it again' : 'Hear hint';
+}
+
+function startMazeRound(round){
+  const st = mazeState;
+  st.gen += 1;
+  cancelMazeAnimations();
+  st.round = clamp(round, 0, MAZE.totalRounds - 1);
+  st.end = false;
+  $('#mazeEnd').hidden = true;
+  st.locked = false;
+  st.solved = false;
+  st.greyed = [];
+  st.hinted = false;
+  st.hintText = '';
+  const spec = mazeWordSpec(st.round);
+  st.spec = spec;
+  st.lastTargetId = spec.targetId;
+  st.target = ALL_BY_ID[spec.targetId];
+
+  let maze = null, exits = null, solution = null;
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const base = generateMaze(mazeExitCount(st.round));
+    const tagged = base.exits.map((ex, i) => ({ side:ex.side, cell:ex.cell, item:ALL_BY_ID[spec.wordIds[i]] }));
+    const trial = { cols:base.cols, rows:base.rows, start:base.start, parent:base.parent, children:base.children, adj:base.adj, open:base.open, exits:tagged };
+    const solved = solveMaze(trial);
+    if (solved.ok) { maze = trial; exits = tagged; solution = solved; break; }
+  }
+  maze = maze || generateMaze(mazeExitCount(st.round));
+  if (!exits) exits = maze.exits.map((ex, i) => ({ side:ex.side, cell:ex.cell, item:ALL_BY_ID[spec.wordIds[i]] }));
+  if (!solution) solution = solveMaze(Object.assign({}, maze, { exits }));
+  st.maze = maze; st.exits = exits; st.solution = solution;
+  renderMaze();
+  renderMazeSide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function startMazeAll(){
+  mazeState.hintsTotal = 0;
+  mazeState.lastTargetId = null;
+  startMazeRound(0);
+}
+
+function mazeNextRound(){
+  const st = mazeState;
+  if (!st.solved || st.locked) return;
+  if (st.round >= MAZE.totalRounds - 1) {
+    st.end = true;
+    $('#mazeEndScore').textContent = '8 routes found';
+    $('#mazeEndSub').textContent = st.hintsTotal === 0
+      ? 'Every picture found its word, with no hints.'
+      : 'Every picture found its word. Hints used: ' + st.hintsTotal + '.';
+    $('#mazeEnd').hidden = false;
+    if (typeof updateTeacherBar === 'function') updateTeacherBar();
+    return;
+  }
+  startMazeRound(st.round + 1);
+}
+
+function mazePrimary(){
+  const st = mazeState;
+  if (st.end) { startMazeAll(); return; }
+  if (st.solved) mazeNextRound();
+}
+function mazeNew(){
+  if (mazeState.end) { startMazeAll(); return; }
+  startMazeRound(mazeState.round);
+}
+function mazeReplayHint(){
+  const st = mazeState;
+  if (st.end) return;
+  if (st.solved) { say(sentence(st.target)); return; }
+  if (st.hinted && st.hintText) say(st.hintText);
+  else lowTone();
+}
+
+function mazeClickExit(index){
+  const st = mazeState;
+  if (st.locked || st.solved || st.end) return;
+  const ex = st.exits[index];
+  if (!ex || !st.solution) return;
+  const path = st.solution.paths[mKey(ex.cell.c, ex.cell.r)];
+  if (!path) return;
+  const pts = mazeTokenPoints(path, ex.side);
+  const gen = st.gen;
+  const dur = prefersReduced() ? 0 : clamp((pts.length - 1) * 52, 260, 700);
+  st.locked = true;
+  cancelMazeAnimations();
+
+  if (ex.item.id === st.target.id) {
+    animateMazeToken(pts, dur, () => {
+      if (st.gen !== gen) return;
+      st.locked = false;
+      st.solved = true;
+      const el = $('#mazeSvg').querySelector('.maze-sign[data-exit-index="' + index + '"]');
+      if (el) el.classList.add('correct');
+      chime();
+      renderMazeSide();
+      if (typeof updateTeacherBar === 'function') updateTeacherBar();
+      say(sentence(st.target));
+    });
+    return;
+  }
+
+  animateMazeToken(pts, dur, () => {
+    if (st.gen !== gen) return;
+    const el = $('#mazeSvg').querySelector('.maze-sign[data-exit-index="' + index + '"]');
+    if (!st.greyed.includes(index) && st.greyed.length < 2) {
+      st.greyed.push(index);
+      if (el) el.classList.add('wrong');
+    } else if (el) {
+      el.classList.remove('wrong-flash');
+      void el.getBoundingClientRect();
+      el.classList.add('wrong-flash');
+      setTimeout(() => { if (el && !el.classList.contains('wrong')) el.classList.remove('wrong-flash'); }, 320);
+    }
+    lowTone();
+    let offer = false;
+    if (st.greyed.length >= 2 && !st.hinted) {
+      st.hinted = true;
+      st.hintText = mazeHintText();
+      st.hintsTotal += 1;
+      offer = true;
+    }
+    renderMazeSide();
+    if (typeof updateTeacherBar === 'function') updateTeacherBar();
+    if (offer) say(st.hintText);
+    st.timer = setTimeout(() => {
+      st.timer = null;
+      if (st.gen !== gen) return;
+      const back = pts.slice().reverse();
+      animateMazeToken(back, clamp(dur * 0.62, 160, 460), () => {
+        if (st.gen !== gen) return;
+        const home = pts[0];
+        setMazeTokenPos(home.x, home.y);
+        st.locked = false;
+        if (typeof updateTeacherBar === 'function') updateTeacherBar();
+      });
+    }, offer ? 380 : 160);
+  });
+}
+
+function mazeShowSolution(on){
+  const svg = $('#mazeSvg');
+  if (!svg) return;
+  svg.classList.toggle('show-solution', !!on && activeTab === 'maze' && !mazeState.end);
+}
+function mazeHideSolution(){
+  const svg = $('#mazeSvg');
+  if (svg) svg.classList.remove('show-solution');
+}
+
+function initMaze(){
+  $('#mazeNew').addEventListener('click', mazeNew);
+  $('#mazeNext').addEventListener('click', mazeNextRound);
+  $('#mazeHintBtn').addEventListener('click', mazeReplayHint);
+  $('#mazeAgain').addEventListener('click', startMazeAll);
+  $('#mazeSvg').addEventListener('click', ev => {
+    const sign = ev.target.closest('.maze-sign');
+    if (sign) mazeClickExit(Number(sign.dataset.exitIndex));
+  });
+  startMazeAll();
+}
+
+/* Exposed for the one short Playwright smoke pass. */
+window.MazeApp = {
+  generate: generateMaze,
+  solve: solveMaze,
+  getState: () => ({ maze: mazeState.maze, exits: mazeState.exits, solution: mazeState.solution, round: mazeState.round })
+};
+
+/* ============================================================
+   TAB 4 · MYSTERY WINDOW
+   ============================================================ */
+function mysteryConfig(round){
+  if (round < 2) return { r:46, drift:false, ampX:0, ampY:0, speed:0 };
+  if (round < 4) return { r:40, drift:false, ampX:0, ampY:0, speed:0 };
+  if (round < 6) return { r:34, drift:true, ampX:150, ampY:84, speed:0.00036 };
+  return { r:29, drift:true, ampX:190, ampY:98, speed:0.0005 };
+}
+
+const mysteryState = {
+  rounds:[], round:0, item:null, guesses:0, totalGuesses:0, revealed:false, end:false,
+  raf:0, noTimer:null, cfg:null,
+  hole:{ x:360, y:240, r:46, targetX:360, targetY:240, manualUntil:0, start:0 }
+};
+
+function mysterySetHole(x, y, r){
+  const h = mysteryState.hole;
+  h.x = x; h.y = y; h.r = r;
+  const mask = $('#mysteryMaskHole');
+  if (mask) { mask.setAttribute('cx', x.toFixed(1)); mask.setAttribute('cy', y.toFixed(1)); mask.setAttribute('r', r.toFixed(1)); }
+  const rr = (r + 4).toFixed(1);
+  ['mysteryRimOuter', 'mysteryRimInner'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.setAttribute('cx', x.toFixed(1)); el.setAttribute('cy', y.toFixed(1)); el.setAttribute('r', rr); }
+  });
+}
+
+function mysteryResetHole(){
+  const st = mysteryState, h = st.hole, cfg = st.cfg;
+  h.targetX = 360; h.targetY = 240; h.manualUntil = 0; h.start = performance.now();
+  mysterySetHole(360, 240, cfg.r);
+}
+
+function mysteryTick(now){
+  const st = mysteryState;
+  if (activeTab !== 'mystery') { st.raf = 0; return; }
+  const h = st.hole, cfg = st.cfg;
+  if (!st.revealed && !st.end && cfg) {
+    let tx = h.targetX, ty = h.targetY;
+    if (cfg.drift && now > h.manualUntil && !prefersReduced()) {
+      const t = Math.max(0, now - h.start) * cfg.speed;
+      tx = 360 + cfg.ampX * Math.sin(t);
+      ty = 240 + cfg.ampY * Math.sin(t * 1.6);
+    }
+    tx = clamp(tx, cfg.r + 34, 720 - cfg.r - 34);
+    ty = clamp(ty, cfg.r + 26, 480 - cfg.r - 26);
+    const k = prefersReduced() ? 1 : 0.16;
+    h.x += (tx - h.x) * k;
+    h.y += (ty - h.y) * k;
+    mysterySetHole(h.x, h.y, cfg.r);
+  }
+  st.raf = requestAnimationFrame(mysteryTick);
+}
+
+function initMystery(){
+  $('#mysteryAskBtn').addEventListener('click', mysteryReplay);
+  $('#mysteryNoBtn').addEventListener('click', mysteryNo);
+  $('#mysteryRevealBtn').addEventListener('click', mysteryPrimary);
+  $('#mysteryAgain').addEventListener('click', mysteryStart);
+  $('#mysteryVisual').addEventListener('pointermove', mysteryPointerMove);
+  mysteryStart();
+}
+
+function mysteryStart(){
+  const st = mysteryState;
+  st.rounds = shuffle(CORE).slice(0, 8);
+  st.round = 0;
+  st.totalGuesses = 0;
+  st.end = false;
+  $('#mysteryEnd').hidden = true;
+  mysteryLoadRound();
+}
+
+function mysteryLoadRound(){
+  const st = mysteryState;
+  st.item = st.rounds[st.round];
+  st.guesses = 0;
+  st.revealed = false;
+  st.cfg = mysteryConfig(st.round);
+  const frame = $('#mysteryFrame');
+  frame.classList.remove('revealed', 'no-flash');
+  $('#mysteryArt').setAttribute('href', '#' + st.item.art);
+  mysteryResetHole();
+  renderMysterySide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function renderMysterySide(){
+  const st = mysteryState;
+  if (!st.item) return;
+  $('#mysteryRoundNum').textContent = String(st.round + 1);
+  $('#mysterySteps').innerHTML = dotsHTML(8, st.round, st.round, st.revealed);
+  $('#mysteryGuesses').textContent = String(st.guesses);
+  $('#mysteryRevealBox').hidden = !st.revealed;
+  if (st.revealed) $('#mysterySentence').textContent = sentence(st.item);
+  $('#mysteryAskLabel').textContent = st.revealed ? 'Hear the sentence' : 'Ask “What’s this?”';
+  $('#mysteryRevealLabel').textContent = st.revealed
+    ? (st.round === 7 ? 'See results' : 'Next picture')
+    : 'Reveal picture';
+  $('#mysteryNoBtn').disabled = st.revealed;
+  $('#mysteryCopy').textContent = st.revealed
+    ? 'The black cover lifts. Read it together, then move on.'
+    : 'Move the window over the picture. She guesses: “It’s a ___.”';
+}
+
+function mysteryPrimary(){
+  const st = mysteryState;
+  if (st.end) { mysteryStart(); return; }
+  if (st.revealed) { mysteryNext(); return; }
+  mysteryReveal();
+}
+
+function mysteryReveal(){
+  const st = mysteryState;
+  if (st.end || !st.item) return;
+  if (st.revealed) { mysteryNext(); return; }
+  st.revealed = true;
+  st.totalGuesses += st.guesses;
+  $('#mysteryFrame').classList.add('revealed');
+  renderMysterySide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+  say(sentence(st.item));
+}
+
+function mysteryNext(){
+  const st = mysteryState;
+  if (!st.revealed) return;
+  if (st.round >= 7) {
+    st.end = true;
+    $('#mysteryEndScore').textContent = st.totalGuesses + (st.totalGuesses === 1 ? ' guess' : ' guesses');
+    $('#mysteryEndSub').textContent = 'for all eight pictures. Fewer guesses is better!';
+    $('#mysteryEnd').hidden = false;
+    if (typeof updateTeacherBar === 'function') updateTeacherBar();
+    return;
+  }
+  st.round += 1;
+  mysteryLoadRound();
+}
+
+function mysteryNo(){
+  const st = mysteryState;
+  if (st.revealed || st.end || !st.item) return;
+  st.guesses += 1;
+  lowTone();
+  const frame = $('#mysteryFrame');
+  frame.classList.remove('no-flash');
+  void frame.offsetWidth;
+  frame.classList.add('no-flash');
+  if (st.noTimer) clearTimeout(st.noTimer);
+  st.noTimer = setTimeout(() => { frame.classList.remove('no-flash'); st.noTimer = null; }, 400);
+  renderMysterySide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function mysteryReplay(){
+  const st = mysteryState;
+  if (st.end || !st.item) return;
+  say(st.revealed ? sentence(st.item) : 'What\'s this?');
+}
+
+function mysteryPointerMove(ev){
+  const st = mysteryState;
+  if (activeTab !== 'mystery' || st.revealed || st.end || !st.cfg) return;
+  const svg = $('#mysterySvg');
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const x = (ev.clientX - rect.left) / rect.width * 720;
+  const y = (ev.clientY - rect.top) / rect.height * 480;
+  const h = st.hole, r = st.cfg.r;
+  h.targetX = clamp(x, r + 34, 720 - r - 34);
+  h.targetY = clamp(y, r + 26, 480 - r - 26);
+  h.manualUntil = performance.now() + 1600;
+}
+
+function mysteryNudge(dx, dy){
+  const st = mysteryState;
+  if (activeTab !== 'mystery' || st.revealed || st.end || !st.cfg) return;
+  const h = st.hole, r = st.cfg.r, now = performance.now();
+  const manual = h.manualUntil > now;
+  const baseX = (manual || !st.cfg.drift) ? h.targetX : h.x;
+  const baseY = (manual || !st.cfg.drift) ? h.targetY : h.y;
+  h.targetX = clamp(baseX + dx, r + 34, 720 - r - 34);
+  h.targetY = clamp(baseY + dy, r + 26, 480 - r - 26);
+  h.manualUntil = now + 1800;
+}
+
+function mysteryOnEnter(){
+  const st = mysteryState;
+  if (!st.cfg) return;
+  if (!st.raf) st.raf = requestAnimationFrame(mysteryTick);
+  mysterySetHole(st.hole.x, st.hole.y, st.cfg.r);
+}
+function mysteryOnLeave(){
+  const st = mysteryState;
+  if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+}
+
+/* ============================================================
+   TAB 5 · PEN BINGO
+   ============================================================ */
+const BINGO_LINES = [
+  { name:'top row',       idx:[0,1,2], coords:[50,50,250,50] },
+  { name:'middle row',    idx:[3,4,5], coords:[50,150,250,150] },
+  { name:'bottom row',    idx:[6,7,8], coords:[50,250,250,250] },
+  { name:'left column',   idx:[0,3,6], coords:[50,50,50,250] },
+  { name:'middle column', idx:[1,4,7], coords:[150,50,150,250] },
+  { name:'right column',  idx:[2,5,8], coords:[250,50,250,250] },
+  { name:'diagonal',      idx:[0,4,8], coords:[50,50,250,250] },
+  { name:'diagonal',      idx:[2,4,6], coords:[250,50,50,250] }
+];
+
+const bingoState = {
+  cardNo:1, grid:[], calls:[], callIndex:-1, chip:false, confirmed:false,
+  winning:null, note:''
+};
+
+function bingoBuild(){
+  const support = shuffle(SUPPORT);
+  const gridSupport = support[0];
+  const extraSupport = support[1];
+  bingoState.grid = shuffle(CORE.concat([gridSupport]));
+  bingoState.calls = shuffle(CORE.concat([gridSupport, extraSupport]));
+  bingoState.callIndex = -1;
+  bingoState.chip = false;
+  bingoState.confirmed = false;
+  bingoState.winning = null;
+  bingoState.note = '';
+}
+
+function bingoCalledIds(){
+  return new Set(bingoState.calls.slice(0, bingoState.callIndex + 1).map(i => i.id));
+}
+function bingoLines(){
+  const st = bingoState;
+  const called = bingoCalledIds();
+  const out = [];
+  BINGO_LINES.forEach((line, order) => {
+    const items = line.idx.map(i => st.grid[i]);
+    if (items.every(it => called.has(it.id))) {
+      const at = Math.max.apply(null, items.map(it => st.calls.findIndex(c => c.id === it.id))) + 1;
+      out.push({ line, order, at });
+    }
+  });
+  return out.sort((a, b) => a.at - b.at || a.order - b.order);
+}
+
+function initBingo(){
+  bingoBuild();
+  $('#bingoCall').addEventListener('click', bingoCallNext);
+  $('#bingoReplay').addEventListener('click', bingoReplay);
+  $('#bingoPeek').addEventListener('click', bingoPeek);
+  $('#bingoConfirm').addEventListener('click', bingoConfirm);
+  $('#bingoNew').addEventListener('click', bingoNewCard);
+  $('#bingoHistory').addEventListener('click', ev => {
+    const btn = ev.target.closest('.call-chip');
+    if (btn) bingoReplayAt(Number(btn.dataset.callIndex));
+  });
+  renderBingo(true);
+}
+
+function renderBingo(rebuildGrid){
+  const st = bingoState;
+  if (rebuildGrid) {
+    $('#bingoGrid').innerHTML = st.grid.map((item, idx) =>
+      '<div class="bingo-cell" data-bingo-cell="' + idx + '">' + artSVG(item) + '</div>'
+    ).join('');
+  }
+  updateBingoChip();
+  const lineSvg = $('#bingoLineSvg');
+  if (st.confirmed && st.winning) {
+    const c = st.winning.coords;
+    lineSvg.innerHTML =
+      '<line class="under" x1="' + c[0] + '" y1="' + c[1] + '" x2="' + c[2] + '" y2="' + c[3] + '"/>' +
+      '<line class="over" x1="' + c[0] + '" y1="' + c[1] + '" x2="' + c[2] + '" y2="' + c[3] + '"/>';
+  } else {
+    lineSvg.innerHTML = '';
+  }
+  renderBingoMeta();
+}
+
+function updateBingoChip(){
+  const st = bingoState;
+  const chip = $('#bingoChip');
+  if (st.chip && st.callIndex >= 0 && !st.confirmed) {
+    chip.innerHTML = '<small>Called word · W hides it</small>' + esc(st.calls[st.callIndex].word);
+    chip.hidden = false;
+  } else {
+    chip.hidden = true;
+    chip.innerHTML = '';
+  }
+}
+
+function bingoStatusLine(lines){
+  const st = bingoState;
+  if (st.note) return st.note;
+  if (st.confirmed) return 'Bingo! Press N for a new card.';
+  if (st.callIndex < 0) return 'Press C to call the first word. She rings its picture with the pen.';
+  if (st.callIndex >= st.calls.length - 1) return 'All 10 words called. Check for a line, then confirm Bingo.';
+  if (lines.length) return 'A line is called! When she says Bingo, press B to confirm.';
+  return 'Word called. She rings it on the card. Press W to peek.';
+}
+
+function renderBingoMeta(){
+  const st = bingoState;
+  const lines = bingoLines();
+  const called = st.calls.slice(0, st.callIndex + 1);
+  const showText = st.confirmed || st.callIndex >= st.calls.length - 1;
+
+  $('#bingoCardNo').textContent = String(st.cardNo);
+  $('#bingoHeadline').textContent = st.confirmed ? 'Bingo!' : 'Listen & ring';
+  $('#bingoStatus').textContent = bingoStatusLine(lines);
+  $('#bingoCount').textContent = called.length + ' / ' + st.calls.length;
+
+  const callBtn = $('#bingoCall');
+  callBtn.disabled = st.confirmed || st.callIndex >= st.calls.length - 1;
+  $('#bingoReplay').disabled = st.callIndex < 0;
+  $('#bingoPeek').disabled = st.callIndex < 0 || st.confirmed;
+
+  const confirmBtn = $('#bingoConfirm');
+  confirmBtn.classList.toggle('ready', !st.confirmed && lines.length > 0);
+  confirmBtn.disabled = st.confirmed;
+  confirmBtn.setAttribute('aria-disabled', st.confirmed ? 'true' : 'false');
+  const lineNote = $('#bingoLineNote');
+  if (st.confirmed) lineNote.textContent = 'Line drawn. This card is finished.';
+  else if (lines.length) lineNote.textContent = 'Line ready — press B when she says Bingo.';
+  else if (st.callIndex < 0) lineNote.textContent = 'A line needs three called pictures in a row.';
+  else lineNote.textContent = 'Keep calling until three called pictures make a line.';
+
+  const hist = $('#bingoHistory');
+  if (!called.length) {
+    hist.innerHTML = '<span class="history-empty">No calls yet. Press C.</span>';
+  } else {
+    hist.innerHTML = called.map((item, i) => {
+      const cls = 'call-chip' + (i === st.callIndex ? ' current' : '');
+      const wordPart = showText ? '<span class="chip-word">' + esc(item.word) + '</span>' : '';
+      const label = 'Replay call ' + (i + 1) + (showText ? ': ' + esc(item.word) : '');
+      const numPart = showText ? '' : '<span class="chip-num">' + (i + 1) + '</span>';
+      return '<button class="' + cls + '" type="button" data-call-index="' + i + '" aria-label="' + label + '" title="Replay call ' + (i + 1) + '">' +
+        '<svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg>' + wordPart + numPart +
+      '</button>';
+    }).join('');
+  }
+
+  const win = $('#bingoWin');
+  win.hidden = !st.confirmed;
+  if (st.confirmed) $('#bingoWinText').textContent = 'Line drawn in red. Card ' + st.cardNo + ' is finished — press N for a new card.';
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function bingoCallNext(){
+  const st = bingoState;
+  if (st.confirmed) {
+    lowTone(); st.note = 'Bingo is confirmed. Press N for a new card.'; renderBingoMeta(); return;
+  }
+  if (st.callIndex >= st.calls.length - 1) {
+    lowTone(); st.note = 'All words are called. Press N for a new card.'; renderBingoMeta(); return;
+  }
+  st.callIndex += 1;
+  st.chip = false;
+  st.note = '';
+  updateBingoChip();
+  renderBingoMeta();
+  say(st.calls[st.callIndex].word);
+}
+
+function bingoReplay(){
+  const st = bingoState;
+  if (st.callIndex < 0) {
+    lowTone(); st.note = 'Call a word first (C).'; renderBingoMeta(); return;
+  }
+  say(st.calls[st.callIndex].word);
+}
+
+function bingoReplayAt(index){
+  const st = bingoState;
+  if (!Number.isFinite(index) || index < 0 || index > st.callIndex) return;
+  say(st.calls[index].word);
+}
+
+function bingoPeek(){
+  const st = bingoState;
+  if (st.callIndex < 0) {
+    lowTone(); st.note = 'Call a word first (C).'; renderBingoMeta(); return;
+  }
+  if (st.confirmed) {
+    lowTone(); st.note = 'Bingo is confirmed. Press N for a new card.'; renderBingoMeta(); return;
+  }
+  st.chip = !st.chip;
+  updateBingoChip();
+}
+
+function bingoConfirm(){
+  const st = bingoState;
+  if (st.confirmed) {
+    lowTone(); st.note = 'Bingo is already confirmed. Press N for a new card.'; renderBingoMeta(); return;
+  }
+  const lines = bingoLines();
+  if (!lines.length) {
+    lowTone(); st.note = 'No complete line yet. Call another word (C).'; renderBingoMeta(); return;
+  }
+  st.winning = lines[0].line;
+  st.confirmed = true;
+  st.chip = false;
+  st.note = '';
+  chime();
+  renderBingo(false);
+  say('Bingo!');
+}
+
+function bingoNewCard(){
+  const st = bingoState;
+  st.cardNo += 1;
+  bingoBuild();
+  renderBingo(true);
+}
+
+/* ============================================================
+   TAB 6 · DRAW IT FIRST
+   ============================================================ */
+const drawState = { item:null, revealed:false };
+
+function initDraw(){
+  const side = $('#drawSide');
+  side.addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-draw-action]');
+    if (!btn) return;
+    const act = btn.dataset.drawAction;
+    if (act === 'random') drawRandom();
+    else if (act === 'reveal') drawReveal();
+    else if (act === 'next') drawNext();
+    else if (act === 'replay') drawReplay();
+  });
+  side.addEventListener('change', ev => {
+    const sel = ev.target.closest('#drawPick');
+    if (!sel) return;
+    const id = sel.value;
+    sel.value = '';
+    if (id) drawPickWord(id);
+    sel.blur();
+  });
+  renderDrawSide();
+}
+
+function drawPickerMarkup(){
+  return '<div class="draw-picker">' +
+    '<label for="drawPick">Teacher word picker</label>' +
+    '<select id="drawPick" class="select">' +
+      '<option value="">Pick a word…</option>' +
+      CORE.map(item => '<option value="' + item.id + '">' + esc(item.word) + '</option>').join('') +
+    '</select>' +
+  '</div>';
+}
+function drawDetailsPickerMarkup(){
+  return '<details class="draw-picker-details">' +
+    '<summary>Pick a different word</summary>' +
+    '<select id="drawPick" class="select">' +
+      '<option value="">Pick a word…</option>' +
+      CORE.map(item => '<option value="' + item.id + '">' + esc(item.word) + '</option>').join('') +
+    '</select>' +
+  '</details>';
+}
+
+function renderDrawSide(){
+  const st = drawState;
+  const side = $('#drawSide');
+  const layout = $('#drawLayout');
+  if (!side || !layout) return;
+  layout.classList.toggle('revealed', st.revealed && !!st.item);
+
+  if (!st.item) {
+    side.innerHTML =
+      '<p class="round-kicker">Draw it first</p>' +
+      '<h2>Listen. Draw.</h2>' +
+      '<p class="draw-lead">Choose a word for her. It stays hidden while she draws on the paper.</p>' +
+      drawPickerMarkup() +
+      '<div class="draw-actions">' +
+        '<button class="btn btn-primary btn-big" type="button" data-draw-action="random"><svg class="ic" aria-hidden="true"><use href="#icon-pen"></use></svg> Random word <kbd>D</kbd></button>' +
+        '<button class="btn" type="button" data-draw-action="reveal" disabled><svg class="ic" aria-hidden="true"><use href="#icon-eye"></use></svg> Reveal picture <kbd>Space</kbd></button>' +
+      '</div>' +
+      '<p class="side-tip">She draws with the Zoom pen on the paper. Nothing appears on her side until you reveal.</p>';
+    return;
+  }
+
+  if (!st.revealed) {
+    side.innerHTML =
+      '<p class="round-kicker">Listen &amp; draw</p>' +
+      '<h2>Draw it first</h2>' +
+      '<p class="draw-lead">The word is chosen and stays hidden. She draws what she hears.</p>' +
+      '<div class="draw-listen-mark"><svg class="ic" aria-hidden="true"><use href="#icon-speaker"></use></svg><span>Word chosen — listen and draw</span></div>' +
+      '<div class="draw-actions">' +
+        '<button class="btn btn-primary btn-big" type="button" data-draw-action="replay"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Hear the word again <kbd>R</kbd></button>' +
+        '<button class="btn" type="button" data-draw-action="reveal"><svg class="ic" aria-hidden="true"><use href="#icon-eye"></use></svg> Reveal picture <kbd>Space</kbd></button>' +
+      '</div>' +
+      drawDetailsPickerMarkup() +
+      '<p class="side-tip">Keep the paper in place. Revealing shows the picture beside her drawing, so she can compare.</p>';
+    return;
+  }
+
+  side.innerHTML =
+    '<p class="round-kicker">Compare</p>' +
+    '<h2>Look and compare</h2>' +
+    '<p class="draw-lead">Her drawing is on the left. Here is the picture for comparison.</p>' +
+    '<div class="draw-reveal-art">' + artSVG(st.item) + '</div>' +
+    '<p class="draw-sentence">' + esc(sentence(st.item)) + '</p>' +
+    '<div class="draw-actions">' +
+      '<button class="btn btn-primary btn-big" type="button" data-draw-action="next"><svg class="ic" aria-hidden="true"><use href="#icon-next"></use></svg> Next <kbd>Space</kbd></button>' +
+      '<button class="btn" type="button" data-draw-action="replay"><svg class="ic" aria-hidden="true"><use href="#icon-replay"></use></svg> Hear it again <kbd>R</kbd></button>' +
+    '</div>' +
+    '<p class="side-tip">Next clears the picture and leaves the paper exactly where it is for the next word.</p>';
+}
+
+function drawPickWord(id){
+  const item = CORE_BY_ID[id];
+  if (!item) return;
+  drawState.item = item;
+  drawState.revealed = false;
+  renderDrawSide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+  say(drawPhrase(item));
+}
+
+function drawRandom(){
+  const pool = CORE.filter(item => !drawState.item || item.id !== drawState.item.id);
+  const pick = pool[Math.floor(Math.random() * pool.length)] || CORE[0];
+  drawPickWord(pick.id);
+}
+
+function drawReveal(){
+  const st = drawState;
+  if (!st.item) { lowTone(); return; }
+  if (st.revealed) { drawNext(); return; }
+  st.revealed = true;
+  renderDrawSide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+  say(sentence(st.item));
+}
+
+function drawNext(){
+  const st = drawState;
+  if (!st.item) return;
+  st.item = null;
+  st.revealed = false;
+  renderDrawSide();
+  if (typeof updateTeacherBar === 'function') updateTeacherBar();
+}
+
+function drawReplay(){
+  const st = drawState;
+  if (!st.item) { lowTone(); return; }
+  say(st.revealed ? sentence(st.item) : drawPhrase(st.item));
+}
+
+function drawPrimary(){
+  const st = drawState;
+  if (!st.item) { lowTone(); return; }
+  if (st.revealed) drawNext();
+  else drawReveal();
+}
+
+/* ============================================================
+   SHELL: routing, teacher bar, settings, keyboard
+   ============================================================ */
+const TAB_ORDER = ['flashcards', 'listening', 'maze', 'mystery', 'bingo', 'draw'];
+const TAB_LABELS = {
+  flashcards:'Flashcards', listening:'Listening', maze:'Maze',
+  mystery:'Mystery window', bingo:'Pen bingo', draw:'Draw it first'
+};
+
+function tbKeys(pairs){
+  return pairs.map(p => '<span class="tb-key"><kbd>' + p[0] + '</kbd>' + p[1] + '</span>').join('');
+}
+
+function teacherInfo(tab){
+  if (tab === 'listening') {
+    const st = listenState, cur = curListen();
+    let round, next;
+    if (st.end) {
+      round = 'Complete';
+      next = 'Review the score, then press Space or click Play again.';
+    } else {
+      round = 'Round ' + (st.round + 1) + ' / 8';
+      if (st.solved) next = 'Picture found. Press Space for the next sentence.';
+      else if (cur && cur.silhouette) next = 'Press Space to play the sentence. Click the silhouette she chooses.';
+      else next = 'Press Space to play the sentence. Click the picture she chooses.';
+    }
+    return { tab:'Listening', round, next, keys:tbKeys([['Space','Play / Next'], ['R','Replay']]) };
+  }
+  if (tab === 'maze') {
+    const st = mazeState;
+    let round, next;
+    if (st.end) {
+      round = 'Complete';
+      next = 'Review the score, then press Space or click Play again.';
+    } else {
+      round = 'Round ' + (st.round + 1) + ' / 8';
+      if (st.solved) next = 'Found it. Press Space for the next maze.';
+      else if (st.hinted) next = 'Two misses — the hint is given. Press R to repeat it, or click the sign she traces.';
+      else next = 'She traces with the pen. Click the sign where she stops. Hold H to peek at the route.';
+    }
+    const rLabel = (!st.end && st.solved) ? 'Hear sentence' : 'Hint';
+    return { tab:'Maze', round, next, keys:tbKeys([['Space','Next'], ['N','New maze'], ['R',rLabel], ['H','Peek']]) };
+  }
+  if (tab === 'mystery') {
+    const st = mysteryState;
+    let round, next;
+    if (st.end) {
+      round = 'Complete';
+      next = 'Review the guesses, then press Space or click Play again.';
+    } else {
+      round = 'Round ' + (st.round + 1) + ' / 8';
+      if (st.revealed) next = 'Revealed. Press Space for the next picture.';
+      else next = 'Move the window. She guesses. Press X for a wrong guess, Space to reveal.';
+    }
+    return { tab:'Mystery window', round, next, keys:tbKeys([['Space','Reveal / Next'], ['X','Wrong guess'], ['R','Ask / Hear'], ['Arrows','Nudge']]) };
+  }
+  if (tab === 'bingo') {
+    const st = bingoState;
+    const lines = bingoLines();
+    const called = st.callIndex + 1;
+    let round, next;
+    if (st.confirmed) {
+      round = 'Bingo!';
+      next = 'Bingo confirmed. Press N for a new card.';
+    } else {
+      round = 'Card ' + st.cardNo + ' · ' + called + ' / ' + st.calls.length + ' called';
+      if (lines.length) next = 'A line is called. When she says Bingo, press B to confirm.';
+      else if (st.callIndex >= st.calls.length - 1) next = 'All words called. Press N for a new card.';
+      else next = 'Press C to call the next word. She rings its picture with the pen.';
+    }
+    return { tab:'Pen bingo', round, next, keys:tbKeys([['C','Call'], ['R','Replay'], ['W','Peek'], ['B','Confirm'], ['N','New']]) };
+  }
+  if (tab === 'draw') {
+    const st = drawState;
+    let round, next;
+    if (!st.item) {
+      round = 'Paper ready';
+      next = 'Pick a word from the list, or press D for a random word. It stays hidden.';
+    } else if (!st.revealed) {
+      round = 'Drawing';
+      next = 'She draws on the paper. Press R to repeat the word. Press Space to reveal the picture.';
+    } else {
+      round = 'Compare';
+      next = 'Compare the picture with her drawing. Press Space for the next word.';
+    }
+    return { tab:'Draw it first', round, next, keys:tbKeys([['D','Random word'], ['R','Hear again'], ['Space','Reveal / Next']]) };
+  }
+  const seen = CORE.filter(item => flashState.cards[item.id] && flashState.cards[item.id].seen).length;
+  return {
+    tab:'Flashcards',
+    round: seen + ' / 8 seen',
+    next: flashState.silhouette
+      ? 'Recall round: click a card or press 1–8 to reveal one name and hear it.'
+      : 'Click a card or press 1–8 to hear the word and show it. The stars grow the answer.',
+    keys:tbKeys([['1–8','Card'], ['S','Silhouette'], ['A','All names'], ['R','Replay']])
+  };
+}
+/* tiny safe alias used only by the teacher-bar text */
+function curListen(){ return listenState.rounds.length ? listenState.rounds[listenState.round] : null; }
+
+function updateTeacherBar(){
+  const tabEl = $('#tbTab');
+  if (!tabEl) return;
+  const info = teacherInfo(activeTab);
+  tabEl.textContent = info.tab;
+  const roundEl = $('#tbRound');
+  roundEl.textContent = info.round;
+  const nextEl = $('#tbNext');
+  nextEl.textContent = info.next;
+  nextEl.title = info.next;
+  $('#tbKeys').innerHTML = info.keys;
+}
+
+function toggleTeacherBar(){
+  const off = document.body.classList.toggle('teacher-off');
+  const btn = $('#teacherToggle');
+  if (btn) btn.setAttribute('aria-pressed', off ? 'false' : 'true');
+}
+
+function openSettings(){
+  const panel = $('#settingsPanel');
+  panel.hidden = false;
+  $('#settingsToggle').setAttribute('aria-expanded', 'true');
+  loadKokoroVoices();
+  refreshKokoroHealth(false);
+}
+function closeSettings(){
+  const panel = $('#settingsPanel');
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  $('#settingsToggle').setAttribute('aria-expanded', 'false');
+}
+function toggleSettings(){
+  if ($('#settingsPanel').hidden) openSettings(); else closeSettings();
+}
+
+function applyRoute(tab){
+  if (!TAB_ORDER.includes(tab)) tab = 'flashcards';
+  if (activeTab === 'mystery' && tab !== 'mystery') mysteryOnLeave();
+  if (tab !== 'maze') mazeHideSolution();
+  activeTab = tab;
+  $$('.tab').forEach(sec => sec.classList.toggle('active', sec.dataset.tab === tab));
+  $$('.tab-link').forEach(link => {
+    const on = link.dataset.tab === tab;
+    link.classList.toggle('active', on);
+    if (on) link.setAttribute('aria-current', 'page'); else link.removeAttribute('aria-current');
+  });
+  stopSpeech();
+  hideFallback();
+  closeSettings();
+  if (tab === 'mystery') mysteryOnEnter();
+  if (tab === 'maze') mazeHideSolution();
+  updateTeacherBar();
+}
+
+function routeTo(tab){
+  if (!TAB_ORDER.includes(tab)) tab = 'flashcards';
+  if (location.hash !== '#' + tab) location.hash = tab;
+  else applyRoute(tab);
+}
+
+function bindShell(){
+  $$('a[data-tab]').forEach(a => {
+    a.addEventListener('click', ev => {
+      ev.preventDefault();
+      routeTo(a.dataset.tab);
+    });
+  });
+  window.addEventListener('hashchange', () => applyRoute(location.hash.slice(1)));
+
+  $('#teacherToggle').addEventListener('click', toggleTeacherBar);
+
+  $('#settingsToggle').addEventListener('click', ev => { ev.stopPropagation(); toggleSettings(); });
+  $('#settingsClose').addEventListener('click', closeSettings);
+  $('#voiceSelect').addEventListener('change', ev => {
+    kokoro.voice = ev.target.value || DEFAULT_KOKORO_VOICE;
+    lsSet(KOKORO_VOICE_KEY, kokoro.voice);
+    ev.target.blur();
+  });
+  $('#rateSlider').addEventListener('input', ev => {
+    kokoro.speed = clamp(parseFloat(ev.target.value) || 0.85, 0.5, 2);
+    $('#rateValue').textContent = kokoro.speed.toFixed(2) + '×';
+  });
+  $('#rateSlider').addEventListener('change', ev => ev.target.blur());
+  $('#voiceTest').addEventListener('click', () => say("Hello! Let's practise English."));
+  document.addEventListener('click', ev => {
+    if (ev.target.closest && ev.target.closest('button, a')) {
+      const ctrl = ev.target.closest('button, a');
+      setTimeout(() => { try { ctrl.blur(); } catch (e) {} }, 0);
+    }
+    const panel = $('#settingsPanel');
+    if (!panel.hidden && !(ev.target.closest && (ev.target.closest('#settingsPanel') || ev.target.closest('#settingsToggle')))) closeSettings();
+  });
+
+  document.addEventListener('keydown', onGlobalKeyDown);
+  window.addEventListener('keyup', ev => {
+    if (ev.key === 'h' || ev.key === 'H' || ev.code === 'KeyH') mazeHideSolution();
+  });
+  window.addEventListener('blur', () => { mazeHideSolution(); });
+}
+
+function onGlobalKeyDown(ev){
+  const key = ev.key;
+  // Ctrl/Alt/Command + 1–6 jumps straight to a tab (even if a control has focus).
+  let digit = /^([1-6])$/.test(key) ? key : '';
+  if (!digit) { const m = /^(?:Digit|Numpad)([1-6])$/.exec(ev.code || ''); if (m) digit = m[1]; }
+  if ((ev.ctrlKey || ev.altKey || ev.metaKey) && !ev.shiftKey && digit) {
+    ev.preventDefault();
+    routeTo(TAB_ORDER[Number(digit) - 1]);
+    return;
+  }
+  if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+
+  if (key === 'Escape') { closeSettings(); return; }
+  const panel = $('#settingsPanel');
+  if (panel && !panel.hidden) return;
+  const t = ev.target;
+  if (t && t.closest && t.closest('input, select, textarea')) return;
+
+  // Let a keyboard-focused button/link handle its own Space/Enter click.
+  if ((key === ' ' || key === 'Enter') && t && t.closest && t.closest('button, a, summary')) return;
+
+  if (key === 'h' || key === 'H' || ev.code === 'KeyH') {
+    if (activeTab === 'maze') { ev.preventDefault(); mazeShowSolution(true); }
+    return;
+  }
+  if (ev.repeat) return;
+
+  if (key === 't' || key === 'T') { ev.preventDefault(); toggleTeacherBar(); return; }
+  if (key === 'Enter') return;
+
+  const k = key.length === 1 ? key.toLowerCase() : key;
+
+  if (activeTab === 'flashcards') {
+    const m = /^([1-8])$/.exec(key);
+    if (m) { ev.preventDefault(); flashClickCard(CORE[Number(m[1]) - 1].id); }
+    else if (k === 's') { ev.preventDefault(); setFlashSilhouette(!flashState.silhouette); }
+    else if (k === 'a') { ev.preventDefault(); flashRevealAll(); }
+    else if (k === 'r') { ev.preventDefault(); flashReplayLast(); }
+  } else if (activeTab === 'listening') {
+    if (key === ' ') { ev.preventDefault(); listenPlay(); }
+    else if (k === 'r') { ev.preventDefault(); listenReplay(); }
+  } else if (activeTab === 'maze') {
+    if (key === ' ') { ev.preventDefault(); mazePrimary(); }
+    else if (k === 'n') { ev.preventDefault(); mazeNew(); }
+    else if (k === 'r') { ev.preventDefault(); mazeReplayHint(); }
+  } else if (activeTab === 'mystery') {
+    if (key === ' ') { ev.preventDefault(); mysteryPrimary(); }
+    else if (k === 'x') { ev.preventDefault(); mysteryNo(); }
+    else if (k === 'r') { ev.preventDefault(); mysteryReplay(); }
+    else if (key === 'ArrowLeft') { ev.preventDefault(); mysteryNudge(-22, 0); }
+    else if (key === 'ArrowRight') { ev.preventDefault(); mysteryNudge(22, 0); }
+    else if (key === 'ArrowUp') { ev.preventDefault(); mysteryNudge(0, -22); }
+    else if (key === 'ArrowDown') { ev.preventDefault(); mysteryNudge(0, 22); }
+  } else if (activeTab === 'bingo') {
+    if (k === 'c') { ev.preventDefault(); bingoCallNext(); }
+    else if (k === 'r') { ev.preventDefault(); bingoReplay(); }
+    else if (k === 'w') { ev.preventDefault(); bingoPeek(); }
+    else if (k === 'b') { ev.preventDefault(); bingoConfirm(); }
+    else if (k === 'n') { ev.preventDefault(); bingoNewCard(); }
+  } else if (activeTab === 'draw') {
+    if (key === ' ') { ev.preventDefault(); drawPrimary(); }
+    else if (k === 'd') { ev.preventDefault(); drawRandom(); }
+    else if (k === 'r') { ev.preventDefault(); drawReplay(); }
+  }
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function init(){
+  initKokoro();
+  $('#rateSlider').value = String(kokoro.speed);
+  $('#rateValue').textContent = kokoro.speed.toFixed(2) + '×';
+  initFlashcards();
+  initListening();
+  initMaze();
+  initMystery();
+  initBingo();
+  initDraw();
+  bindShell();
+
+  let initial = (location.hash || '').replace(/^#/, '');
+  if (!TAB_ORDER.includes(initial)) {
+    initial = 'flashcards';
+    try { history.replaceState(null, '', '#flashcards'); } catch (e) { location.hash = 'flashcards'; }
+  }
+  applyRoute(initial);
+}
+
+init();
+})();
+</script>
+</body>
+</html>
