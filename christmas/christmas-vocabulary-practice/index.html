@@ -878,7 +878,7 @@ body.teacher-off .fallback{bottom:16px}
       <a class="tab-link" href="#draw" data-tab="draw"><span class="tab-num">6</span>Draw it</a>
     </nav>
     <div class="top-actions">
-      <button id="settingsToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="settingsPanel" title="Kokoro voice and speed">
+      <button id="settingsToggle" class="top-btn" type="button" aria-expanded="false" aria-controls="settingsPanel" title="Voice and speed">
         <span class="tts-dot checking" id="ttsDot" aria-hidden="true"></span>
         <svg class="ic" aria-hidden="true"><use href="#icon-voice"></use></svg> Voice
       </button>
@@ -1137,7 +1137,7 @@ body.teacher-off .fallback{bottom:16px}
 'use strict';
 
 /* ============================================================
-   Core data, helpers, Kokoro TTS, generated tones
+   Core data, helpers, browser TTS, generated tones
    ============================================================ */
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
@@ -1207,176 +1207,142 @@ function dotsHTML(total, doneCount, currentIndex, currentDone){
 }
 
 /* ============================================================
-   Kokoro TTS — local server at http://127.0.0.1:8900
-   * one request in flight at a time; newest request is queued
-   * audio is stopped before new playback; object URLs are revoked
-   * voices and health come from the local server
+   Browser TTS — built-in speechSynthesis (no local server, no Kokoro)
+   * uses the device/browser's default voices
+   * newest request wins; previous speech is cancelled
    ============================================================ */
-const KOKORO_API = 'http://127.0.0.1:8900';
-const KOKORO_VOICE_KEY = 'xmasVocab.kokoroVoice';
-const DEFAULT_KOKORO_VOICE = 'af_heart';
-const KOKORO_VOICE_ORDER = [
-  'af_heart', 'af_bella', 'af_nicole', 'af_sarah', 'af_sky', 'af_aoede', 'af_kore',
-  'am_michael', 'am_fenrir', 'bf_emma', 'bf_isabella', 'bm_george', 'bm_fable'
-];
-const KOKORO_VOICE_KINDS = { af:'American female', am:'American male', bf:'British female', bm:'British male' };
+const VOICE_KEY = 'xmasVocab.browserVoice';
+const synth = window.speechSynthesis || null;
 
 function lsGet(key){ try { return window.localStorage.getItem(key); } catch (e) { return null; } }
 function lsSet(key, val){ try { window.localStorage.setItem(key, val); } catch (e) {} }
-function voiceLabel(id){
-  const kind = KOKORO_VOICE_KINDS[String(id).slice(0, 2)];
-  return id + (kind ? ' · ' + kind : '') + (id === DEFAULT_KOKORO_VOICE ? ' (default)' : '');
-}
+function voiceLabel(id){ return id; }
 
 const kokoro = {
-  online: null,          // null = checking, true = ready, false = offline
-  voices: [], voice: DEFAULT_KOKORO_VOICE, speed: 0.85,
-  inFlight: false, pending: null, seq: 0, busyUI: false,
-  voicesInFlight: false, currentUrl: null,
-  audio: new Audio()
+  online: !!synth,       // true when the browser offers speech synthesis
+  voices: [], voice: '', speed: 0.85,
+  seq: 0, busyUI: false,
+  utter: null
 };
-(function restoreKokoroVoice(){
-  const saved = lsGet(KOKORO_VOICE_KEY);
+(function restoreVoice(){
+  const saved = lsGet(VOICE_KEY);
   if (saved) kokoro.voice = saved;
 })();
 
-async function fetchKokoro(path, options, timeoutMs){
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), timeoutMs || 8000);
-  try {
-    const opts = Object.assign({ signal: ctrl.signal }, options || {});
-    return await fetch(KOKORO_API + path, opts);
-  } finally {
-    clearTimeout(timer);
-  }
+function browserVoices(){
+  if (!synth) return [];
+  return (synth.getVoices() || []).filter(v => v && v.voiceURI);
 }
 
-function sortKokoroVoices(list){
-  return list.map((id, idx) => ({ id, idx })).sort((a, b) => {
-    const ia = KOKORO_VOICE_ORDER.indexOf(a.id), ib = KOKORO_VOICE_ORDER.indexOf(b.id);
-    const ra = ia < 0 ? 999 : ia, rb = ib < 0 ? 999 : ib;
-    return ra - rb || a.idx - b.idx;
-  }).map(x => x.id);
+function sortVoices(list){
+  const isEn = v => /^en(-|_|$)/i.test(v.lang || '');
+  return list.map((v, idx) => ({ v, idx })).sort((a, b) => {
+    const ea = isEn(a.v) ? 0 : 1, eb = isEn(b.v) ? 0 : 1;
+    const da = a.v.default ? 0 : 1, db = b.v.default ? 0 : 1;
+    return ea - eb || da - db || a.idx - b.idx;
+  }).map(x => x.v);
 }
 
 function renderKokoroVoices(){
   const sel = $('#voiceSelect');
   if (!sel) return;
-  if (kokoro.voices.length) {
-    if (!kokoro.voices.includes(kokoro.voice)) kokoro.voice = kokoro.voices[0];
+  const voices = kokoro.voices;
+  if (voices.length) {
+    if (!voices.some(v => v.voiceURI === kokoro.voice)) {
+      const en = voices.find(v => /^en(-|_|$)/i.test(v.lang || ''));
+      const def = voices.find(v => v.default);
+      const pick = (en && en.default ? en : null) || def || en || voices[0];
+      kokoro.voice = pick ? pick.voiceURI : '';
+    }
     sel.disabled = false;
-    sel.innerHTML = kokoro.voices.map(v => '<option value="' + esc(v) + '">' + esc(voiceLabel(v)) + '</option>').join('');
+    sel.innerHTML = voices.map(v => {
+      const label = v.name + (v.lang ? ' · ' + v.lang : '') + (v.default ? ' (default)' : '');
+      return '<option value="' + esc(v.voiceURI) + '">' + esc(label) + '</option>';
+    }).join('');
     sel.value = kokoro.voice;
   } else {
-    sel.innerHTML = '<option value="' + esc(kokoro.voice) + '">' + esc(voiceLabel(kokoro.voice)) + '</option>';
+    sel.innerHTML = '<option value="">Default voice</option>';
     sel.disabled = true;
   }
 }
 
 function renderKokoroStatus(){
-  const mode = kokoro.inFlight ? 'loading' : (kokoro.online === true ? 'online' : (kokoro.online === false ? 'offline' : 'checking'));
+  const mode = !synth ? 'offline' : (kokoro.voices.length ? 'online' : 'checking');
   ['#ttsDot', '#kokoroStatusDot'].forEach(sel => {
     const dot = $(sel);
     if (dot) dot.className = 'tts-dot ' + mode;
   });
   const settingsBtn = $('#settingsToggle');
   if (settingsBtn) {
-    settingsBtn.classList.toggle('tts-loading', mode === 'loading');
-    settingsBtn.setAttribute('aria-busy', mode === 'loading' ? 'true' : 'false');
+    settingsBtn.classList.remove('tts-loading');
+    settingsBtn.setAttribute('aria-busy', 'false');
   }
   const statusEl = $('#kokoroStatusText');
   if (statusEl) {
-    statusEl.textContent = mode === 'loading' ? 'Loading Kokoro voice…'
-      : mode === 'online' ? 'Kokoro TTS ready'
-      : mode === 'offline' ? 'Kokoro TTS offline'
-      : 'Checking Kokoro…';
+    statusEl.textContent = mode === 'online' ? 'Browser TTS ready'
+      : mode === 'offline' ? 'Browser TTS unavailable'
+      : 'Loading browser voices…';
   }
   const noteEl = $('#voiceNote');
   if (noteEl) {
-    if (mode === 'loading') noteEl.textContent = 'Kokoro is fetching the audio. The first word can take 5–10 seconds.';
-    else if (mode === 'offline') noteEl.textContent = "Kokoro TTS isn't running. Start Kokoro from the Desktop, then try again.";
-    else if (mode === 'checking') noteEl.textContent = 'Checking the local Kokoro server at 127.0.0.1:8900.';
-    else noteEl.textContent = 'Local Kokoro on 127.0.0.1:8900. The first word may take a few seconds; later words are quicker.';
+    if (mode === 'online') noteEl.textContent = 'Uses the built-in browser voices (default TTS). No server needed.';
+    else if (mode === 'offline') noteEl.textContent = 'This browser has no built-in speech synthesis.';
+    else noteEl.textContent = 'Waiting for the browser voice list…';
   }
 }
 
-async function loadKokoroVoices(){
-  if (kokoro.voicesInFlight) return;
-  kokoro.voicesInFlight = true;
-  try {
-    const resp = await fetchKokoro('/v1/voices', { cache:'no-store' }, 5000);
-    if (!resp.ok) throw new Error('voices ' + resp.status);
-    const data = await resp.json();
-    const list = Array.isArray(data && data.voices) ? data.voices.filter(v => typeof v === 'string' && v) : [];
-    if (!list.length) throw new Error('no voices');
-    kokoro.voices = sortKokoroVoices(list);
-    if (kokoro.online !== true) kokoro.online = true;
-  } catch (err) {
+function loadKokoroVoices(){
+  if (!synth) {
     kokoro.voices = [];
-  } finally {
-    kokoro.voicesInFlight = false;
+    renderKokoroVoices();
+    renderKokoroStatus();
+    return;
   }
+  kokoro.voices = sortVoices(browserVoices());
   renderKokoroVoices();
   renderKokoroStatus();
 }
 
-async function refreshKokoroHealth(showChecking){
-  if (showChecking && !kokoro.inFlight) {
-    kokoro.online = null;
-    renderKokoroStatus();
-  }
-  try {
-    const resp = await fetchKokoro('/health', { cache:'no-store' }, 3500);
-    if (!resp.ok) throw new Error('health ' + resp.status);
-    const data = await resp.json();
-    kokoro.online = !!(data && data.ok);
-  } catch (err) {
-    kokoro.online = false;
-  }
-  renderKokoroStatus();
-  if (kokoro.online && !kokoro.voices.length) loadKokoroVoices();
+function refreshKokoroHealth(){
+  kokoro.online = !!synth;
+  loadKokoroVoices();
 }
 
 function initKokoro(){
-  renderKokoroVoices();
-  renderKokoroStatus();
+  if (synth) {
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', loadKokoroVoices);
+    else synth.onvoiceschanged = loadKokoroVoices;
+  }
   loadKokoroVoices();
-  refreshKokoroHealth(false);
+  renderKokoroStatus();
+  // Some browsers populate the voice list a moment after load.
+  if (synth && !kokoro.voices.length) {
+    let tries = 0;
+    const timer = setInterval(() => {
+      tries += 1;
+      loadKokoroVoices();
+      if (kokoro.voices.length || tries >= 10 || !synth) clearInterval(timer);
+    }, 250);
+  }
 }
 
 function applyKokoroBusyUI(busy){
   kokoro.busyUI = !!busy;
   $$('[data-tts]').forEach(btn => {
-    if (busy) {
-      if (!btn.disabled && btn.dataset.ttsWasEnabled !== '1') {
-        btn.dataset.ttsWasEnabled = '1';
-        btn.disabled = true;
-      }
-      btn.classList.add('is-loading');
-    } else {
-      btn.classList.remove('is-loading');
-      if (btn.dataset.ttsWasEnabled === '1') {
-        delete btn.dataset.ttsWasEnabled;
-        btn.disabled = false;
-      }
-    }
+    if (busy) btn.classList.add('is-loading');
+    else btn.classList.remove('is-loading');
   });
-  renderKokoroStatus();
 }
 
 function stopCurrentAudio(){
-  const audio = kokoro.audio;
-  if (!audio) return;
-  try { audio.onended = null; audio.onerror = null; audio.pause(); audio.currentTime = 0; } catch (e) {}
-  if (kokoro.currentUrl) {
-    try { URL.revokeObjectURL(kokoro.currentUrl); } catch (e) {}
-    kokoro.currentUrl = null;
+  if (synth) {
+    try { synth.cancel(); } catch (e) {}
   }
-  try { audio.removeAttribute('src'); audio.load(); } catch (e) {}
+  kokoro.utter = null;
 }
 
-function showKokoroOffline(text){
-  showFallback(text, "Kokoro TTS isn't running. Start Kokoro from the Desktop, then try again.");
+function showBrowserUnavailable(text){
+  showFallback(text, 'This browser has no built-in speech synthesis.');
 }
 
 function say(text, rate){
@@ -1384,86 +1350,57 @@ function say(text, rate){
   const speed = clamp(typeof rate === 'number' ? rate : kokoro.speed, 0.5, 2);
   lastSpeech = { text: safeText };
   kokoro.seq += 1;
-  stopCurrentAudio();
-  // Latest request wins, but only one fetch is ever in flight.
-  kokoro.pending = { text: safeText, speed, seq: kokoro.seq };
-  applyKokoroBusyUI(true);
-  pumpKokoro();
-  return true;
-}
-
-async function pumpKokoro(){
-  if (kokoro.inFlight) return;
-  if (!kokoro.pending) { applyKokoroBusyUI(false); return; }
-  const job = kokoro.pending;
-  kokoro.pending = null;
-  kokoro.inFlight = true;
-  applyKokoroBusyUI(true);
-
-  try {
-    const resp = await fetchKokoro('/v1/audio/speech', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: 'kokoro',
-        input: job.text,
-        voice: kokoro.voice || DEFAULT_KOKORO_VOICE,
-        speed: job.speed,
-        response_format: 'wav'
-      })
-    }, 30000);
-    if (!resp.ok) throw new Error('speech ' + resp.status);
-    const blob = await resp.blob();
-    if (!blob || !blob.size) throw new Error('empty audio');
-
-    const stale = !!kokoro.pending || job.seq !== kokoro.seq;
-    if (!stale) {
-      hideFallback();
-      kokoro.online = true;
-      if (!kokoro.voices.length) loadKokoroVoices();
-      stopCurrentAudio();
-      const url = URL.createObjectURL(blob);
-      kokoro.currentUrl = url;
-      const audio = kokoro.audio;
-      const cleanup = () => {
-        if (kokoro.currentUrl === url) {
-          try { URL.revokeObjectURL(url); } catch (e) {}
-          kokoro.currentUrl = null;
-        }
-      };
-      const onPlayError = () => {
-        cleanup();
-        if (job.seq === kokoro.seq) showFallback(job.text, 'Audio was blocked by the browser. Click once on the page, then try again.');
-      };
-      audio.onended = cleanup;
-      audio.onerror = () => {
-        cleanup();
-        showFallback(job.text, 'Kokoro audio could not play. Check that the Kokoro server is running.');
-      };
-      audio.src = url;
-      try {
-        const playResult = audio.play();
-        if (playResult && typeof playResult.catch === 'function') playResult.catch(onPlayError);
-      } catch (err) {
-        onPlayError();
-      }
-    }
-  } catch (err) {
-    kokoro.online = false;
-    if (!kokoro.pending && job.seq === kokoro.seq) showKokoroOffline(job.text);
-  } finally {
-    kokoro.inFlight = false;
-    renderKokoroStatus();
-    if (kokoro.pending) pumpKokoro();
-    else applyKokoroBusyUI(false);
+  const mySeq = kokoro.seq;
+  if (!synth) {
+    showBrowserUnavailable(safeText);
+    return false;
   }
+  const u = new SpeechSynthesisUtterance(safeText);
+  const voices = browserVoices();
+  if (!kokoro.voices.length && voices.length) {
+    kokoro.voices = sortVoices(voices);
+    renderKokoroVoices();
+    renderKokoroStatus();
+  }
+  const chosen = voices.find(v => v.voiceURI === kokoro.voice) ||
+                 voices.find(v => v.default) ||
+                 voices.find(v => /^en(-|_|$)/i.test(v.lang || '')) ||
+                 voices[0];
+  if (chosen) {
+    u.voice = chosen;
+    u.lang = chosen.lang || 'en-US';
+  } else {
+    u.lang = 'en-US';
+  }
+  u.rate = speed;
+  u.onstart = () => { if (mySeq === kokoro.seq) hideFallback(); };
+  u.onerror = (ev) => {
+    if (ev && (ev.error === 'canceled' || ev.error === 'interrupted')) return;
+    if (mySeq === kokoro.seq) showFallback(safeText, 'The built-in voice could not play.');
+  };
+
+  const start = () => {
+    if (mySeq !== kokoro.seq) return;
+    kokoro.utter = u;
+    try {
+      synth.speak(u);
+    } catch (err) {
+      showFallback(safeText, 'The built-in voice could not play.');
+    }
+  };
+
+  const wasBusy = !!(synth.speaking || synth.pending);
+  kokoro.utter = null;
+  try { synth.cancel(); } catch (e) {}
+  if (wasBusy) setTimeout(start, 60);
+  else start();
+  return true;
 }
 
 function stopSpeech(){
   kokoro.seq += 1;
-  kokoro.pending = null;
   stopCurrentAudio();
-  if (!kokoro.inFlight) applyKokoroBusyUI(false);
+  applyKokoroBusyUI(false);
 }
 
 function hideFallback(){
@@ -1474,7 +1411,7 @@ function showFallback(text, note){
   const fb = $('#fallback');
   if (!fb) return;
   $('#fallbackText').textContent = text;
-  $('#fallbackNote').textContent = note || "Kokoro TTS isn't running.";
+  $('#fallbackNote').textContent = note || 'No voice on this machine';
   fb.hidden = false;
 }
 
@@ -3037,8 +2974,8 @@ function bindShell(){
   $('#settingsToggle').addEventListener('click', ev => { ev.stopPropagation(); toggleSettings(); });
   $('#settingsClose').addEventListener('click', closeSettings);
   $('#voiceSelect').addEventListener('change', ev => {
-    kokoro.voice = ev.target.value || DEFAULT_KOKORO_VOICE;
-    lsSet(KOKORO_VOICE_KEY, kokoro.voice);
+    kokoro.voice = ev.target.value || '';
+    lsSet(VOICE_KEY, kokoro.voice);
     ev.target.blur();
   });
   $('#rateSlider').addEventListener('input', ev => {
